@@ -1,0 +1,110 @@
+CHANGELOG.md
+  h_44fcdf7ac0d53f 6-71
+README.md
+  h_44fcdf7ac0d53f 21,136-144,173-179,203-204,216-217,228-230
+SECURITY.md
+  h_44fcdf7ac0d53f 26-28
+backend/package-lock.json
+  h_44fcdf7ac0d53f 3,9
+backend/package.json
+  h_44fcdf7ac0d53f 3
+backend/src/app.ts
+  h_44fcdf7ac0d53f 24-25,56-59,61,72-73,82,107
+backend/src/middleware/auth.routes.ts
+  h_44fcdf7ac0d53f 52-54,57
+backend/src/middleware/origin.ts
+  h_44fcdf7ac0d53f 1-43
+backend/src/middleware/rateLimit.ts
+  h_44fcdf7ac0d53f 4-9,12,19,21-29,31,33-34,46
+backend/src/modules/ad/ad.routes.ts
+  h_44fcdf7ac0d53f 2,10-12
+backend/src/modules/agents/agents.routes.ts
+  h_44fcdf7ac0d53f 2,10-12
+backend/src/modules/ai/ai.routes.ts
+  h_44fcdf7ac0d53f 2,10-12
+backend/src/modules/audit/audit.routes.ts
+  h_44fcdf7ac0d53f 3,11-13
+backend/src/modules/audit/audit.service.ts
+  h_44fcdf7ac0d53f 260-263,296
+backend/src/modules/dashboard/dashboard.controller.ts
+  h_44fcdf7ac0d53f 1-7
+backend/src/modules/dashboard/dashboard.routes.ts
+  h_44fcdf7ac0d53f 1-9
+backend/src/modules/dashboard/dashboard.service.ts
+  h_44fcdf7ac0d53f 1-158
+backend/src/modules/dashboard/dashboard.types.ts
+  h_44fcdf7ac0d53f 1-60
+backend/src/modules/deploy/deploy.routes.ts
+  h_44fcdf7ac0d53f 2,10-12
+backend/src/modules/dns/dns.routes.ts
+  h_44fcdf7ac0d53f 2,10-12
+backend/src/modules/incidents/incidents.routes.ts
+  h_44fcdf7ac0d53f 2,10-12
+backend/src/modules/ota/ota.routes.ts
+  h_44fcdf7ac0d53f 2,10-12
+backend/src/modules/reports/reports.routes.ts
+  h_44fcdf7ac0d53f 2,10-12
+backend/src/modules/reports/reports.service.ts
+  h_44fcdf7ac0d53f 15,27-30,170-175,177-178
+backend/src/modules/traffic/traffic.routes.ts
+  h_44fcdf7ac0d53f 2,10-12
+backend/src/server.ts
+  h_44fcdf7ac0d53f 31-33,35-37
+backend/src/services/ldap.service.ts
+  h_44fcdf7ac0d53f 74-77,84-87,90,203-214
+backend/src/services/paths.ts
+  h_44fcdf7ac0d53f 39-68
+backend/tests/integration/api.test.ts
+  h_44fcdf7ac0d53f 173-202
+backend/tests/unit/guards.test.ts
+  h_44fcdf7ac0d53f 1-81
+cloudflare/workers/ai-gateway/package-lock.json
+  h_44fcdf7ac0d53f 3,9
+cloudflare/workers/ai-gateway/package.json
+  h_44fcdf7ac0d53f 3
+cloudflare/workers/ota-distributor/package-lock.json
+  h_44fcdf7ac0d53f 3,9
+cloudflare/workers/ota-distributor/package.json
+  h_44fcdf7ac0d53f 3
+cloudflare/workers/wazuh-proxy/package-lock.json
+  h_44fcdf7ac0d53f 3,9
+cloudflare/workers/wazuh-proxy/package.json
+  h_44fcdf7ac0d53f 3
+docs/CODE-SCANNING.md
+  h_44fcdf7ac0d53f 1-163
+docs/DEPLOYMENT.md
+  h_44fcdf7ac0d53f 44-45
+docs/OPS-CONSOLE.md
+  h_44fcdf7ac0d53f 1-58
+docs/README.md
+  h_44fcdf7ac0d53f 13-14
+docs/SECURITE-DEPENDANCES.md
+  h_44fcdf7ac0d53f 370-377
+docs/VERIFICATION.md
+  h_44fcdf7ac0d53f 150-184
+frontend/package-lock.json
+  h_44fcdf7ac0d53f 3,9,27,334-775,864-867,869,871-874,883,885-888,897-904,906-911,913-916,925,927-930,939-946,948-953,955-958,967,969-972,981-988,990-995,997-1000,1009,1011-1014,1019-1030,1032,1037-1044,1046-1051,1053-1056,1065-1072,1074-1079,1081-1084,1086,1089-1100,1102,1107-1114,1116-1121,1123-1126,1135,1137-1140,1149-1156,1158-1163,1165-1168,1177,1179-1182,1184,1189-1191,1193-1196,1198,1205,1207-1210,1219,1221-1227,1229-1233,1369-1375,1864-1905,2774-2777,2781,2784,2787-2788,2791-2818,3125-3127,3131-3136,3142,3148,3151,3153-3158,3173-3175,3199-3216
+frontend/package.json
+  h_44fcdf7ac0d53f 3,29
+frontend/public/ops-console.html
+  h_44fcdf7ac0d53f 1-468
+infra/github/codeql/codeql-config.yml
+  h_44fcdf7ac0d53f 1-23
+infra/github/workflows/codeql.yml
+  h_44fcdf7ac0d53f 1-51
+package-lock.json
+  h_44fcdf7ac0d53f 3,9
+package.json
+  h_44fcdf7ac0d53f 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "14e987771a2aea6db4858d512ed865af2ecfd510",
+  "prompts": {},
+  "humans": {
+    "h_44fcdf7ac0d53f": {
+      "author": "dybbuk212 <289005362+dybbuk212@users.noreply.github.com>"
+    }
+  }
+}
