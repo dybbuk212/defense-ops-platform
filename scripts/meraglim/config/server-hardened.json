@@ -1,0 +1,28 @@
+{
+  "$schema": "https://defensecompliance.local/schemas/profile-1.json",
+  "profile": "ServerHardened",
+  "description": "Profil serveur : reprend DefenseStandard et ajoute le durcissement des services exposés.",
+  "extends": "DefenseStandard",
+  "controls": {
+    "enable": [
+      "SMB_Signing_Required",
+      "SMB_Encryption_Required",
+      "LDAP_Signing_Required",
+      "Kerberos_AES_Only",
+      "TLS_1_2_Minimum",
+      "TLS_Cipher_Suite_Order",
+      "Schannel_FIPS_Algorithms",
+      "Print_Spooler_Disabled",
+      "IIS_TLS_Only",
+      "WinRM_HTTPS_Only",
+      "Remote_Registry_Disabled",
+      "Audit_Directory_Service_Access"
+    ],
+    "exclude": []
+  },
+  "thresholds": {
+    "minConformityScore": 90,
+    "maxOpenPoamHigh": 0,
+    "maxSkipped": 2
+  }
+}

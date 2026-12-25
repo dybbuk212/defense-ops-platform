@@ -1,0 +1,126 @@
+/** Application Express — toutes les routes /api. */
+import express, { type Express } from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import { loadConfig } from './config/index.js';
+import { healthcheck } from './config/database.js';
+import { authenticate } from './middleware/auth.js';
+import { authRouter } from './middleware/auth.routes.js';
+import { auditTrail, requestId } from './middleware/audit.js';
+import { errorHandler, notFound } from './middleware/errorHandler.js';
+import { rateLimit } from './middleware/rateLimit.js';
+import { authorize } from './middleware/rbac.js';
+import { auditRouter } from './modules/audit/audit.routes.js';
+import { adRouter } from './modules/ad/ad.routes.js';
+import { agentsRouter } from './modules/agents/agents.routes.js';
+import { deployRouter } from './modules/deploy/deploy.routes.js';
+import { incidentsRouter } from './modules/incidents/incidents.routes.js';
+import { aiRouter } from './modules/ai/ai.routes.js';
+import { trafficRouter } from './modules/traffic/traffic.routes.js';
+import { otaRouter } from './modules/ota/ota.routes.js';
+import { dnsRouter } from './modules/dns/dns.routes.js';
+import { reportsRouter } from './modules/reports/reports.routes.js';
+import * as notifications from './services/notification.service.js';
+import * as scheduler from './services/scheduler.service.js';
+import { verify } from './services/audit-chain.service.js';
+import { productionSafetyIssues } from './config/index.js';
+
+const cfg = loadConfig();
+
+export function createApp(): Express {
+  const app = express();
+  app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'"],
+          styleSrc: ["'self'", "'unsafe-inline'"],
+          imgSrc: ["'self'", 'data:'],
+          connectSrc: ["'self'", ...cfg.corsOrigins],
+          objectSrc: ["'none'"],
+          frameAncestors: ["'none'"],
+        },
+      },
+      hsts: cfg.isProd ? { maxAge: 31_536_000, includeSubDomains: true } : false,
+    }),
+  );
+  app.use(
+    cors({
+      origin: (origin, cb) => {
+        if (!origin || cfg.corsOrigins.includes(origin)) cb(null, true);
+        else cb(new Error(`origine non autorisée : ${origin}`));
+      },
+      credentials: true,
+      maxAge: 600,
+    }),
+  );
+  app.use(express.json({ limit: '2mb' }));
+  app.use(cookieParser());
+  app.use(requestId);
+  app.use('/api', rateLimit({ windowMs: 60_000, max: 600 }));
+  app.use('/api', auditTrail);
+
+  // Santé : accessible sans authentification, sans détail sensible.
+  app.get('/api/health', async (_req, res) => {
+    const db = await healthcheck();
+    const chain = db.ok ? await verify(0) : { valid: false, count: 0, issues: ['base indisponible'], mode: 'sha256' as const };
+    const safety = productionSafetyIssues();
+    res.status(db.ok && chain.valid && safety.length === 0 ? 200 : 503).json({
+      status: db.ok && chain.valid && safety.length === 0 ? 'ok' : 'degraded',
+      version: '2.0.0',
+      uptimeSeconds: Math.round(process.uptime()),
+      database: db,
+      auditChain: { valid: chain.valid, count: chain.count, mode: chain.mode },
+      configIssues: safety,
+      dryRun: cfg.DEPLOY_DRY_RUN,
+      at: new Date().toISOString(),
+    });
+  });
+
+  app.use('/api/auth', authRouter);
+
+  // Tout le reste exige un jeton.
+  app.use('/api', authenticate);
+
+  app.use('/api/audit', auditRouter);
+  app.use('/api/ad', adRouter);
+  app.use('/api/agents', agentsRouter);
+  app.use('/api/deploy', deployRouter);
+  app.use('/api/incidents', incidentsRouter);
+  app.use('/api/ai', aiRouter);
+  app.use('/api/traffic', trafficRouter);
+  app.use('/api/ota', otaRouter);
+  app.use('/api/dns', dnsRouter);
+  app.use('/api/reports', reportsRouter);
+
+  app.get('/api/notifications', authorize('audit:read'), async (req, res) => {
+    const limit = Number(req.query['limit'] ?? 50);
+    res.json({ notifications: await notifications.list(Number.isFinite(limit) ? limit : 50, req.query['unack'] === 'true') });
+  });
+
+  app.post('/api/notifications/:id/ack', authorize('audit:write'), async (req, res) => {
+    const item = await notifications.acknowledge(Number(req.params['id']), req.user?.email ?? 'system');
+    if (!item) {
+      res.status(404).json({ error: 'notification inconnue', code: 'NOT_FOUND' });
+      return;
+    }
+    res.json(item);
+  });
+
+  app.get('/api/jobs', authorize('audit:read'), (_req, res) => {
+    res.json({ jobs: scheduler.status() });
+  });
+
+  app.post('/api/jobs/:name/run', authorize('audit:write'), async (req, res) => {
+    res.json(await scheduler.runNow(req.params['name'] as string));
+  });
+
+  app.use(notFound);
+  app.use(errorHandler);
+  return app;
+}

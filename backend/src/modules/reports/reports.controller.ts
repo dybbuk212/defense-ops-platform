@@ -1,0 +1,38 @@
+import type { Request, Response } from 'express';
+import { createReadStream, existsSync } from 'node:fs';
+import { z } from 'zod';
+import * as service from './reports.service.js';
+
+export const schemas = {
+  generate: z.object({
+    type: z.enum(['ssp', 'executive', 'poam']).default('ssp'),
+    format: z.enum(['md', 'html', 'csv', 'pdf']).default('pdf'),
+  }),
+  preview: z.object({ type: z.enum(['ssp', 'executive', 'poam']).default('ssp') }),
+};
+
+export async function postGenerate(req: Request, res: Response): Promise<void> {
+  const body = req.body as z.infer<typeof schemas.generate>;
+  const result = await service.generate(body.type, body.format, req.user?.email ?? 'system');
+  res.status(201).json({ ...result, downloadUrl: `/api/reports/download?path=${encodeURIComponent(result.path)}` });
+}
+
+export async function getPreview(req: Request, res: Response): Promise<void> {
+  const { type } = req.query as unknown as z.infer<typeof schemas.preview>;
+  const ctx = await service.buildContext(type);
+  res.type('text/markdown').send(ctx.markdown);
+}
+
+export async function getDownload(req: Request, res: Response): Promise<void> {
+  const path = typeof req.query['path'] === 'string' ? req.query['path'] : '';
+  // Empêche toute lecture hors du dossier de rapports.
+  if (!path || path.includes('..') || !existsSync(path)) {
+    res.status(404).json({ error: 'rapport introuvable', code: 'NOT_FOUND' });
+    return;
+  }
+  const ext = path.split('.').pop() ?? 'bin';
+  const type = ext === 'pdf' ? 'application/pdf' : ext === 'csv' ? 'text/csv' : ext === 'html' ? 'text/html' : 'text/markdown';
+  res.type(type);
+  res.setHeader('content-disposition', `attachment; filename="${path.split('/').pop()}"`);
+  createReadStream(path).pipe(res);
+}

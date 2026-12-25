@@ -1,0 +1,29 @@
+<!--
+  Configuration Sysmon minimale (bruit faible, CPU faible).
+  Convient à un poste de travail ou à un serveur peu sollicité.
+  Empreinte du binaire vérifiée : voir scripts/BINARIES.sha256
+-->
+<Sysmon schemaversion="4.81">
+  <HashAlgorithms>sha256</HashAlgorithms>
+  <CheckRevocation>true</CheckRevocation>
+  <EventFiltering>
+    <!-- Création de processus : on garde tout, le volume reste raisonnable hors serveur -->
+    <ProcessCreate onmatch="exclude" />
+    <!-- Connexions réseau : uniquement les processus à risque de latéralisation -->
+    <NetworkConnect onmatch="include">
+      <Image condition="end with">powershell.exe</Image>
+      <Image condition="end with">wmic.exe</Image>
+      <Image condition="end with">rundll32.exe</Image>
+      <Image condition="end with">mshta.exe</Image>
+    </NetworkConnect>
+    <!-- Accès au processus LSASS : détection d'extraction de secrets -->
+    <ProcessAccess onmatch="include">
+      <TargetImage condition="is">C:\Windows\system32\lsass.exe</TargetImage>
+    </ProcessAccess>
+    <!-- Chargement de pilote : rare, toujours intéressant -->
+    <DriverLoad onmatch="exclude" />
+    <!-- Création de fichier : uniquement dans les dossiers sensibles -->
+    <FileCreateTime onmatch="exclude" />
+    <CreateRemoteThread onmatch="exclude" />
+  </EventFiltering>
+</Sysmon>

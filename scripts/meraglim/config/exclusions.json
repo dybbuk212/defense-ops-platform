@@ -1,0 +1,24 @@
+{
+  "description": "Contrôles explicitement exclus, avec justification obligatoire. Une exclusion sans justification fait échouer -Strict.",
+  "exclusions": [
+    {
+      "control": "BitLocker_TPM_PIN",
+      "reason": "Postes sans TPM 2.0 dans le parc de laboratoire (4 postes). Décision DSI-2026-014 : remplacement matériel planifié.",
+      "approvedBy": "RSSI",
+      "expiresOn": "2027-06-30"
+    },
+    {
+      "control": "Removable_Media_Encrypted",
+      "reason": "Aucun support amovible autorisé : la politique bloque les ports USB par GPO (contrôle équivalent par un autre moyen).",
+      "approvedBy": "RSSI",
+      "expiresOn": "2027-12-31"
+    }
+  ],
+  "notAddressableByScript": [
+    "Authentification multifacteur (MFA) — dépend d'un fournisseur d'identité externe",
+    "Contrôle physique (PE.L2-3.10.x) — hors périmètre logiciel",
+    "Formation et sensibilisation (AT.L2-3.2.x) — relève des RH",
+    "Réponse aux incidents exercée (IR.L2-3.6.3) — nécessite un exercice réel",
+    "Gestion des médias hors site (MP.L2-3.8.4) — procédure organisationnelle"
+  ]
+}

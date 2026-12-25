@@ -1,27 +1,35 @@
-Licence propriétaire — tous droits réservés
-===========================================
+MIT License
 
-Copyright (c) 2026 — Détenteur du projet Defense Ops Platform.
+Copyright (c) 2026 DefenseCompliance
 
-Ce logiciel et sa documentation sont fournis à des fins d'évaluation interne et
-d'exploitation par le détenteur du projet. Toute reproduction, distribution ou mise à
-disposition à un tiers, sous quelque forme que ce soit, nécessite une autorisation écrite
-préalable du détenteur.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-LE LOGICIEL EST FOURNI « EN L'ÉTAT », SANS GARANTIE D'AUCUNE SORTE, EXPRESSE OU IMPLICITE,
-Y COMPRIS MAIS SANS S'Y LIMITER LES GARANTIES DE QUALITÉ MARCHANDE, D'ADÉQUATION À UN USAGE
-PARTICULIER ET D'ABSENCE DE CONTREFAÇON. EN AUCUN CAS LE DÉTENTEUR OU LES CONTRIBUTEURS NE
-POURRONT ÊTRE TENUS RESPONSABLES DE TOUT DOMMAGE RÉSULTANT DE L'UTILISATION DE CE LOGICIEL.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-AVERTISSEMENT SPÉCIFIQUE — OUTIL DE DURCISSEMENT SYSTÈME
-Ce logiciel modifie des paramètres de sécurité de systèmes d'exploitation. Il est fourni
-sans garantie d'absence d'effet de bord. L'utilisateur est seul responsable de :
-  - l'essai préalable sur un environnement isolé ;
-  - la disponibilité d'une procédure de retour arrière et d'un accès hors bande ;
-  - la conformité de son usage à la réglementation applicable (export control, protection
-    des données, obligations contractuelles CMMC/DFARS).
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
-Le logo et la marque « Defense Compliance » ne sont pas couverts par la présente licence.
+──────────────────────────────────────────────────────────────────────────────
+Composants tiers redistribués dans ce dépôt :
 
-Si vous souhaitez une licence open source, remplacer ce fichier : le choix de licence est
-une décision juridique qui vous appartient, et elle est indépendante du code.
+* Sysmon (Sysinternals, Microsoft Corporation) — scripts/sysmon/sysmon64.exe
+  Distribué sous la licence Microsoft Sysinternals EULA (scripts/sysmon/Eula.txt).
+  Toute redistribution doit conserver ce fichier de licence.
+
+* Wazuh Agent 4.7.3 (Wazuh, Inc.) — scripts/wazuh/wazuh-agent-4.7.3-1.msi
+  Distribué sous GNU General Public License v2.
+  Source : https://github.com/wazuh/wazuh
+
+* MeraglimFSO v4.3-DEFENSE (scripts/meraglim/) — livré avec ce dépôt.
+──────────────────────────────────────────────────────────────────────────────

@@ -1,0 +1,1228 @@
+{
+ "total": 110,
+ "counts": {
+  "covered": 8,
+  "coveredWithGap": 20,
+  "notCovered": 0,
+  "unknown": 82
+ },
+ "practices": [
+  {
+   "practiceId": "AC.L2-3.1.1",
+   "requirement": "3.1.1",
+   "family": "3.1",
+   "domain": "AC",
+   "level": 2,
+   "title": "AC.L2-3.1.1",
+   "controls": [
+    "AutoPlay_Disabled",
+    "Lsa_RestrictAnonymous",
+    "NTLM_Outgoing_Restricted"
+   ],
+   "status": "covered-with-gap"
+  },
+  {
+   "practiceId": "AC.L2-3.1.10",
+   "requirement": "3.1.10",
+   "family": "3.1",
+   "domain": "AC",
+   "level": 2,
+   "title": "AC.L2-3.1.10",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "AC.L2-3.1.11",
+   "requirement": "3.1.11",
+   "family": "3.1",
+   "domain": "AC",
+   "level": 2,
+   "title": "AC.L2-3.1.11",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "AC.L2-3.1.12",
+   "requirement": "3.1.12",
+   "family": "3.1",
+   "domain": "AC",
+   "level": 2,
+   "title": "AC.L2-3.1.12",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "AC.L2-3.1.13",
+   "requirement": "3.1.13",
+   "family": "3.1",
+   "domain": "AC",
+   "level": 2,
+   "title": "AC.L2-3.1.13",
+   "controls": [
+    "RDP_Encrypted_NLA"
+   ],
+   "status": "covered-with-gap"
+  },
+  {
+   "practiceId": "AC.L2-3.1.14",
+   "requirement": "3.1.14",
+   "family": "3.1",
+   "domain": "AC",
+   "level": 2,
+   "title": "AC.L2-3.1.14",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "AC.L2-3.1.15",
+   "requirement": "3.1.15",
+   "family": "3.1",
+   "domain": "AC",
+   "level": 2,
+   "title": "AC.L2-3.1.15",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "AC.L2-3.1.16",
+   "requirement": "3.1.16",
+   "family": "3.1",
+   "domain": "AC",
+   "level": 2,
+   "title": "AC.L2-3.1.16",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "AC.L2-3.1.17",
+   "requirement": "3.1.17",
+   "family": "3.1",
+   "domain": "AC",
+   "level": 2,
+   "title": "AC.L2-3.1.17",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "AC.L2-3.1.18",
+   "requirement": "3.1.18",
+   "family": "3.1",
+   "domain": "AC",
+   "level": 2,
+   "title": "AC.L2-3.1.18",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "AC.L2-3.1.19",
+   "requirement": "3.1.19",
+   "family": "3.1",
+   "domain": "AC",
+   "level": 2,
+   "title": "AC.L2-3.1.19",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "AC.L2-3.1.2",
+   "requirement": "3.1.2",
+   "family": "3.1",
+   "domain": "AC",
+   "level": 2,
+   "title": "AC.L2-3.1.2",
+   "controls": [
+    "Lsa_RestrictAnonymous"
+   ],
+   "status": "covered-with-gap"
+  },
+  {
+   "practiceId": "AC.L2-3.1.20",
+   "requirement": "3.1.20",
+   "family": "3.1",
+   "domain": "AC",
+   "level": 2,
+   "title": "AC.L2-3.1.20",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "AC.L2-3.1.21",
+   "requirement": "3.1.21",
+   "family": "3.1",
+   "domain": "AC",
+   "level": 2,
+   "title": "AC.L2-3.1.21",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "AC.L2-3.1.22",
+   "requirement": "3.1.22",
+   "family": "3.1",
+   "domain": "AC",
+   "level": 2,
+   "title": "AC.L2-3.1.22",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "AC.L2-3.1.3",
+   "requirement": "3.1.3",
+   "family": "3.1",
+   "domain": "AC",
+   "level": 2,
+   "title": "AC.L2-3.1.3",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "AC.L2-3.1.4",
+   "requirement": "3.1.4",
+   "family": "3.1",
+   "domain": "AC",
+   "level": 2,
+   "title": "AC.L2-3.1.4",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "AC.L2-3.1.5",
+   "requirement": "3.1.5",
+   "family": "3.1",
+   "domain": "AC",
+   "level": 2,
+   "title": "AC.L2-3.1.5",
+   "controls": [
+    "UAC_Hardened"
+   ],
+   "status": "covered-with-gap"
+  },
+  {
+   "practiceId": "AC.L2-3.1.6",
+   "requirement": "3.1.6",
+   "family": "3.1",
+   "domain": "AC",
+   "level": 2,
+   "title": "AC.L2-3.1.6",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "AC.L2-3.1.7",
+   "requirement": "3.1.7",
+   "family": "3.1",
+   "domain": "AC",
+   "level": 2,
+   "title": "AC.L2-3.1.7",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "AC.L2-3.1.8",
+   "requirement": "3.1.8",
+   "family": "3.1",
+   "domain": "AC",
+   "level": 2,
+   "title": "AC.L2-3.1.8",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "AC.L2-3.1.9",
+   "requirement": "3.1.9",
+   "family": "3.1",
+   "domain": "AC",
+   "level": 2,
+   "title": "AC.L2-3.1.9",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "PE.L2-3.10.1",
+   "requirement": "3.10.1",
+   "family": "3.10",
+   "domain": "PE",
+   "level": 2,
+   "title": "Protection physique (locaux, supports)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "PE.L2-3.10.2",
+   "requirement": "3.10.2",
+   "family": "3.10",
+   "domain": "PE",
+   "level": 2,
+   "title": "Protection physique (locaux, supports)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "PE.L2-3.10.3",
+   "requirement": "3.10.3",
+   "family": "3.10",
+   "domain": "PE",
+   "level": 2,
+   "title": "Protection physique (locaux, supports)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "PE.L2-3.10.4",
+   "requirement": "3.10.4",
+   "family": "3.10",
+   "domain": "PE",
+   "level": 2,
+   "title": "Protection physique (locaux, supports)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "PE.L2-3.10.5",
+   "requirement": "3.10.5",
+   "family": "3.10",
+   "domain": "PE",
+   "level": 2,
+   "title": "Protection physique (locaux, supports)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "PE.L2-3.10.6",
+   "requirement": "3.10.6",
+   "family": "3.10",
+   "domain": "PE",
+   "level": 2,
+   "title": "Protection physique (locaux, supports)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "RA.L2-3.11.1",
+   "requirement": "3.11.1",
+   "family": "3.11",
+   "domain": "RA",
+   "level": 2,
+   "title": "Évaluation des risques (analyse, revue périodique)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "RA.L2-3.11.2",
+   "requirement": "3.11.2",
+   "family": "3.11",
+   "domain": "RA",
+   "level": 2,
+   "title": "Évaluation des risques (analyse, revue périodique)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "RA.L2-3.11.3",
+   "requirement": "3.11.3",
+   "family": "3.11",
+   "domain": "RA",
+   "level": 2,
+   "title": "Évaluation des risques (analyse, revue périodique)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "CA.L2-3.12.1",
+   "requirement": "3.12.1",
+   "family": "3.12",
+   "domain": "CA",
+   "level": 2,
+   "title": "Évaluation de la sécurité (SSP, POA&M, scans, tests d intrusion)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "CA.L2-3.12.2",
+   "requirement": "3.12.2",
+   "family": "3.12",
+   "domain": "CA",
+   "level": 2,
+   "title": "Évaluation de la sécurité (SSP, POA&M, scans, tests d intrusion)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "CA.L2-3.12.3",
+   "requirement": "3.12.3",
+   "family": "3.12",
+   "domain": "CA",
+   "level": 2,
+   "title": "Évaluation de la sécurité (SSP, POA&M, scans, tests d intrusion)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "CA.L2-3.12.4",
+   "requirement": "3.12.4",
+   "family": "3.12",
+   "domain": "CA",
+   "level": 2,
+   "title": "Évaluation de la sécurité (SSP, POA&M, scans, tests d intrusion)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "SC.L2-3.13.1",
+   "requirement": "3.13.1",
+   "family": "3.13",
+   "domain": "SC",
+   "level": 2,
+   "title": "SC.L2-3.13.1",
+   "controls": [
+    "Firewall_Profiles",
+    "IPv6_Transitions_Disabled",
+    "LLMNR_Disabled",
+    "mDNS_Disabled",
+    "WPAD_Disabled"
+   ],
+   "status": "covered-with-gap"
+  },
+  {
+   "practiceId": "SC.L2-3.13.10",
+   "requirement": "3.13.10",
+   "family": "3.13",
+   "domain": "SC",
+   "level": 2,
+   "title": "SC.L2-3.13.10",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "SC.L2-3.13.11",
+   "requirement": "3.13.11",
+   "family": "3.13",
+   "domain": "SC",
+   "level": 2,
+   "title": "SC.L2-3.13.11",
+   "controls": [
+    "BitLocker_XTS256_Policy",
+    "CrashDump_Encrypted",
+    "DoH_Configured",
+    "EFS_Disabled",
+    "Pagefile_Cleared",
+    "RDP_Encrypted_NLA",
+    "SMB_Client_Signing",
+    "SMB_Server_Signing_Encryption",
+    "TLS_CipherSuites",
+    "TLS_Legacy_Disabled",
+    "VBS_CredentialGuard_HVCI"
+   ],
+   "status": "covered-with-gap"
+  },
+  {
+   "practiceId": "SC.L2-3.13.12",
+   "requirement": "3.13.12",
+   "family": "3.13",
+   "domain": "SC",
+   "level": 2,
+   "title": "SC.L2-3.13.12",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "SC.L2-3.13.13",
+   "requirement": "3.13.13",
+   "family": "3.13",
+   "domain": "SC",
+   "level": 2,
+   "title": "SC.L2-3.13.13",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "SC.L2-3.13.14",
+   "requirement": "3.13.14",
+   "family": "3.13",
+   "domain": "SC",
+   "level": 2,
+   "title": "SC.L2-3.13.14",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "SC.L2-3.13.15",
+   "requirement": "3.13.15",
+   "family": "3.13",
+   "domain": "SC",
+   "level": 2,
+   "title": "SC.L2-3.13.15",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "SC.L2-3.13.16",
+   "requirement": "3.13.16",
+   "family": "3.13",
+   "domain": "SC",
+   "level": 2,
+   "title": "SC.L2-3.13.16",
+   "controls": [
+    "BitLocker_XTS256_Policy",
+    "CrashDump_Encrypted",
+    "EFS_Disabled",
+    "Hardware_Security_Baseline",
+    "Pagefile_Cleared",
+    "VBS_CredentialGuard_HVCI"
+   ],
+   "status": "covered-with-gap"
+  },
+  {
+   "practiceId": "SC.L2-3.13.2",
+   "requirement": "3.13.2",
+   "family": "3.13",
+   "domain": "SC",
+   "level": 2,
+   "title": "SC.L2-3.13.2",
+   "controls": [
+    "Firewall_Profiles"
+   ],
+   "status": "covered"
+  },
+  {
+   "practiceId": "SC.L2-3.13.3",
+   "requirement": "3.13.3",
+   "family": "3.13",
+   "domain": "SC",
+   "level": 2,
+   "title": "SC.L2-3.13.3",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "SC.L2-3.13.4",
+   "requirement": "3.13.4",
+   "family": "3.13",
+   "domain": "SC",
+   "level": 2,
+   "title": "SC.L2-3.13.4",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "SC.L2-3.13.5",
+   "requirement": "3.13.5",
+   "family": "3.13",
+   "domain": "SC",
+   "level": 2,
+   "title": "SC.L2-3.13.5",
+   "controls": [
+    "Firewall_Profiles"
+   ],
+   "status": "covered"
+  },
+  {
+   "practiceId": "SC.L2-3.13.6",
+   "requirement": "3.13.6",
+   "family": "3.13",
+   "domain": "SC",
+   "level": 2,
+   "title": "SC.L2-3.13.6",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "SC.L2-3.13.7",
+   "requirement": "3.13.7",
+   "family": "3.13",
+   "domain": "SC",
+   "level": 2,
+   "title": "SC.L2-3.13.7",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "SC.L2-3.13.8",
+   "requirement": "3.13.8",
+   "family": "3.13",
+   "domain": "SC",
+   "level": 2,
+   "title": "SC.L2-3.13.8",
+   "controls": [
+    "Certificate_Revocation_WININET",
+    "DoH_Configured",
+    "DotNet_StrongCrypto",
+    "LLMNR_Disabled",
+    "RDP_Encrypted_NLA",
+    "SMB_Client_Signing",
+    "SMB_Server_Signing_Encryption",
+    "SMB1_Removed",
+    "TLS_CipherSuites",
+    "TLS_Legacy_Disabled",
+    "WPAD_Disabled"
+   ],
+   "status": "covered-with-gap"
+  },
+  {
+   "practiceId": "SC.L2-3.13.9",
+   "requirement": "3.13.9",
+   "family": "3.13",
+   "domain": "SC",
+   "level": 2,
+   "title": "SC.L2-3.13.9",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "SI.L2-3.14.1",
+   "requirement": "3.14.1",
+   "family": "3.14",
+   "domain": "SI",
+   "level": 2,
+   "title": "SI.L2-3.14.1",
+   "controls": [
+    "ASR_Baseline",
+    "Certificate_Revocation_WININET",
+    "Defender_Core",
+    "Defender_NetworkProtection_CFA",
+    "Office_Macros_Policy",
+    "Signature_Padding_Check",
+    "SmartScreen_Enforced"
+   ],
+   "status": "covered-with-gap"
+  },
+  {
+   "practiceId": "SI.L2-3.14.2",
+   "requirement": "3.14.2",
+   "family": "3.14",
+   "domain": "SI",
+   "level": 2,
+   "title": "SI.L2-3.14.2",
+   "controls": [
+    "ASR_Baseline",
+    "Defender_Core"
+   ],
+   "status": "covered"
+  },
+  {
+   "practiceId": "SI.L2-3.14.3",
+   "requirement": "3.14.3",
+   "family": "3.14",
+   "domain": "SI",
+   "level": 2,
+   "title": "SI.L2-3.14.3",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "SI.L2-3.14.4",
+   "requirement": "3.14.4",
+   "family": "3.14",
+   "domain": "SI",
+   "level": 2,
+   "title": "SI.L2-3.14.4",
+   "controls": [
+    "Defender_Core"
+   ],
+   "status": "covered"
+  },
+  {
+   "practiceId": "SI.L2-3.14.5",
+   "requirement": "3.14.5",
+   "family": "3.14",
+   "domain": "SI",
+   "level": 2,
+   "title": "SI.L2-3.14.5",
+   "controls": [
+    "Defender_Core"
+   ],
+   "status": "covered"
+  },
+  {
+   "practiceId": "SI.L2-3.14.6",
+   "requirement": "3.14.6",
+   "family": "3.14",
+   "domain": "SI",
+   "level": 2,
+   "title": "SI.L2-3.14.6",
+   "controls": [
+    "ASR_Baseline",
+    "Defender_NetworkProtection_CFA",
+    "Hardware_Security_Baseline",
+    "VBS_CredentialGuard_HVCI"
+   ],
+   "status": "covered-with-gap"
+  },
+  {
+   "practiceId": "SI.L2-3.14.7",
+   "requirement": "3.14.7",
+   "family": "3.14",
+   "domain": "SI",
+   "level": 2,
+   "title": "SI.L2-3.14.7",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "AT.L2-3.2.1",
+   "requirement": "3.2.1",
+   "family": "3.2",
+   "domain": "AT",
+   "level": 2,
+   "title": "Sensibilisation et formation (organisationnel)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "AT.L2-3.2.2",
+   "requirement": "3.2.2",
+   "family": "3.2",
+   "domain": "AT",
+   "level": 2,
+   "title": "Sensibilisation et formation (organisationnel)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "AT.L2-3.2.3",
+   "requirement": "3.2.3",
+   "family": "3.2",
+   "domain": "AT",
+   "level": 2,
+   "title": "Sensibilisation et formation (organisationnel)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "AU.L2-3.3.1",
+   "requirement": "3.3.1",
+   "family": "3.3",
+   "domain": "AU",
+   "level": 2,
+   "title": "AU.L2-3.3.1",
+   "controls": [
+    "Audit_Policy_Advanced",
+    "Audit_ProcessCmdLine",
+    "Log_SecuritySize",
+    "PS_ModuleLogging",
+    "PS_ScriptBlockLogging",
+    "PS_Transcription",
+    "PSv2_Disabled"
+   ],
+   "status": "covered-with-gap"
+  },
+  {
+   "practiceId": "AU.L2-3.3.2",
+   "requirement": "3.3.2",
+   "family": "3.3",
+   "domain": "AU",
+   "level": 2,
+   "title": "AU.L2-3.3.2",
+   "controls": [
+    "Audit_Policy_Advanced",
+    "Audit_ProcessCmdLine",
+    "PS_ScriptBlockLogging",
+    "PS_Transcription"
+   ],
+   "status": "covered-with-gap"
+  },
+  {
+   "practiceId": "AU.L2-3.3.3",
+   "requirement": "3.3.3",
+   "family": "3.3",
+   "domain": "AU",
+   "level": 2,
+   "title": "AU.L2-3.3.3",
+   "controls": [
+    "Audit_Policy_Advanced"
+   ],
+   "status": "covered"
+  },
+  {
+   "practiceId": "AU.L2-3.3.4",
+   "requirement": "3.3.4",
+   "family": "3.3",
+   "domain": "AU",
+   "level": 2,
+   "title": "AU.L2-3.3.4",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "AU.L2-3.3.5",
+   "requirement": "3.3.5",
+   "family": "3.3",
+   "domain": "AU",
+   "level": 2,
+   "title": "AU.L2-3.3.5",
+   "controls": [
+    "Audit_Policy_Advanced"
+   ],
+   "status": "covered"
+  },
+  {
+   "practiceId": "AU.L2-3.3.6",
+   "requirement": "3.3.6",
+   "family": "3.3",
+   "domain": "AU",
+   "level": 2,
+   "title": "AU.L2-3.3.6",
+   "controls": [
+    "Audit_Policy_Advanced"
+   ],
+   "status": "covered"
+  },
+  {
+   "practiceId": "AU.L2-3.3.7",
+   "requirement": "3.3.7",
+   "family": "3.3",
+   "domain": "AU",
+   "level": 2,
+   "title": "AU.L2-3.3.7",
+   "controls": [
+    "Time_Source_NTP"
+   ],
+   "status": "covered-with-gap"
+  },
+  {
+   "practiceId": "AU.L2-3.3.8",
+   "requirement": "3.3.8",
+   "family": "3.3",
+   "domain": "AU",
+   "level": 2,
+   "title": "AU.L2-3.3.8",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "AU.L2-3.3.9",
+   "requirement": "3.3.9",
+   "family": "3.3",
+   "domain": "AU",
+   "level": 2,
+   "title": "AU.L2-3.3.9",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "CM.L2-3.4.1",
+   "requirement": "3.4.1",
+   "family": "3.4",
+   "domain": "CM",
+   "level": 2,
+   "title": "CM.L2-3.4.1",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "CM.L2-3.4.2",
+   "requirement": "3.4.2",
+   "family": "3.4",
+   "domain": "CM",
+   "level": 2,
+   "title": "CM.L2-3.4.2",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "CM.L2-3.4.3",
+   "requirement": "3.4.3",
+   "family": "3.4",
+   "domain": "CM",
+   "level": 2,
+   "title": "CM.L2-3.4.3",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "CM.L2-3.4.4",
+   "requirement": "3.4.4",
+   "family": "3.4",
+   "domain": "CM",
+   "level": 2,
+   "title": "CM.L2-3.4.4",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "CM.L2-3.4.5",
+   "requirement": "3.4.5",
+   "family": "3.4",
+   "domain": "CM",
+   "level": 2,
+   "title": "CM.L2-3.4.5",
+   "controls": [
+    "UAC_Hardened"
+   ],
+   "status": "covered-with-gap"
+  },
+  {
+   "practiceId": "CM.L2-3.4.6",
+   "requirement": "3.4.6",
+   "family": "3.4",
+   "domain": "CM",
+   "level": 2,
+   "title": "CM.L2-3.4.6",
+   "controls": [
+    "AutoPlay_Disabled",
+    "Office_Macros_Policy",
+    "PSv2_Disabled",
+    "RemoteAssistance_Disabled",
+    "SMB1_Removed"
+   ],
+   "status": "covered-with-gap"
+  },
+  {
+   "practiceId": "CM.L2-3.4.7",
+   "requirement": "3.4.7",
+   "family": "3.4",
+   "domain": "CM",
+   "level": 2,
+   "title": "CM.L2-3.4.7",
+   "controls": [
+    "Office_Macros_Policy"
+   ],
+   "status": "covered-with-gap"
+  },
+  {
+   "practiceId": "CM.L2-3.4.8",
+   "requirement": "3.4.8",
+   "family": "3.4",
+   "domain": "CM",
+   "level": 2,
+   "title": "CM.L2-3.4.8",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "CM.L2-3.4.9",
+   "requirement": "3.4.9",
+   "family": "3.4",
+   "domain": "CM",
+   "level": 2,
+   "title": "CM.L2-3.4.9",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "IA.L2-3.5.1",
+   "requirement": "3.5.1",
+   "family": "3.5",
+   "domain": "IA",
+   "level": 2,
+   "title": "IA.L2-3.5.1",
+   "controls": [
+    "Windows_LAPS_State"
+   ],
+   "status": "covered-with-gap"
+  },
+  {
+   "practiceId": "IA.L2-3.5.10",
+   "requirement": "3.5.10",
+   "family": "3.5",
+   "domain": "IA",
+   "level": 2,
+   "title": "IA.L2-3.5.10",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "IA.L2-3.5.11",
+   "requirement": "3.5.11",
+   "family": "3.5",
+   "domain": "IA",
+   "level": 2,
+   "title": "IA.L2-3.5.11",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "IA.L2-3.5.2",
+   "requirement": "3.5.2",
+   "family": "3.5",
+   "domain": "IA",
+   "level": 2,
+   "title": "IA.L2-3.5.2",
+   "controls": [
+    "Lsa_LmCompatibility5",
+    "Lsa_NoLMHash",
+    "Lsa_RunAsPPL",
+    "WDigest_Disabled"
+   ],
+   "status": "covered-with-gap"
+  },
+  {
+   "practiceId": "IA.L2-3.5.3",
+   "requirement": "3.5.3",
+   "family": "3.5",
+   "domain": "IA",
+   "level": 2,
+   "title": "IA.L2-3.5.3",
+   "controls": [
+    "Lsa_LmCompatibility5",
+    "Lsa_NoLMHash",
+    "Lsa_RunAsPPL",
+    "NTLM_Outgoing_Restricted",
+    "WDigest_Disabled"
+   ],
+   "status": "covered-with-gap"
+  },
+  {
+   "practiceId": "IA.L2-3.5.4",
+   "requirement": "3.5.4",
+   "family": "3.5",
+   "domain": "IA",
+   "level": 2,
+   "title": "IA.L2-3.5.4",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "IA.L2-3.5.5",
+   "requirement": "3.5.5",
+   "family": "3.5",
+   "domain": "IA",
+   "level": 2,
+   "title": "IA.L2-3.5.5",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "IA.L2-3.5.6",
+   "requirement": "3.5.6",
+   "family": "3.5",
+   "domain": "IA",
+   "level": 2,
+   "title": "IA.L2-3.5.6",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "IA.L2-3.5.7",
+   "requirement": "3.5.7",
+   "family": "3.5",
+   "domain": "IA",
+   "level": 2,
+   "title": "IA.L2-3.5.7",
+   "controls": [
+    "Windows_LAPS_State"
+   ],
+   "status": "covered-with-gap"
+  },
+  {
+   "practiceId": "IA.L2-3.5.8",
+   "requirement": "3.5.8",
+   "family": "3.5",
+   "domain": "IA",
+   "level": 2,
+   "title": "IA.L2-3.5.8",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "IA.L2-3.5.9",
+   "requirement": "3.5.9",
+   "family": "3.5",
+   "domain": "IA",
+   "level": 2,
+   "title": "IA.L2-3.5.9",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "IR.L2-3.6.1",
+   "requirement": "3.6.1",
+   "family": "3.6",
+   "domain": "IR",
+   "level": 2,
+   "title": "Réponse aux incidents (processus, astreinte, exercices)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "IR.L2-3.6.2",
+   "requirement": "3.6.2",
+   "family": "3.6",
+   "domain": "IR",
+   "level": 2,
+   "title": "Réponse aux incidents (processus, astreinte, exercices)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "IR.L2-3.6.3",
+   "requirement": "3.6.3",
+   "family": "3.6",
+   "domain": "IR",
+   "level": 2,
+   "title": "Réponse aux incidents (processus, astreinte, exercices)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "MA.L2-3.7.1",
+   "requirement": "3.7.1",
+   "family": "3.7",
+   "domain": "MA",
+   "level": 2,
+   "title": "Maintenance (procédures, personnel agréé)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "MA.L2-3.7.2",
+   "requirement": "3.7.2",
+   "family": "3.7",
+   "domain": "MA",
+   "level": 2,
+   "title": "Maintenance (procédures, personnel agréé)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "MA.L2-3.7.3",
+   "requirement": "3.7.3",
+   "family": "3.7",
+   "domain": "MA",
+   "level": 2,
+   "title": "Maintenance (procédures, personnel agréé)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "MA.L2-3.7.4",
+   "requirement": "3.7.4",
+   "family": "3.7",
+   "domain": "MA",
+   "level": 2,
+   "title": "Maintenance (procédures, personnel agréé)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "MA.L2-3.7.5",
+   "requirement": "3.7.5",
+   "family": "3.7",
+   "domain": "MA",
+   "level": 2,
+   "title": "Maintenance (procédures, personnel agréé)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "MA.L2-3.7.6",
+   "requirement": "3.7.6",
+   "family": "3.7",
+   "domain": "MA",
+   "level": 2,
+   "title": "Maintenance (procédures, personnel agréé)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "MP.L2-3.8.1",
+   "requirement": "3.8.1",
+   "family": "3.8",
+   "domain": "MP",
+   "level": 2,
+   "title": "MP.L2-3.8.1",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "MP.L2-3.8.2",
+   "requirement": "3.8.2",
+   "family": "3.8",
+   "domain": "MP",
+   "level": 2,
+   "title": "MP.L2-3.8.2",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "MP.L2-3.8.3",
+   "requirement": "3.8.3",
+   "family": "3.8",
+   "domain": "MP",
+   "level": 2,
+   "title": "MP.L2-3.8.3",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "MP.L2-3.8.4",
+   "requirement": "3.8.4",
+   "family": "3.8",
+   "domain": "MP",
+   "level": 2,
+   "title": "MP.L2-3.8.4",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "MP.L2-3.8.5",
+   "requirement": "3.8.5",
+   "family": "3.8",
+   "domain": "MP",
+   "level": 2,
+   "title": "MP.L2-3.8.5",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "MP.L2-3.8.6",
+   "requirement": "3.8.6",
+   "family": "3.8",
+   "domain": "MP",
+   "level": 2,
+   "title": "MP.L2-3.8.6",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "MP.L2-3.8.7",
+   "requirement": "3.8.7",
+   "family": "3.8",
+   "domain": "MP",
+   "level": 2,
+   "title": "MP.L2-3.8.7",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "MP.L2-3.8.8",
+   "requirement": "3.8.8",
+   "family": "3.8",
+   "domain": "MP",
+   "level": 2,
+   "title": "MP.L2-3.8.8",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "MP.L2-3.8.9",
+   "requirement": "3.8.9",
+   "family": "3.8",
+   "domain": "MP",
+   "level": 2,
+   "title": "MP.L2-3.8.9",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "PS.L2-3.9.1",
+   "requirement": "3.9.1",
+   "family": "3.9",
+   "domain": "PS",
+   "level": 2,
+   "title": "Sécurité du personnel (screening, sanctions)",
+   "controls": [],
+   "status": "unknown"
+  },
+  {
+   "practiceId": "PS.L2-3.9.2",
+   "requirement": "3.9.2",
+   "family": "3.9",
+   "domain": "PS",
+   "level": 2,
+   "title": "Sécurité du personnel (screening, sanctions)",
+   "controls": [],
+   "status": "unknown"
+  }
+ ]
+}

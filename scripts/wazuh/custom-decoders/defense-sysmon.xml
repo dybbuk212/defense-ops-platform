@@ -1,0 +1,18 @@
+<!--
+  Décodeur complémentaire pour les événements Sysmon les plus utiles au
+  rattachement CMMC. Wazuh fournit déjà un décodage natif Sysmon ; ce fichier
+  ajoute un champ `practice` pour la corrélation automatique dans le tableau de bord.
+-->
+<decoder name="defense-sysmon-lsa">
+  <program_name>^sysmon$</program_name>
+  <prematch>TargetImage: C:\\Windows\\system32\\lsass.exe</prematch>
+  <regex>SourceImage: (\S+)</regex>
+  <order>image</order>
+</decoder>
+
+<decoder name="defense-sysmon-remote-thread">
+  <program_name>^sysmon$</program_name>
+  <prematch>CreateRemoteThread</prematch>
+  <regex>TargetImage: (\S+)</regex>
+  <order>image</order>
+</decoder>

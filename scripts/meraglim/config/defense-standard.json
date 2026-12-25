@@ -1,0 +1,45 @@
+{
+  "$schema": "https://defensecompliance.local/schemas/profile-1.json",
+  "profile": "DefenseStandard",
+  "description": "Profil de base pour un poste de travail en environnement CMMC 2.0 niveau 2. Mode Audit par défaut : rien n'est écrit sans -Mode Apply.",
+  "extends": null,
+  "controls": {
+    "enable": [
+      "BitLocker_XTS256_Policy",
+      "BitLocker_TPM_PIN",
+      "CredentialGuard_Enabled",
+      "LSA_Protection_RunAsPPL",
+      "SMBv1_Disabled",
+      "SMB_Signing_Required",
+      "NTLM_Outgoing_Restricted",
+      "LLMNR_Disabled",
+      "NetBIOS_Disabled",
+      "PS_ScriptBlockLogging",
+      "PS_ModuleLogging",
+      "PS_Transcription",
+      "Audit_Logon_Events",
+      "Audit_Process_Creation",
+      "Windows_Firewall_All_Profiles",
+      "Defender_ASR_Rules",
+      "Defender_Cloud_Protection",
+      "WSUS_Or_Intune_Managed",
+      "Autorun_Disabled",
+      "Removable_Media_Encrypted",
+      "UAC_AdminApproval",
+      "RDP_NLA_Required",
+      "WinRM_HTTPS_Only",
+      "Time_Sync_Ntp",
+      "Sysmon_Installed"
+    ],
+    "exclude": []
+  },
+  "thresholds": {
+    "minConformityScore": 80,
+    "maxOpenPoamHigh": 0,
+    "maxSkipped": 5
+  },
+  "notes": [
+    "Le profil ne couvre pas : MFA réelle, contrôle physique, formation utilisateur.",
+    "Ces éléments sont déclarés dans notCoveredByScript et doivent être documentés manuellement dans le SSP."
+  ]
+}

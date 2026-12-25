@@ -1,24 +1,57 @@
 # Journal des modifications
 
-## 1.0.0 — Plateforme
+Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ·
+Versionnage sémantique.
 
-- API et interface locales, **zéro dépendance** (Node ≥ 18).
-- Importateur de sorties MeraglimFSO : refuse toute matrice ≠ 110 pratiques, écrit un
-  bloc `honesty` sur ce qui a été exécuté ou non.
-- Journal d'audit append-only chaîné par SHA-256, vérification testée (altération
-  détectée au bon index).
-- Planificateur de déploiement avec garde-fous bloquants : SIEM ≠ bastion, absence
-  d'audit préalable, `-Force` jamais implicite, `-WhatIf` et rollback toujours présents.
-- Interface FR/ES, graphiques SVG inline, logo intégré, aucune ressource externe.
-- 11 tests d'intégration ; CI GitHub Actions (contrôles syntaxiques, tests, parsing du
-  script PowerShell).
+## [2.0.0] — 2026-12-25
 
-## Script MeraglimFSO 4.3.0-DEFENSE (inclus)
+Extension majeure : passage d'une application locale (v1.0.0) à une plateforme
+complète, avec API, base, périphérie Cloudflare et infrastructure.
 
-- Mode FIPS opt-in, proxy machine forcé, vérification de révocation WinINET.
-- Isolation sortante vers bastion : sonde de joignabilité bloquante **exécutée dans tous
-  les modes**, fichier de secours écrit avant la bascule, rollback vers la valeur capturée.
-- Correctifs : namespace `Win32_DeviceGuard` (`root\Microsoft\Windows\DeviceGuard`),
-  protection DMA lue au code 3 (et non 7/8 = MBEC/APIC), `DefaultOutboundAction` et
-  `NotifyOnListen` capturés puis restaurés, port du proxy écrit une seule fois,
-  `ScriptVersion` des preuves alignée sur le rapport et le snapshot.
+### Ajouté
+
+* **Backend** (Node 20 / Express / TypeScript strict) : 10 modules
+  (`audit`, `ad`, `agents`, `deploy`, `incidents`, `ai`, `traffic`, `ota`,
+  `dns`, `reports`), 4 migrations, 2 jeux de seeds, 433 lignes de SQL de schéma.
+* **Chaîne d'audit** append-only : HMAC-SHA256 chaîné + trigger PostgreSQL
+  interdisant `UPDATE`/`DELETE`.
+* **Authentification** : JWT court, refresh haché en base, MFA TOTP
+  (implémentation RFC 4226/6238 sans dépendance), RBAC 4 rôles + exigence MFA
+  sur les actions sensibles.
+* **Frontend** React 18 + Vite + Tailwind : 9 modules d'écran, mode
+  démonstration lecture seule.
+* **Cloudflare** : 3 workers (`ai-gateway`, `wazuh-proxy`, `ota-distributor`),
+  2 migrations D1, 3 politiques Access.
+* **Infrastructure** : 4 workflows GitHub Actions, pile Docker, modules
+  Terraform (sans apply), configuration pfSense.
+* **Scripts** : 3 scripts PowerShell de déploiement (`PARSE OK`), configurations
+  Sysmon minimale et haute fidélité, gabarit `ossec.conf`, 2 décodeurs Wazuh.
+* **Binaires officiels** : Sysmon 15.x et agent Wazuh 4.7.3, empreintes
+  SHA-256 épinglées et vérifiées par la CI.
+* **Documentation** : architecture, déploiement, SSP, POA&M, guide C3PAO,
+  3 runbooks, 3 diagrammes.
+
+### Vérifié dans cet environnement
+
+* `tsc --noEmit` : 0 erreur (backend, frontend, 3 workers).
+* Tests unitaires : 19/19. Tests d'intégration sur PostgreSQL 17.12 : 7/7.
+* Migrations + seeds exécutés sur une base réelle : 44 contrôles, 110 pratiques,
+  34 POA&M, 3 agents, 2 incidents.
+* API exercée de bout en bout : login MFA, incident + transitions contraintes,
+  playbook dry-run, isolation dry-run, 12 rapports (3 types × 4 formats),
+  publication OTA signée, chaîne d'audit valide (66 entrées au moment du test).
+* `vite build` : succès (636 Ko, 186 Ko gzip).
+* PowerShell : 4 fichiers `PARSE OK` (dont le script de 22 253 jetons).
+
+### Non vérifié (assumé)
+
+* `docker compose up` — Docker absent de l'environnement de construction.
+* `terraform apply`, `wrangler deploy` — aucun compte cible.
+* Appels réels Wazuh / pfSense / AD / WinRM — aucun équipement joignable.
+* Installation réelle sur un poste Windows — seuls le parse et les empreintes
+  sont vérifiés.
+
+## [1.0.0] — 2026-12-25
+
+* Application locale zéro dépendance : import d'artefacts, plan d'exécution,
+  audit, interface web, 11 tests, rapport HTML.

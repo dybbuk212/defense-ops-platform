@@ -1,0 +1,60 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**', '.github/workflows/backend-ci.yml']
+  pull_request:
+    paths: ['backend/**']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: defense
+          POSTGRES_PASSWORD: defense
+          POSTGRES_DB: defense
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U defense"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://defense:defense@localhost:5432/defense
+      NODE_ENV: test
+      AUDIT_HMAC_KEY: ci-audit-key-not-a-secret
+      AUDIT_HMAC_ENABLED: 'true'
+      JWT_SECRET: ci-jwt-secret-at-least-32-characters-long
+      LOG_LEVEL: error
+      REPORTS_DIR: ./var/reports
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Tests unitaires
+        run: npm test
+      - name: Migrations + seeds
+        run: |
+          npm run migrate
+          npm run seed
+      - name: Tests d'intégration (vraie base)
+        run: npm run test:integration
+      - name: Build
+        run: npm run build
+      - name: Vérifier qu'aucun secret de démo ne subsiste
+        run: |
+          if grep -rn "change-me" src/ --include=*.ts | grep -v "config/index.ts"; then
+            echo "::error::Valeur « change-me » trouvée hors du fichier de configuration"
+            exit 1
+          fi

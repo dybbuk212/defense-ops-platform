@@ -1,0 +1,22 @@
+# Worker « wazuh-proxy » : expose un sous-ensemble LECTURE SEULE de l'API Wazuh.
+# Le manager n'est jamais joignable depuis Internet ; seul ce worker l'appelle,
+# avec des identifiants stockés en secrets Cloudflare.
+name = "defense-wazuh-proxy"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[observability]
+enabled = true
+
+[vars]
+WAZUH_API_URL = "https://10.0.0.10:55000"
+CACHE_TTL_SECONDS = "30"
+ALLOWED_AGENTS_LIMIT = "500"
+
+# Secrets (`wrangler secret put`) :
+#   CF_SERVICE_TOKEN, WAZUH_API_USER, WAZUH_API_PASSWORD
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "REMPLACER_PAR_ID_KV"

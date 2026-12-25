@@ -1,0 +1,22 @@
+{
+  "description": "Intégration SIEM : où le script envoie ses résultats et comment ils sont corrélés côté Wazuh.",
+  "wazuh": {
+    "manager": "10.0.0.10",
+    "agentGroup": "defense",
+    "decoder": "defense-meraglim",
+    "rules": [
+      { "id": 100100, "level": 3, "description": "Audit de conformité exécuté (mode Audit)" },
+      { "id": 100101, "level": 7, "description": "Audit de conformité exécuté (mode Apply — changement réel)" },
+      { "id": 100102, "level": 10, "description": "Score de conformité sous le seuil du profil" },
+      { "id": 100103, "level": 12, "description": "Contrôle FAILED détecté" },
+      { "id": 100104, "level": 8, "description": "Chaîne d'audit rompue (altération de preuve)" }
+    ],
+    "outputPath": "C:\\ProgramData\\DefenseCompliance\\out",
+    "logFile": "C:\\Program Files (x86)\\ossec-agent\\logs\\active-response\\defense.log"
+  },
+  "retention": {
+    "localDays": 90,
+    "siemDays": 365,
+    "rationale": "AU.L2-3.3.8 exige la conservation des journaux ; 365 jours couvrent un cycle d'audit annuel."
+  }
+}

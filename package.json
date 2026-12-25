@@ -1,16 +1,24 @@
 {
-  "name": "defense-ops-platform",
-  "version": "1.0.0",
+  "name": "defensecompliance",
+  "version": "2.0.0",
   "private": true,
-  "description": "Supervision du durcissement d'endpoints Windows pour la protection de la CUI (NIST SP 800-171 / CMMC Niveau 2). Interface + API locales, zéro dépendance.",
-  "type": "module",
-  "engines": { "node": ">=18.17" },
+  "description": "Plateforme de conformité défense — CMMC 2.0 niveau 2 : audit, agents, incidents, IA, trafic, OTA, DNS, rapports",
+  "license": "MIT",
+  "engines": { "node": ">=20.11" },
+  "workspaces": ["backend", "frontend", "cloudflare/workers/*"],
   "scripts": {
-    "start": "node server/server.mjs",
-    "import": "node tools/import-artifacts.mjs",
-    "test": "node --test server/tests.mjs",
-    "check": "node --check server/server.mjs && node --check server/plan.mjs && node --check server/audit.mjs && node --check tools/import-artifacts.mjs && node --check web/app.js"
-  },
-  "keywords": ["cmmc", "nist-800-171", "hardening", "windows", "defense", "compliance"],
-  "license": "SEE LICENSE IN LICENSE"
+    "install:all": "npm install && npm --workspace backend install && npm --workspace frontend install",
+    "dev:api": "npm --workspace backend run dev",
+    "dev:web": "npm --workspace frontend run dev",
+    "build": "npm --workspace backend run build && npm --workspace frontend run build",
+    "typecheck": "npm --workspace backend run typecheck && npm --workspace frontend run typecheck",
+    "test": "npm --workspace backend test",
+    "test:integration": "npm --workspace backend run test:integration",
+    "migrate": "npm --workspace backend run migrate",
+    "seed": "npm --workspace backend run seed",
+    "check": "npm run typecheck && npm test",
+    "verify:binaries": "sha256sum -c scripts/BINARIES.sha256",
+    "verify:powershell": "pwsh -NoProfile -Command \"foreach ($f in Get-ChildItem scripts -Recurse -Filter *.ps1) { $e=$null; $t=$null; [System.Management.Automation.Language.Parser]::ParseFile($f.FullName,[ref]$t,[ref]$e) | Out-Null; if ($e.Count) { Write-Host \\\"ECHEC $($f.Name)\\\"; exit 1 } else { Write-Host \\\"OK $($f.Name) $($t.Count) jetons\\\" } }\"",
+    "verify:jsons": "node tools/verify-configs.mjs"
+  }
 }

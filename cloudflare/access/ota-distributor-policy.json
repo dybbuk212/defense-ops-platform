@@ -1,0 +1,14 @@
+{
+  "name": "DefenseCompliance — OTA (public en lecture, écriture service)",
+  "description": "La lecture des paquets est publique (les postes n'ont pas de session Access) mais chaque octet est vérifié par signature Ed25519. L'écriture reste réservée au jeton de service du backend.",
+  "decision": "bypass",
+  "include": [{ "everyone": {} }],
+  "path_rules": [
+    { "path": "/packages/*", "methods": ["GET"], "decision": "bypass", "reason": "distribution signée : intégrité vérifiée côté worker" },
+    { "path": "/*", "methods": ["PUT", "POST", "DELETE"], "decision": "non_identity", "service_token": "defense-backend" }
+  ],
+  "notes": [
+    "Ne jamais retirer la vérification de signature pour simplifier la distribution.",
+    "Un paquet non signé est refusé en 502 UNSIGNED_PACKAGE."
+  ]
+}

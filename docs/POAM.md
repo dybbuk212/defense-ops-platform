@@ -1,65 +1,52 @@
-# POA&M — comment il est dérivé, et ce qu'il ne remplace pas
+# Plan d'action et jalons (POA&M)
 
-## 1. Origine des entrées
+## 1. Règles de gestion appliquées par la plateforme
 
-`data/derived/poam.json` est produit par `tools/import-artifacts.mjs`, à partir de deux
-sources uniquement :
-
-| Source | Ce qui devient une action | Nombre (jeu de démonstration) |
+| Règle | Implémentation | Vérifiable par |
 |---|---|---|
-| `summary-*.csv` — colonnes `Result`, `Detail`, `Severity` | tout contrôle `WOULD_CHANGE` ou `FAIL` | 34 |
-| `cmmc-practices-*.csv` — colonne `Status` | toute pratique `Non outillé par ce script` | 55 |
+| tout élément a un propriétaire nommé | `poam_items.owner NOT NULL` | `GET /api/audit/poam` |
+| tout élément a une échéance | `due_date` (défaut J+30) | rapport POA&M |
+| un élément clos exige une preuve | `status='Closed'` + note de remédiation | journal d'audit |
+| les retards sont visibles | `overdue` calculé, jamais masqué | tableau de bord |
+| la mise à jour est tracée | `audit_log` (PATCH /api/audit/poam/:id) | `/api/audit/chain` |
 
-Aucune entrée n'est saisie à la main, aucune n'est inventée : si un contrôle n'apparaît
-pas dans le rapport du script, il n'apparaît pas dans le POA&M.
+## 2. Cycle de vie
 
-## 2. Échéances
-
-L'échéance est **calculée** depuis la sévérité du contrôle, puis ajustée par l'ISSO :
-
-| Sévérité | Échéance par défaut | Justification |
-|---|---|---|
-| `High` | J+30 | exposition directe de la CUI |
-| `Medium` | J+90 | écart de durcissement sans exposition immédiate |
-| `Low` | J+180 | hygiène |
-| Pratique non outillée | J+180 | nécessite un projet (GPO, MDM, procédure) |
-
-Ces valeurs sont un point de départ, pas une politique : un POA&M contractuel fixe ses
-propres échéances et son propre propriétaire.
-
-## 3. Structure d'une entrée
-
-```json
-{
-  "id": "POAM-0007",
-  "source": "control",
-  "weakness": "SMB1_Removed : Serait appliqué en mode Apply.",
-  "controlId": "SMB1_Removed",
-  "nist800171": "3.4.6,3.13.1",
-  "cmmc": "CM.L2-3.4.6, SC.L2-3.13.1",
-  "severity": "High",
-  "currentState": "…",
-  "owner": "ISSO",
-  "status": "Open",
-  "dueDays": 30
-}
+```
+Open → InProgress → Mitigated → Closed
+  │         │
+  └─────────┴──→ Accepted (risque accepté, décision du RSSI)
 ```
 
-## 4. Ce que ce POA&M ne fait pas
+`Accepted` est volontairement distinct de `Closed` : un risque accepté n'est
+pas une remédiation, et le rapport l'affiche séparément.
 
-- Il **ne décrit pas un risque accepté** : l'acceptation est une décision humaine tracée
-  ailleurs (registre des risques, comité).
-- Il **ne contient aucune mesure compensatoire** : à rédiger au cas par cas.
-- Il **ne couvre pas** les 27 pratiques organisationnelles (3.2, 3.6, 3.7, 3.9, 3.10,
-  3.11, 3.12) : elles ne relèvent pas d'un script de poste.
-- Il **ne vaut pas** plan d'action C3PAO : il fournit la liste des écarts techniques à
-  intégrer dans le document contractuel.
+## 3. Priorisation recommandée
 
-## 5. Cycle de vie recommandé
+1. **Sévérité High dont la remédiation est automatisable** (`WOULD_CHANGE`) :
+   un `-Mode Apply` planifié suffit → gain de score immédiat.
+2. **Échéances dépassées**, quelle que soit la sévérité : un POA&M en retard
+   bloque la fenêtre de certification.
+3. **Sévérité High non automatisable** (MFA, contrôle physique) : décision
+   d'investissement, propriétaire DSI.
+4. **Medium/Low** : regroupés par famille pour limiter les fenêtres de
+   changement.
 
-1. **Générer** — après chaque `-Mode Audit` importé.
-2. **Qualifier** — l'ISSO confirme la sévérité et le propriétaire.
-3. **Corriger** — nouvelle exécution + import : l'action disparaît du fichier parce que
-   le contrôle passe de `WOULD_CHANGE` à `APPLIED` ou `PASS`. La disparition est la preuve.
-4. **Archiver** — conserver les POA&M successifs : la trajectoire (nombre d'écarts ouverts
-   dans le temps) est ce qu'un auditeur regarde, pas un instantané.
+## 4. Escalade
+
+| Condition | Action | Délai |
+|---|---|---|
+| High non clos | escalade RSSI | J+30 |
+| élément en retard | notification `warning` + revue hebdomadaire | immédiat |
+| rollback d'isolation en échec | notification `critical` | immédiat |
+| chaîne d'audit rompue | gel des rapports + enquête | immédiat |
+
+## 5. Export
+
+```bash
+curl -s -X POST localhost:4000/api/reports/generate \
+  -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+  -d '{"type":"poam","format":"csv"}' | jq
+```
+
+Colonnes CSV : `id, titre, pratique, severite, proprietaire, statut, echeance, avancement`.

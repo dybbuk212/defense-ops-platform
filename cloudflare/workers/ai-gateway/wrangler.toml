@@ -1,0 +1,28 @@
+# Worker « ai-gateway » : unique porte d'entrée vers Workers AI.
+# Le backend ne détient jamais de jeton d'API Cloudflare en clair :
+# il présente CF_SERVICE_TOKEN, que ce worker vérifie.
+name = "defense-ai-gateway"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[observability]
+enabled = true
+head_sampling_rate = 0.1
+
+[vars]
+AI_MODEL = "@cf/meta/llama-3-8b-instruct"
+MAX_TOKENS = "600"
+RATE_LIMIT_PER_MINUTE = "30"
+
+# Secrets à définir avec `wrangler secret put` :
+#   CF_SERVICE_TOKEN   : jeton partagé avec le backend (>= 32 octets aléatoires)
+#   RATE_LIMIT_SALT    : sel pour hacher les clés de limitation
+#
+# Namespace KV pour les compteurs de débit :
+[[kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "REMPLACER_PAR_ID_KV"
+
+[ai]
+binding = "AI"

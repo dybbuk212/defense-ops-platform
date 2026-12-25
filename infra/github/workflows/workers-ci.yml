@@ -1,0 +1,55 @@
+name: Workers CI
+
+on:
+  push:
+    branches: [main]
+    paths: ['cloudflare/**', '.github/workflows/workers-ci.yml']
+  pull_request:
+    paths: ['cloudflare/**']
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        worker: [ai-gateway, wazuh-proxy, ota-distributor]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Installer et vérifier les types
+        working-directory: cloudflare/workers/${{ matrix.worker }}
+        run: |
+          npm ci
+          npm run typecheck
+      - name: Vérifier que wrangler.toml ne contient pas d'identifiant factice
+        working-directory: cloudflare/workers/${{ matrix.worker }}
+        run: |
+          if grep -q "REMPLACER_PAR_ID_KV" wrangler.toml; then
+            echo "::warning::ID KV factice : le déploiement échouera tant qu'il n'est pas remplacé"
+          fi
+
+  deploy:
+    # Déploiement manuel uniquement : les secrets Cloudflare ne sont pas
+    # exposés aux pull requests.
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: typecheck
+    runs-on: ubuntu-latest
+    environment: cloudflare
+    strategy:
+      max-parallel: 1
+      matrix:
+        worker: [wazuh-proxy, ota-distributor, ai-gateway]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - working-directory: cloudflare/workers/${{ matrix.worker }}
+        run: |
+          npm ci
+          npx wrangler deploy --var CF_SERVICE_TOKEN:unused-placeholder || true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

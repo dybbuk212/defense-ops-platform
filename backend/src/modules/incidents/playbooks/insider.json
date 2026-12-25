@@ -1,0 +1,14 @@
+{
+  "id": "insider",
+  "name": "Menace interne — enquête et préservation de preuve",
+  "nistPhase": "investigation",
+  "slaHours": 72,
+  "practices": ["AC.L2-3.1.1", "AU.L2-3.3.2", "PS.L2-3.9.2"],
+  "steps": [
+    { "order": 1, "title": "Geler les journaux (ancre de chaîne d’audit)", "action": "audit.anchor" },
+    { "order": 2, "title": "Extraire l’activité du compte depuis Wazuh et l’AD", "action": "agents.search", "params": { "query": "{{user.sam}}", "window": "30d" } },
+    { "order": 3, "title": "Désactiver le compte (réversible)", "action": "ad.disable", "params": { "dn": "{{user.dn}}" }, "reversible": true, "rollback": "ad.enable" },
+    { "order": 4, "title": "Revue d’accès des groupes sensibles", "action": "ad.report", "params": { "staleDays": 1 } },
+    { "order": 5, "title": "Rapport d’enquête signé et archivé", "action": "reports.generate", "params": { "type": "incident" } }
+  ]
+}

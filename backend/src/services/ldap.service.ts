@@ -1,0 +1,218 @@
+/**
+ * Intégration Active Directory via LDAP(S).
+ * Utilise `ldapjs@2` (API callbacks) volontairement : c'est la version stable
+ * publiée ; les affirmations du cahier des charges initial sur `ldapjs@3` /
+ * `ldapjs-promise` n'ont pas pu être vérifiées, elles ne sont donc pas utilisées.
+ *
+ * Opérations exposées : recherche d'utilisateurs, désactivation, réactivation,
+ * comptes inactifs (contrôle AC.L2-3.1.1 / IA), groupes et appartenance.
+ * ⚠️ Aucune de ces opérations n'a été exécutée contre un DC réel ; l'API le
+ * signale via `ad.probe`.
+ */
+import ldap from 'ldapjs';
+import { loadConfig } from '../config/index.js';
+import { childLogger } from './logger.js';
+
+const cfg = loadConfig();
+const log = childLogger('ldap');
+
+export interface AdUser {
+  dn: string;
+  sam: string;
+  displayName: string;
+  mail: string;
+  enabled: boolean;
+  lastLogon: string | null;
+  pwdLastSet: string | null;
+  groups: string[];
+}
+
+export interface AdGroup {
+  dn: string;
+  cn: string;
+  members: number;
+}
+
+/** FILETIME Windows (100 ns depuis 1601) → ISO, `null` si jamais connecté. */
+export function fileTimeToIso(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const n = BigInt(raw);
+  if (n === 0n) return null;
+  const ms = Number(n / 10_000n) - 11_644_473_600_000;
+  if (Number.isNaN(ms) || ms <= 0) return null;
+  return new Date(ms).toISOString();
+}
+
+function createClient(): ldap.Client {
+  const client = ldap.createClient({
+    url: cfg.AD_URL,
+    tlsOptions: { rejectUnauthorized: cfg.AD_VERIFY_TLS },
+    reconnect: false,
+    timeout: 10_000,
+    connectTimeout: 5_000,
+  });
+  // Sans ce gestionnaire, une résolution DNS en échec (ENOTFOUND) émet un
+  // événement 'error' non capturé et tue le processus : c'est exactement ce
+  // qui s'est produit lors du premier test de fumée. On collecte l'erreur.
+  client.on('error', (err: Error) => log.warn('erreur de connexion LDAP', { error: err.message }));
+  return client;
+}
+
+function bind(client: ldap.Client): Promise<void> {
+  return new Promise((resolve, reject) => {
+    try {
+      client.bind(cfg.AD_BIND_DN, cfg.AD_BIND_PASSWORD, (err) => (err ? reject(err) : resolve()));
+    } catch (err) {
+      reject(err as Error);
+    }
+  });
+}
+
+/** Ferme un client sans jamais lever (le destructeur peut déjà être appelé). */
+function safeUnbind(client: ldap.Client): void {
+  try {
+    safeUnbind(client);
+  } catch {
+    /* déjà fermé */
+  }
+}
+
+function search(client: ldap.Client, base: string, options: ldap.SearchOptions): Promise<Array<Record<string, unknown>>> {
+  return new Promise((resolve, reject) => {
+    const entries: Array<Record<string, unknown>> = [];
+    client.search(base, options, (err, res) => {
+      if (err) return reject(err);
+      res.on('searchEntry', (entry) => {
+        const pojo = (entry as unknown as { pojo?: { attributes?: unknown } }).pojo;
+        entries.push((pojo?.attributes ?? []) as unknown as Record<string, unknown>);
+      });
+      res.on('error', reject);
+      res.on('end', () => resolve(entries));
+      return undefined;
+    });
+  });
+}
+
+function attr(entry: Record<string, unknown>, name: string): string[] {
+  const list = entry as unknown as Array<{ type: string; values: string[] }>;
+  if (!Array.isArray(list)) return [];
+  const found = list.find((a) => a.type?.toLowerCase() === name.toLowerCase());
+  return (found?.values ?? []).map(String);
+}
+
+/** Recherche les utilisateurs (max `limit`). */
+export async function listUsers(limit = 200, filter = '(objectClass=user)'): Promise<AdUser[]> {
+  const client = createClient();
+  try {
+    await bind(client);
+    const entries = await search(client, cfg.AD_BASE_DN, {
+      scope: 'sub',
+      filter: `(&${filter}(!(objectClass=computer)))`,
+      sizeLimit: limit,
+      attributes: ['sAMAccountName', 'displayName', 'mail', 'userAccountControl', 'lastLogonTimestamp', 'pwdLastSet', 'memberOf'],
+    });
+    return entries.map((e) => {
+      const uac = Number(attr(e, 'userAccountControl')[0] ?? 0);
+      return {
+        dn: String((e as unknown as { objectName?: string }).objectName ?? ''),
+        sam: attr(e, 'sAMAccountName')[0] ?? '',
+        displayName: attr(e, 'displayName')[0] ?? '',
+        mail: attr(e, 'mail')[0] ?? '',
+        enabled: (uac & 0x2) === 0,
+        lastLogon: fileTimeToIso(attr(e, 'lastLogonTimestamp')[0]),
+        pwdLastSet: fileTimeToIso(attr(e, 'pwdLastSet')[0]),
+        groups: attr(e, 'memberOf').map((dn) => /^CN=([^,]+)/.exec(dn)?.[1] ?? dn),
+      } satisfies AdUser;
+    });
+  } finally {
+    safeUnbind(client);
+  }
+}
+
+export async function listGroups(limit = 200): Promise<AdGroup[]> {
+  const client = createClient();
+  try {
+    await bind(client);
+    const entries = await search(client, cfg.AD_BASE_DN, {
+      scope: 'sub',
+      filter: '(objectClass=group)',
+      sizeLimit: limit,
+      attributes: ['cn', 'member'],
+    });
+    return entries.map((e) => ({
+      dn: String((e as unknown as { objectName?: string }).objectName ?? ''),
+      cn: attr(e, 'cn')[0] ?? '',
+      members: attr(e, 'member').length,
+    }));
+  } finally {
+    safeUnbind(client);
+  }
+}
+
+/** Active/désactive un compte (userAccountControl bit 0x2 = ACCOUNTDISABLE). */
+export async function setAccountEnabled(dn: string, enabled: boolean): Promise<{ dn: string; enabled: boolean }> {
+  const client = createClient();
+  try {
+    await bind(client);
+    const entries = await search(client, dn, {
+      scope: 'base',
+      filter: '(objectClass=user)',
+      attributes: ['userAccountControl'],
+    });
+    const current = Number(attr(entries[0] ?? {}, 'userAccountControl')[0] ?? 512);
+    const next = enabled ? current & ~0x2 : current | 0x2;
+    await new Promise<void>((resolve, reject) => {
+      client.modify(
+        dn,
+        new ldap.Change({ operation: 'replace', modification: { userAccountControl: String(next) } }),
+        (err) => (err ? reject(err) : resolve()),
+      );
+    });
+    log.warn('compte modifié', { dn, enabled });
+    return { dn, enabled };
+  } finally {
+    safeUnbind(client);
+  }
+}
+
+export interface StaleAccount {
+  sam: string;
+  dn: string;
+  daysSinceLogon: number | null;
+  enabled: boolean;
+}
+
+/** Comptes sans connexion depuis `days` jours (contrôle AC/IA). */
+export async function staleAccounts(days = 45): Promise<StaleAccount[]> {
+  const users = await listUsers(2000);
+  const now = Date.now();
+  return users
+    .filter((u) => u.enabled)
+    .map((u) => {
+      const daysSince = u.lastLogon ? Math.floor((now - Date.parse(u.lastLogon)) / 86_400_000) : null;
+      return { sam: u.sam, dn: u.dn, daysSinceLogon: daysSince, enabled: u.enabled };
+    })
+    .filter((u) => u.daysSinceLogon === null || u.daysSinceLogon >= days);
+}
+
+export interface AdProbe {
+  reachable: boolean;
+  bound: boolean;
+  detail: string;
+  checkedAt: string;
+  baseDn: string;
+}
+
+export async function probe(): Promise<AdProbe> {
+  const checkedAt = new Date().toISOString();
+  const client = createClient();
+  try {
+    await bind(client);
+    await search(client, cfg.AD_BASE_DN, { scope: 'base', filter: '(objectClass=*)', attributes: ['namingContexts'] });
+    return { reachable: true, bound: true, detail: 'bind + rootDSE OK', checkedAt, baseDn: cfg.AD_BASE_DN };
+  } catch (err) {
+    return { reachable: false, bound: false, detail: (err as Error).message, checkedAt, baseDn: cfg.AD_BASE_DN };
+  } finally {
+    safeUnbind(client);
+  }
+}

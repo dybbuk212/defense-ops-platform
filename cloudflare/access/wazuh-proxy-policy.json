@@ -1,0 +1,19 @@
+{
+  "name": "DefenseCompliance — Wazuh Proxy (opérateurs MFA)",
+  "description": "Accès humain en lecture seule pour l'astreinte SOC : identité Google Workspace ou Azure AD, MFA obligatoire, pays autorisés seulement.",
+  "decision": "allow",
+  "include": [
+    { "email_domain": ["acme-defense.fr"] }
+  ],
+  "require": [
+    { "login_method": ["hwk", "pwd"] },
+    { "device_posture": "not_bypassed" }
+  ],
+  "exclude": [
+    { "country": ["KP", "IR", "SY"] },
+    { "ip": ["0.0.0.0/8", "169.254.0.0/16"] }
+  ],
+  "session_duration": "8h",
+  "audit_log": true,
+  "isolation_required": true
+}

@@ -1,0 +1,61 @@
+# Règles Suricata personnalisées (format YAML lisible ; la conversion en
+# fichier .rules se fait avec le script fourni en commentaire).
+# Ces règles complètent ET/open, elles ne remplacent pas le ruleset communautaire.
+meta:
+  name: defensecompliance-local
+  revision: 1
+  notes: |
+    Chaque règle porte l'identifiant de la pratique CMMC qu'elle aide à
+    démontrer. Les SID 9000001+ sont réservés à cette organisation.
+
+rules:
+  - sid: 9000001
+    msg: "DEFENSE traversal suspect vers partage SMB interne"
+    proto: tcp
+    dst_port: 445
+    pattern: "|5c 2e 2e 5c|"   # \..\ dans le chemin SMB
+    flow: to_server
+    practice: SI.L2-3.14.6
+    action: alert
+
+  - sid: 9000002
+    msg: "DEFENSE tentative d'exfiltration DNS volumineuse"
+    proto: udp
+    dst_port: 53
+    dsize: ">512"
+    threshold: "type both, track by_src, count 20, seconds 60"
+    practice: SC.L2-3.13.1
+    action: alert
+
+  - sid: 9000003
+    msg: "DEFENSE connexion RDP entrante depuis le LAN"
+    proto: tcp
+    dst_port: 3389
+    flow: to_server
+    practice: AC.L2-3.1.3
+    action: alert
+
+  - sid: 9000004
+    msg: "DEFENSE requête vers domaine récemment bloqué"
+    proto: dns
+    domain_regex: "^.*\\.(top|xyz|click)$"
+    practice: SC.L2-3.13.6
+    action: alert
+
+  - sid: 9000005
+    msg: "DEFENSE balise C2 connue (liste IOC pfSense)"
+    proto: tcp
+    ip_reputation: "DEFENSE_IOC_LIST"
+    practice: IR.L2-3.6.1
+    action: drop
+
+# Conversion en rules Suricata (à exécuter sur le pare-feu) :
+#   python3 -c "
+#   import yaml
+#   d=yaml.safe_load(open('suricata-rules.yaml'))
+#   for r in d['rules']:
+#       print(f\"{r['action']} {r['proto']} any any -> any {r.get('dst_port','any')} (msg:\\\"{r['msg']}\\\"; sid:{r['sid']}; rev:1;)\")
+#   " > /usr/local/etc/suricata/rules/defense.rules
+#
+# ⚠️ Les conversions automatiques doivent être relues : une règle Suricata
+# malformée empêche Suricata de démarrer (et coupe donc la détection).

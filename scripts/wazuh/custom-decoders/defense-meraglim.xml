@@ -1,0 +1,22 @@
+<!--
+  Décodeur pour les entrées JSONL produites par MeraglimFSO_v4.3-DEFENSE.ps1.
+  Chaque ligne ressemble à :
+  {"timestamp":"2026-12-25T04:23:01Z","control":"BitLocker_XTS256_Policy","result":"WOULD_CHANGE","severity":"High","host":"POSTE-DEMO","runId":"3125cf39"}
+-->
+<decoder name="defense-meraglim">
+  <program_name>^defense-compliance$</program_name>
+</decoder>
+
+<decoder name="defense-meraglim-json">
+  <parent>defense-meraglim</parent>
+  <prematch>"control":"</prematch>
+  <regex offset="after_prematch">"(\S+?)".*"result":"(\S+?)".*"severity":"(\S+?)"</regex>
+  <order>control, result, severity</order>
+</decoder>
+
+<decoder name="defense-meraglim-score">
+  <parent>defense-meraglim</parent>
+  <prematch>"conformityScore":</prematch>
+  <regex>"(\d+\.?\d*)"</regex>
+  <order>score</order>
+</decoder>

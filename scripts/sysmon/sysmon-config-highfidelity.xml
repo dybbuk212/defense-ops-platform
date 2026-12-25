@@ -1,0 +1,57 @@
+<!--
+  Configuration Sysmon haute fidélité (profil « défense »).
+  Volume attendu : ~40–80 Mo/jour par poste actif. À réserver aux postes
+  traitant des données contrôlées, avec rétention Wazuh dimensionnée.
+-->
+<Sysmon schemaversion="4.81">
+  <HashAlgorithms>sha256,imphash</HashAlgorithms>
+  <CheckRevocation>true</CheckRevocation>
+  <DnsLookup>true</DnsLookup>
+  <ArchiveDirectory>Sysmon</ArchiveDirectory>
+  <EventFiltering>
+    <ProcessCreate onmatch="exclude">
+      <!-- Bruit connu, documenté ; toute nouvelle exclusion doit être justifiée ici -->
+      <Image condition="is">C:\Windows\System32\backgroundTaskHost.exe</Image>
+      <Image condition="is">C:\Windows\System32\smartscreen.exe</Image>
+    </ProcessCreate>
+
+    <FileCreateTime onmatch="exclude">
+      <Image condition="is">C:\Windows\System32\svchost.exe</Image>
+    </FileCreateTime>
+
+    <NetworkConnect onmatch="exclude">
+      <DestinationPort condition="is">5353</DestinationPort>
+      <Image condition="is">C:\Windows\System32\svchost.exe</Image>
+    </NetworkConnect>
+
+    <ProcessAccess onmatch="include">
+      <TargetImage condition="is">C:\Windows\system32\lsass.exe</TargetImage>
+      <TargetImage condition="is">C:\Windows\system32\winlogon.exe</TargetImage>
+      <CallTrace condition="contains">dbghelp.dll</CallTrace>
+    </ProcessAccess>
+
+    <ImageLoad onmatch="include">
+      <Signed condition="is">false</Signed>
+      <ImageLoaded condition="end with">.scr</ImageLoaded>
+    </ImageLoad>
+
+    <CreateRemoteThread onmatch="include" />
+    <DriverLoad onmatch="include" />
+    <RawAccessRead onmatch="include" />
+
+    <RegistryEvent onmatch="include">
+      <TargetObject condition="contains">\CurrentVersion\Run</TargetObject>
+      <TargetObject condition="contains">\Policies\Microsoft\Windows\PowerShell</TargetObject>
+      <TargetObject condition="contains">\Lsa\</TargetObject>
+      <TargetObject condition="contains">\Winlogon\</TargetObject>
+      <TargetObject condition="contains">\Services\</TargetObject>
+    </RegistryEvent>
+
+    <WmiEvent onmatch="include" />
+
+    <DnsQuery onmatch="exclude">
+      <QueryName condition="end with">.microsoft.com</QueryName>
+      <QueryName condition="end with">.windowsupdate.com</QueryName>
+    </DnsQuery>
+  </EventFiltering>
+</Sysmon>

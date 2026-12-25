@@ -1,0 +1,44 @@
+name: Security scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 4 * * 1'
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: npm audit (backend)
+        working-directory: backend
+        run: npm audit --audit-level=high
+      - name: npm audit (frontend)
+        working-directory: frontend
+        run: npm audit --audit-level=high
+      - name: Recherche de secrets versionnés
+        run: |
+          set -e
+          if git ls-files | grep -E '\.(pem|key|p12|pfx)$'; then
+            echo "::error::Clé privée versionnée — refusez le commit"
+            exit 1
+          fi
+          if git grep -nE 'AKIA[0-9A-Z]{16}|cf-[a-zA-Z0-9]{40}|BEGIN (RSA|OPENSSH) PRIVATE KEY' -- . ':!*.md'; then
+            echo "::error::Secret potentiel détecté"
+            exit 1
+          fi
+          echo "Aucun secret évident détecté."
+      - name: Vérifier que le binaire Sysmon est bien celui attendu
+        run: |
+          expected="b77c0b98fc1badcc362d2a11df45f55361d54dc1b73b38e77d29a9bf1dea9b5a"
+          actual=$(sha256sum scripts/sysmon/sysmon64.exe | cut -d' ' -f1)
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::Sysmon modifié (attendu $expected, obtenu $actual)"
+            exit 1
+          fi
+          echo "Sysmon : empreinte conforme."

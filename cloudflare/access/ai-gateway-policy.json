@@ -1,0 +1,21 @@
+{
+  "name": "DefenseCompliance — AI Gateway (service seulement)",
+  "description": "Seul le backend peut appeler le worker. Aucun accès humain direct : l'assistant est utilisé depuis l'interface, authentifiée par JWT.",
+  "decision": "non_identity",
+  "include": [
+    {
+      "service_token": {
+        "token_id": "REMPLACER_PAR_TOKEN_ID",
+        "comment": "créer avec : wrangler access service-token create defense-backend"
+      }
+    }
+  ],
+  "require": [
+    { "device_posture": "not_bypassed" }
+  ],
+  "exclude": [
+    { "country": ["KP", "IR"] }
+  ],
+  "session_duration": "15m",
+  "app_launcher_visible": false
+}

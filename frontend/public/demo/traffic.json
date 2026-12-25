@@ -1,0 +1,26 @@
+{
+ "generatedAt": "2026-12-25T05:10:37.322Z",
+ "pfReachable": false,
+ "detail": "pfSense injoignable : Timeout 15000 ms sur https://10.0.0.1/api/v2/auth/jwt",
+ "states": 0,
+ "topTalkers": [],
+ "suricata": {
+  "total": 1,
+  "critical": 0,
+  "bySignature": [
+   {
+    "signature": "isolation dry-run",
+    "count": 1
+   }
+  ]
+ },
+ "isolations": [
+  {
+   "id": "rb_my2j396v_6eow6u",
+   "ip": "10.0.10.21",
+   "expiresAt": "2026-12-25T05:16:46.471Z",
+   "dryRun": true,
+   "requestedBy": "admin@defense.local"
+  }
+ ]
+}

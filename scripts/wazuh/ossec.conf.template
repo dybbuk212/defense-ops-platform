@@ -1,0 +1,96 @@
+<!--
+  Configuration de l'agent Wazuh (4.7.3) pour un poste Windows.
+  Remplacer %%MANAGER_IP%% avant déploiement.
+  Ce fichier est copié par scripts/deploy/install-all.ps1 dans
+  C:\Program Files (x86)\ossec-agent\ossec.conf, APRÈS sauvegarde de l'original.
+-->
+<ossec_config>
+  <client>
+    <server>
+      <address>%%MANAGER_IP%%</address>
+      <port>1514</port>
+      <protocol>tcp</protocol>
+    </server>
+    <config-profile>windows, windows10, defense</config-profile>
+    <notify_time>10</notify_time>
+    <time-reconnect>60</time-reconnect>
+    <auto_restart>yes</auto_restart>
+  </client>
+
+  <client_buffer>
+    <disabled>no</disabled>
+    <queue_size>5000</queue_size>
+  </client_buffer>
+
+  <!-- Journaux Windows : sécurité, système, PowerShell -->
+  <localfile>
+    <location>Security</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+  <localfile>
+    <location>System</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+  <localfile>
+    <location>Microsoft-Windows-PowerShell/Operational</location>
+    <log_format>eventchannel</log_format>
+    <query>Event/System[EventID != 4103]</query>
+  </localfile>
+  <localfile>
+    <location>Microsoft-Windows-Sysmon/Operational</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+  <localfile>
+    <location>Microsoft-Windows-Windows Defender/Operational</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+
+  <!-- Résultats du script de conformité -->
+  <localfile>
+    <location>C:\ProgramData\DefenseCompliance\out\journal.jsonl</location>
+    <log_format>json</log_format>
+  </localfile>
+
+  <!-- Intégrité des fichiers critiques -->
+  <syscheck>
+    <disabled>no</disabled>
+    <frequency>43200</frequency>
+    <scan_on_start>yes</scan_on_start>
+    <directories check_all="yes" report_changes="yes">C:\ProgramData\DefenseCompliance</directories>
+    <directories check_all="yes">C:\Program Files (x86)\ossec-agent</directories>
+    <directories check_all="yes">C:\Windows\System32\drivers\etc</directories>
+    <ignore>C:\ProgramData\DefenseCompliance\out\journal.jsonl</ignore>
+  </syscheck>
+
+  <rootcheck>
+    <disabled>yes</disabled>
+  </rootcheck>
+
+  <wodle name="sca">
+    <disabled>no</disabled>
+    <scan_on_start>yes</scan_on_start>
+    <interval>12h</interval>
+  </wodle>
+
+  <wodle name="syscollector">
+    <disabled>no</disabled>
+    <interval>1h</interval>
+    <scan_on_start>yes</scan_on_start>
+    <hardware>yes</hardware>
+    <os>yes</os>
+    <network>yes</network>
+    <packages>yes</packages>
+    <processes>yes</processes>
+  </wodle>
+
+  <active-response>
+    <disabled>no</disabled>
+    <ca_verification>yes</ca_verification>
+  </active-response>
+
+  <syslog_output>
+    <disabled>yes</disabled>
+  </syslog_output>
+
+  <client_auto_enroll>yes</client_auto_enroll>
+</ossec_config>

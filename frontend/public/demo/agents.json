@@ -1,0 +1,52 @@
+{
+ "source": "db",
+ "total": 3,
+ "agents": [
+  {
+   "id": "DEMO-001",
+   "hostname": "POSTE-DEMO",
+   "ip": "10.0.10.21",
+   "osName": "Windows",
+   "osVersion": "11 Pro 23H2",
+   "wazuhVersion": "v4.7.3",
+   "status": "active",
+   "groups": [
+    "postes",
+    "defense"
+   ],
+   "sysmon": true,
+   "lastKeepalive": "2026-12-25T05:01:53.160Z",
+   "staleSinceSync": false
+  },
+  {
+   "id": "DEMO-003",
+   "hostname": "SRV-FICHIERS",
+   "ip": "10.0.20.10",
+   "osName": "Windows",
+   "osVersion": "Server 2019",
+   "wazuhVersion": "v4.7.3",
+   "status": "active",
+   "groups": [
+    "serveurs"
+   ],
+   "sysmon": false,
+   "lastKeepalive": "2026-12-25T05:02:53.160Z",
+   "staleSinceSync": false
+  },
+  {
+   "id": "DEMO-002",
+   "hostname": "POSTE-DEMO2",
+   "ip": "10.0.10.22",
+   "osName": "Windows",
+   "osVersion": "10 Pro 22H2",
+   "wazuhVersion": "v4.7.3",
+   "status": "disconnected",
+   "groups": [
+    "postes"
+   ],
+   "sysmon": true,
+   "lastKeepalive": "2026-12-22T05:03:53.160Z",
+   "staleSinceSync": false
+  }
+ ]
+}

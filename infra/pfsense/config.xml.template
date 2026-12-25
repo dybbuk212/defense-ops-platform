@@ -1,0 +1,115 @@
+<?xml version="1.0"?>
+<!--
+  Gabarit de configuration pfSense (extrait) — NE PAS importer tel quel.
+  Remplacer les valeurs marquées REPLACER avant utilisation.
+  Sections conservées : interfaces, DHCP, règles de pare-feu, alias, Unbound.
+-->
+<pfsense>
+  <version>23.09.1</version>
+  <system>
+    <hostname>pfsense</hostname>
+    <domain>corp.local</domain>
+    <dnsserver>127.0.0.1</dnsserver>
+    <timezone>Europe/Paris</timezone>
+    <webgui>
+      <protocol>https</protocol>
+      <ssl-certref>REPLACER_CERTREF</ssl-certref>
+      <port>443</port>
+    </webgui>
+    <ssh>
+      <enable>disabled</enable>
+    </ssh>
+  </system>
+
+  <interfaces>
+    <wan>
+      <if>em0</if>
+      <ipaddr>dhcp</ipaddr>
+      <blockbogons>enabled</blockbogons>
+    </wan>
+    <lan>
+      <if>em1</if>
+      <ipaddr>10.0.10.1</ipaddr>
+      <subnet>24</subnet>
+    </lan>
+    <opt1>
+      <descr>SERVEURS</descr>
+      <if>em2</if>
+      <ipaddr>10.0.20.1</ipaddr>
+      <subnet>24</subnet>
+    </opt1>
+  </interfaces>
+
+  <aliases>
+    <alias>
+      <name>ISO_HOST_PLACEHOLDER</name>
+      <type>host</type>
+      <address>10.0.10.250</address>
+      <descr>Exemple : poste isolé par DefenseCompliance (temporaire)</descr>
+    </alias>
+    <alias>
+      <name>DC_SERVERS</name>
+      <type>host</type>
+      <address>10.0.20.10</address>
+      <descr>Contrôleur de domaine</descr>
+    </alias>
+  </aliases>
+
+  <filter>
+    <rule>
+      <type>pass</type>
+      <interface>lan</interface>
+      <source><any /></source>
+      <destination><any /></destination>
+      <descr>Sortie LAN par défaut</descr>
+    </rule>
+    <!-- La règle d'isolation est placée AVANT la règle de sortie par défaut
+         mais ne cible qu'un alias : le reste du LAN n'est jamais impacté. -->
+    <rule>
+      <type>block</type>
+      <interface>lan</interface>
+      <source><address>ISO_HOST_PLACEHOLDER</address></source>
+      <destination><any /></destination>
+      <descr>DefenseCompliance — isolation poste (rollback obligatoire)</descr>
+    </rule>
+    <rule>
+      <type>pass</type>
+      <interface>lan</interface>
+      <source><network>lan</network></source>
+      <destination><address>DC_SERVERS</address></destination>
+      <destinationport>53 88 389 636 445</destinationport>
+      <descr>Services AD nécessaires</descr>
+    </rule>
+  </filter>
+
+  <unbound>
+    <enable>on</enable>
+    <dnssec>on</dnssec>
+    <active_interface>lan,opt1</active_interface>
+    <host_overrides>
+      <item>
+        <host>wazuh</host>
+        <domain>corp.local</domain>
+        <ip>10.0.0.10</ip>
+        <descr>Manager Wazuh</descr>
+      </item>
+      <item>
+        <host>pfsense</host>
+        <domain>corp.local</domain>
+        <ip>10.0.10.1</ip>
+        <descr>Pare-feu</descr>
+      </item>
+    </host_overrides>
+  </unbound>
+
+  <installedpackages>
+    <package>
+      <name>pfSense-pkg-RESTAPI</name>
+      <note>API REST v2 — requise par le backend (pfrest)</note>
+    </package>
+    <package>
+      <name>pfSense-pkg-suricata</name>
+      <note>IDS/IPS — règles fournies dans suricata-rules.yaml</note>
+    </package>
+  </installedpackages>
+</pfsense>

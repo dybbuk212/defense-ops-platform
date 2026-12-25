@@ -1,0 +1,26 @@
+# Worker « ota-distributor » : distribution de paquets signés depuis R2.
+# La signature Ed25519 est re-vérifiée à CHAQUE téléchargement : un objet
+# altéré dans le bucket ne peut pas être servi.
+name = "defense-ota-distributor"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[observability]
+enabled = true
+
+[vars]
+MAX_PACKAGE_BYTES = "104857600"
+OTA_CHANNELS = "stable,beta,canary"
+
+# Secrets (`wrangler secret put`) :
+#   CF_SERVICE_TOKEN : jeton partagé avec le backend
+#   OTA_PUBLIC_KEY   : clé publique Ed25519 au format PEM (SPKI)
+
+[[r2_buckets]]
+binding = "PACKAGES"
+bucket_name = "defense-ota-packages"
+
+[[kv_namespaces]]
+binding = "MANIFEST"
+id = "REMPLACER_PAR_ID_KV"

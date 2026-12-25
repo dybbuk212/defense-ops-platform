@@ -1,0 +1,14 @@
+{
+  "id": "phishing",
+  "name": "Hameçonnage — qualification et éradication",
+  "nistPhase": "detection",
+  "slaHours": 24,
+  "practices": ["IR.L2-3.6.1", "AT.L2-3.2.1", "SI.L2-3.14.6"],
+  "steps": [
+    { "order": 1, "title": "Collecter l’e-mail (en-têtes + URL) et hacher les artefacts", "action": "manual", "evidence": "E-mail .eml + hash SHA-256" },
+    { "order": 2, "title": "Rechercher les autres destinataires dans les journaux Wazuh", "action": "agents.search", "params": { "query": "{{ioc.sender}}" } },
+    { "order": 3, "title": "Bloquer le domaine au DNS (override + filtrage)", "action": "dns.block", "params": { "domain": "{{ioc.domain}}" }, "reversible": true, "rollback": "dns.unblock" },
+    { "order": 4, "title": "Réinitialiser les identifiants des comptes exposés", "action": "manual", "params": { "procedure": "docs/RUNBOOKS/incident-response.md#credentials" } },
+    { "order": 5, "title": "Sensibilisation ciblée des destinataires", "action": "manual", "params": { "practice": "AT.L2-3.2.1" } }
+  ]
+}

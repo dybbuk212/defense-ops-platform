@@ -1,0 +1,20 @@
+<!--
+  Modèle de règle d'isolation (environnement ${environment})
+  À importer manuellement dans pfSense ou à envoyer via l'API REST v2.
+  La règle est volontairement placée APRÈS les règles de sortie normales :
+  elle ne bloque que l'hôte ciblé, jamais le reste du réseau ${agent_cidr}.
+-->
+<rule>
+  <type>block</type>
+  <interface>lan</interface>
+  <ipprotocol>inet</ipprotocol>
+  <source>
+    <address>ISO_HOST_PLACEHOLDER</address>
+  </source>
+  <destination>
+    <any />
+  </destination>
+  <descr>DefenseCompliance — isolation poste (temporaire, rollback obligatoire)</descr>
+  <direction>any</direction>
+  <statetype>keep state</statetype>
+</rule>

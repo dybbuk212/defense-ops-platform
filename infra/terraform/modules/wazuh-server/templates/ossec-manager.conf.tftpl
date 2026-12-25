@@ -1,0 +1,42 @@
+<!-- Généré par Terraform — manager Wazuh (environnement ${environment}) -->
+<ossec_config>
+  <global>
+    <jsonout_output>yes</jsonout_output>
+    <alerts_log>yes</alerts_log>
+    <logall>no</logall>
+    <logall_json>no</logall_json>
+    <email_notification>no</email_notification>
+  </global>
+
+  <remote>
+    <connection>secure</connection>
+    <port>1514</port>
+    <protocol>tcp</protocol>
+    <allowed-ips>${agent_cidr}</allowed-ips>
+  </remote>
+
+  <remote>
+    <connection>syslog</connection>
+    <port>514</port>
+    <protocol>udp</protocol>
+    <allowed-ips>${agent_cidr}</allowed-ips>
+  </remote>
+
+  <syscheck>
+    <disabled>no</disabled>
+    <frequency>43200</frequency>
+    <directories check_all="yes" report_changes="yes">C:\Program Files\ossec-agent</directories>
+    <directories check_all="yes" report_changes="yes">C:\ProgramData\DefenseCompliance</directories>
+  </syscheck>
+
+  <rootcheck><disabled>yes</disabled></rootcheck>
+
+  <sca>
+    <enabled>yes</enabled>
+    <scan_on_start>yes</scan_on_start>
+    <interval>43200</interval>
+  </sca>
+
+  <!-- Le manager ne doit jamais accepter une connexion hors du CIDR ci-dessus. -->
+  <cluster><disabled>yes</disabled></cluster>
+</ossec_config>

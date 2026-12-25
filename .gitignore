@@ -1,24 +1,51 @@
-# Données générées
-# Journal d'audit : jamais versionné (il est propre à chaque installation)
-data/audit/*
-!data/audit/.gitkeep
-
-# Les données dérivées SONT versionnées : elles sont régénérables par
-# `npm run import` depuis data/seed/raw, et permettent de démarrer sans exécution.
-*.log
-*.zip
-
-# Ne pas versionner les preuves contenant des données de production :
-# décommenter en production, et garder data/seed/raw/ uniquement en démonstration.
-# data/seed/raw/*.json
-# data/seed/raw/*.csv
-
-# Node
+# Dépendances
 node_modules/
-npm-debug.log*
+.pnp.*
+.yarn/
+pnpm-lock.yaml
 
-# OS / éditeurs
+# Build
+dist/
+build/
+*.tsbuildinfo
+frontend/dist/
+backend/dist/
+
+# Runtime
+var/
+logs/
+*.log
+.env
+.env.local
+.env.*.local
+
+# Secrets et clés (JAMAIS versionnés)
+keys/
+*.pem
+*.key
+*.p12
+*.pfx
+!scripts/**/*.template
+
+# Données locales
+data/audit/
+*.sqlite
+*.dump
+*.evtx
+
+# Système
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Outils
+.wrangler/
+.terraform/
+*.tfstate
+*.tfstate.backup
 .vscode/
 .idea/
+
+# Archives de livraison
+*.zip
+!frontend/public/demo/*.json
