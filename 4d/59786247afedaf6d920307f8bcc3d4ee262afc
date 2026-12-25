@@ -1,0 +1,80 @@
+.github/workflows/ci.yml
+  h_44fcdf7ac0d53f 1-102
+.github/workflows/release.yml
+  h_44fcdf7ac0d53f 1-41
+.gitignore
+  h_44fcdf7ac0d53f 1-24
+CHANGELOG.md
+  h_44fcdf7ac0d53f 1-24
+LICENSE
+  h_44fcdf7ac0d53f 1-27
+data/derived/controls.json
+  h_44fcdf7ac0d53f 1-623
+data/derived/endpoints.json
+  h_44fcdf7ac0d53f 1-92
+data/derived/overview.json
+  h_44fcdf7ac0d53f 1-282
+data/derived/poam.json
+  h_44fcdf7ac0d53f 1-1254
+data/derived/practices.json
+  h_44fcdf7ac0d53f 1-1106
+data/derived/runs.json
+  h_44fcdf7ac0d53f 1-24
+data/seed/raw/CHECKLIST_AUDITEUR.md
+  h_44fcdf7ac0d53f 1-166
+data/seed/raw/cmmc-practices-20261225-042258.csv
+  h_44fcdf7ac0d53f 1-111
+data/seed/raw/evidence-20261225-042301.json
+  h_44fcdf7ac0d53f 1-833
+data/seed/raw/journal.jsonl
+  h_44fcdf7ac0d53f 1-48
+data/seed/raw/report-defense.html
+  h_44fcdf7ac0d53f 1-16
+data/seed/raw/state_before-20261225-042258.json
+  h_44fcdf7ac0d53f 1-781
+data/seed/raw/summary-20261225-042301.csv
+  h_44fcdf7ac0d53f 1-45
+docs/ARCHITECTURE.md
+  h_44fcdf7ac0d53f 1-100
+docs/POAM.md
+  h_44fcdf7ac0d53f 1-65
+docs/RUNBOOK-deployment.md
+  h_44fcdf7ac0d53f 1-145
+docs/SECURITY.md
+  h_44fcdf7ac0d53f 1-81
+docs/SSP-template.md
+  h_44fcdf7ac0d53f 1-64
+package.json
+  h_44fcdf7ac0d53f 1-16
+scripts/meraglim/MeraglimFSO_v4.3-DEFENSE.ps1
+  h_44fcdf7ac0d53f 1-3089
+scripts/meraglim/README.md
+  h_44fcdf7ac0d53f 1-63
+server/audit.mjs
+  h_44fcdf7ac0d53f 1-100
+server/plan.mjs
+  h_44fcdf7ac0d53f 1-184
+server/server.mjs
+  h_44fcdf7ac0d53f 1-236
+server/tests.mjs
+  h_44fcdf7ac0d53f 1-190
+tools/import-artifacts.mjs
+  h_44fcdf7ac0d53f 1-266
+web/app.js
+  h_44fcdf7ac0d53f 1-619
+web/index.html
+  h_44fcdf7ac0d53f 1-60
+web/styles.css
+  h_44fcdf7ac0d53f 1-150
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4d59786247afedaf6d920307f8bcc3d4ee262afc",
+  "prompts": {},
+  "humans": {
+    "h_44fcdf7ac0d53f": {
+      "author": "dybbuk212 <289005362+dybbuk212@users.noreply.github.com>"
+    }
+  }
+}
