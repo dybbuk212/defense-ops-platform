@@ -8,8 +8,8 @@ Date : 2026-12-25 · Périmètre : script PowerShell livré dans ce dépôt.
 |---|---|---|
 | Analyse syntaxique | parseur PowerShell officiel | `PARSE OK` — 22 253 jetons, 3089 lignes |
 | Présence des 44 contrôles | inventaire du `switch` de contrôle | 44 identifiants, aucun doublon |
-| Modes protégés | exécution `-Mode Apply` sans `-Force` | code de sortie 2, aucune écriture |
-| Exécution réelle | `-Mode Audit -NonInteractive` | 6 PASS, 34 WOULD_CHANGE, 0 FAILED, 4 SKIPPED |
+| Modes protégés | exécution `-Mode Apply -WhatIf` | aucune écriture (`$WhatIfPreference`), rapport en WOULD_CHANGE. ⚠️ `-Force` n'est **pas** requis pour `Apply` (voir guide §2) |
+| Exécution réelle | `-Mode Audit -HardeningProfile DefenseStandard` | 6 PASS, 34 WOULD_CHANGE, 0 FAILED, 4 SKIPPED |
 | Artefacts produits | inspection de `out/` | 6 fichiers, tous horodatés et hachés |
 
 ## Constats

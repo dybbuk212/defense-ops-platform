@@ -15,6 +15,9 @@ export class ApiError extends Error {
     readonly code: string,
     message: string,
     readonly details?: unknown,
+    /** Corps complet de la réponse : certains 422 portent un résultat exploitable
+     *  (par ex. le plan de déploiement refusé, avec ses motifs). */
+    readonly body?: unknown,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -94,7 +97,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const payload: unknown = text ? JSON.parse(text) : null;
   if (!res.ok) {
     const err = payload as { error?: string; code?: string; issues?: unknown } | null;
-    throw new ApiError(res.status, err?.code ?? 'HTTP_ERROR', err?.error ?? `HTTP ${res.status}`, err?.issues);
+    throw new ApiError(res.status, err?.code ?? 'HTTP_ERROR', err?.error ?? `HTTP ${res.status}`, err?.issues, payload);
   }
   return payload as T;
 }

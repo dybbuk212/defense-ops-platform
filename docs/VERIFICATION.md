@@ -182,3 +182,40 @@ Les alertes ne peuvent pas être marquées « fermées » depuis cet environneme
 il n'y a pas d'accès à l'API GitHub. Les corrections sont dans le code et
 testées ; la fermeture des alertes se **constate** dans *Security* après
 publication, elle ne se déclare pas.
+
+## 9. Passe du 2026-12-25 (version 2.0.4) — assistant de déploiement v4.3
+
+| Vérification | Résultat |
+|---|---|
+| `tsc --noEmit` backend / frontend / 3 workers | **0 erreur** |
+| Tests unitaires | **52 / 52** (12 nouveaux : `deploy-plan.test.ts`) |
+| Tests d'intégration | **11 / 11** |
+| `npm audit` (5 arbres) | **0 avis** |
+| `POST /api/deploy/plan` — plan nominal | `200`, commande produite, **10 à 15 drapeaux vérifiés** contre `param()`, 0 inconnu |
+| `POST /api/deploy/plan` — proxy sans adresse | `422`, `PROXY_SERVER_INVALID` |
+| `POST /api/deploy/plan` — option inventée (`enableCertRevocation`) | `422`, `Unrecognized key` (schéma `.strict()`) |
+| `POST /api/deploy/plan` — profil hors `param()` | `422`, `Invalid option: expected one of « DefenseStandard »…` |
+| `POST /api/deploy/execute` — mode `dry-run` | `201`, 5 étapes `ok`, sorties `[dry-run] commande NON exécutée` |
+| `POST /api/deploy/execute` — mode `apply` avec `DEPLOY_DRY_RUN=true` | `409 DRY_RUN_LOCKED` (garde-fou inchangé) |
+| Interface `/deploy` (Playwright, 1500 × 1300, compte MFA réel) | plan affiché, exécution dry-run, 0 erreur JS |
+| Étape 4 du profil `DefenseStandard` | commande corrigée : `-OutputRoot` (les anciens `-OutputDirectory` / `-NonInteractive` n'existent pas) |
+| Paramètres du guide du script | 0 paramètre inexistant après réécriture (test dédié) |
+| Secrets et configuration | `.env.example`, `config/index.ts`, `crypto.service.ts`, `auth.ts` et les 3 `wrangler.toml` **inchangés** (empreintes identiques avant/après) |
+
+### Vérifications négatives (proposition d'intégration externe)
+
+| Affirmation | Test | Résultat |
+|---|---|---|
+| `z.string().ip()` valide une IP | exécution sous zod 4.6.7 | `TypeError: z.string(...).ip is not a function` |
+| `INSERT INTO deployments (hostname, run_id, proof_path, created_at)` | schéma réel de `deployments` | ces colonnes n'existent pas |
+| `-EnableStrictCertRevocation` est un paramètre du script | bloc `param()` | inexistant ; le contrôle de révocation est toujours évalué |
+| `require('crypto')` fonctionne dans le backend | fichier `.mjs` en `"type":"module"` | `ReferenceError: require is not defined in ES module scope` |
+| Les composants `@/components/ui/card`, `Select`, `Checkbox` existent | inventaire du dossier `ui/` | absents (et aucun alias `@/`) : le fichier ne compile pas |
+| Les tuiles « 12/65, 8/65, 5 endpoints » reflètent le parc | `SELECT count(*) FROM agents` | 3 agents, aucune colonne par poste : chiffres inventés |
+
+### Ce que cette passe ne prouve pas
+
+Aucun déploiement réel : le client WinRM n'a jamais joint un hôte Windows depuis
+cet environnement, et `pwsh` n'y est pas disponible (le parse des 4 scripts
+`.ps1` date de la passe 2.0.2, fichiers inchangés depuis).
+

@@ -13,6 +13,7 @@ import { OTAPage } from './modules/ota/OTAPage';
 import { DNSPage } from './modules/dns/DNSPage';
 import { ReportsPage } from './modules/reports/ReportsPage';
 import { AdminAIPage } from './modules/admin-ai/AdminAIPage';
+import { DeployPage } from './modules/deploy/DeployPage';
 
 function AuthGuard({ children }: { children: JSX.Element }): JSX.Element {
   const { user, loading } = useAuth();
@@ -37,7 +38,7 @@ export function App() {
         <Route path="/incidents" element={<IncidentsPage />} />
         <Route path="/incidents/:id" element={<IncidentDetail />} />
         <Route path="/agents" element={<AgentsPage />} />
-        <Route path="/deploy" element={<AgentsPage />} />
+        <Route path="/deploy" element={<DeployPage />} />
         <Route path="/traffic" element={<TrafficPage />} />
         <Route path="/dns" element={<DNSPage />} />
         <Route path="/ota" element={<OTAPage />} />

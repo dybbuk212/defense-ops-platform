@@ -19,6 +19,10 @@
  */
 import type { NextFunction, Request, Response } from 'express';
 import { loadConfig } from '../config/index.js';
+import { childLogger } from '../services/logger.js';
+
+const log = childLogger('origin');
+const reported = new Set<string>();
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
@@ -36,7 +40,16 @@ export function requireSameOrigin(req: Request, res: Response, next: NextFunctio
   }
   const allowed = loadConfig().corsOrigins;
   if (origin === 'null' || !allowed.includes(origin)) {
-    res.status(403).json({ error: 'origine de la requête refusée', code: 'CSRF_ORIGIN' });
+    // Journalisé une fois par origine refusée : sans cela, un opérateur qui sert
+    // l'UI sur un autre nom que CORS_ORIGINS voit des 403 inexplicables.
+    if (!reported.has(origin)) {
+      reported.add(origin);
+      log.warn('origine refusée sur une méthode mutante — vérifier CORS_ORIGINS', { origin });
+    }
+    res.status(403).json({
+      error: 'origine de la requête refusée : elle doit figurer dans CORS_ORIGINS',
+      code: 'CSRF_ORIGIN',
+    });
     return;
   }
   next();

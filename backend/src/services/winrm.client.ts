@@ -2,11 +2,13 @@
  * Client WinRM minimal (WSMan 1.0, profil « PowerShell Remoting ») écrit sur
  * node:https, sans dépendance externe.
  *
- * Pourquoi pas `winrm-client@^1.0.1` (référence d'un cahier des charges reçu) :
- * ce paquet n'existe pas sur le registre npm. Les options réelles sont
- * `node-winrm` / `winrmjs`, qui embarquent un client NTLM complet. Ici nous
+ * Pourquoi pas `winrm-client` : le paquet **existe** (`winrm-client@0.0.12`,
+ * dépendances `fast-xml-parser`, `js-md4`, `uuid`) — la version précédente de ce
+ * commentaire affirmait le contraire, c'était faux. Nous ne l'utilisons pas
+ * pour autant : il s'agit d'un client 0.x récent, sans NTLM/Kerberos documenté
+ * ici, qui n'a jamais été exécuté contre un hôte Windows dans ce dépôt. Ici nous
  * nous limitons à **Basic auth sur TLS** (AllowUnencrypted=false + Basic activé
- * côté Windows), ce qui suffit en lab et évite une dépendance non auditée.
+ * côté Windows), sur `node:https`, sans dépendance à auditer.
  *
  * ⚠️ NON TESTÉ contre un hôte Windows réel dans cet environnement (aucun
  * domaine, aucun port 5986 joignable depuis le sandbox). Le client est livré

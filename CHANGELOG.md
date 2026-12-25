@@ -3,6 +3,55 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ·
 Versionnage sémantique.
 
+## [2.0.4] — 2026-12-25
+
+Intégration du script v4.3-DEFENSE dans l'interface : assistant de déploiement
+adossé au bloc `param()` réel du script, et revue documentée d'une proposition
+d'intégration externe.
+
+### Ajouté
+
+* **`POST /api/deploy/plan`** (`backend/src/modules/deploy/deploy-plan.service.ts`) :
+  construit la ligne de commande exacte du script v4.3, vérifie **chaque drapeau**
+  contre le bloc `param()` lu à l'exécution (noms, types, `ValidateSet`, alias) et
+  renvoie `422` avec les motifs quand le plan n'est pas exécutable.
+* **Page `/deploy`** (`frontend/src/modules/deploy/DeployPage.tsx`) : cible,
+  profil (liste issue de l'API), options v4.3, plan affiché avec ses
+  avertissements, puis résultats **réels** de `POST /api/deploy/execute`.
+* **`docs/DEPLOY-WIZARD.md`** et **`docs/REVUE-INTEGRATION-v4.3.md`** : fonctionnement,
+  limites, et revue de la proposition externe avec la sortie des vérifications.
+* **Captures** `docs/screenshots/deploy-plan.png` et `deploy-result.png`.
+* Tests : `tests/unit/deploy-plan.test.ts` (12 tests). **40 → 52** unitaires.
+
+### Corrigé (défauts trouvés dans ce dépôt)
+
+* Le profil `DefenseStandard` appelait le script avec `-OutputDirectory` et
+  `-NonInteractive`, **inexistants** : la commande aurait échoué sur le poste.
+  Remplacés par `-OutputRoot` (et suppression de `-NonInteractive`).
+* Le guide du script documentait **six paramètres inexistants** (`-OutputDirectory`,
+  `-NonInteractive`, `-FipsMode`, `-Strict`, `-WazuhForward`, profil
+  `ServerHardened`). Réécrit d'après le bloc `param()` réel, avec les options
+  v4.3 qui manquaient.
+* Le guide affirmait que `-Mode Apply` exige `-Force` et qu'il s'arrête en code 2
+  sans lui : **faux**. `-Force` ne sert qu'à contourner le refus Defender (AV
+  tiers) et le refus d'isolation quand le bastion ne répond pas. Corrigé.
+* `AUDIT_v4.3-DEFENSE_revue.md` citait une commande d'exécution inexistante
+  (`-Mode Audit -NonInteractive`) : remplacée par la commande réelle.
+* Le commentaire du client WinRM affirmait que `winrm-client` n'existe pas sur
+  npm ; le paquet existe (`0.0.12`). Justification réécrite sur le vrai motif.
+* `ApiError` porte désormais le corps complet de la réponse : un `422` de plan
+  est un résultat exploitable, pas une simple erreur.
+* `requireSameOrigin` journalise l'origine refusée et son message indique
+  `CORS_ORIGINS` — un 403 sans piste coûtait du diagnostic.
+
+### Refusé (et documenté)
+
+Le moteur d'exécution proposé (`execSync` avec le mot de passe en argument,
+`ConvertTo-SecureString` interpolé), le journal d'exécution simulé, les tuiles
+« 12/65 endpoints FIPS », le `SSP-v4.3.md` coché « Implemented » et le
+`POAM-v4.3-template.csv` avec échéances et responsables inventés. Preuves dans
+`docs/REVUE-INTEGRATION-v4.3.md`.
+
 ## [2.0.3] — 2026-12-25
 
 Passe « zéro alerte » : traitement des 25 alertes CodeQL et 28 alertes Dependabot

@@ -47,7 +47,7 @@ exit $p.ExitCode`,
       {
         no: 4,
         name: 'Exécuter le script de durcissement en mode Audit',
-        script: `& '${SCRIPT}' -Mode Audit -Profile DefenseStandard -OutputDirectory 'C:\\ProgramData\\DefenseCompliance\\out' -NonInteractive`,
+        script: `& '${SCRIPT}' -Mode Audit -HardeningProfile DefenseStandard -OutputRoot 'C:\\ProgramData\\DefenseCompliance\\out'`,
         verify: `Test-Path 'C:\\ProgramData\\DefenseCompliance\\out\\evidence-*.json'`,
       },
       {

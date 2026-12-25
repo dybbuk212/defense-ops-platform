@@ -12,6 +12,8 @@
 | [SECRETS.md](SECRETS.md) | où vivent les secrets, comment les tourner |
 | [CODE-SCANNING.md](CODE-SCANNING.md) | alertes CodeQL/Dependabot : corrections, motifs, limites |
 | [OPS-CONSOLE.md](OPS-CONSOLE.md) | console d'exploitation : source de chaque panneau, mode hors ligne |
+| [DEPLOY-WIZARD.md](DEPLOY-WIZARD.md) | vous déployez le script v4.3 sur un poste |
+| [REVUE-INTEGRATION-v4.3.md](REVUE-INTEGRATION-v4.3.md) | vous voulez savoir ce qui a été refusé d'un patch externe, et pourquoi |
 | [RUNBOOKS/](RUNBOOKS/) | il se passe quelque chose de grave |
 
 ## Diagrammes
