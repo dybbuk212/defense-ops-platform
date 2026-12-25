@@ -1,0 +1,1106 @@
+{
+  "schema": "mfo-platform-practices-1",
+  "total": 110,
+  "practices": [
+    {
+      "Requirement": "3.1.1",
+      "CmmcPractice": "AC.L2-3.1.1",
+      "Family": "3.1",
+      "Domain": "AC",
+      "Status": "Couvert — écart constaté",
+      "Controls": "AutoPlay_Disabled ; Lsa_RestrictAnonymous ; NTLM_Outgoing_Restricted",
+      "OpenItems": "AutoPlay_Disabled=WOULD_CHANGE ; Lsa_RestrictAnonymous=WOULD_CHANGE ; NTLM_Outgoing_Restricted=WOULD_CHANGE",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.1.2",
+      "CmmcPractice": "AC.L2-3.1.2",
+      "Family": "3.1",
+      "Domain": "AC",
+      "Status": "Couvert — écart constaté",
+      "Controls": "Lsa_RestrictAnonymous",
+      "OpenItems": "Lsa_RestrictAnonymous=WOULD_CHANGE",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.1.3",
+      "CmmcPractice": "AC.L2-3.1.3",
+      "Family": "3.1",
+      "Domain": "AC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.1.4",
+      "CmmcPractice": "AC.L2-3.1.4",
+      "Family": "3.1",
+      "Domain": "AC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.1.5",
+      "CmmcPractice": "AC.L2-3.1.5",
+      "Family": "3.1",
+      "Domain": "AC",
+      "Status": "Couvert — écart constaté",
+      "Controls": "UAC_Hardened",
+      "OpenItems": "UAC_Hardened=WOULD_CHANGE",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.1.6",
+      "CmmcPractice": "AC.L2-3.1.6",
+      "Family": "3.1",
+      "Domain": "AC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.1.7",
+      "CmmcPractice": "AC.L2-3.1.7",
+      "Family": "3.1",
+      "Domain": "AC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.1.8",
+      "CmmcPractice": "AC.L2-3.1.8",
+      "Family": "3.1",
+      "Domain": "AC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.1.9",
+      "CmmcPractice": "AC.L2-3.1.9",
+      "Family": "3.1",
+      "Domain": "AC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.1.10",
+      "CmmcPractice": "AC.L2-3.1.10",
+      "Family": "3.1",
+      "Domain": "AC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.1.11",
+      "CmmcPractice": "AC.L2-3.1.11",
+      "Family": "3.1",
+      "Domain": "AC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.1.12",
+      "CmmcPractice": "AC.L2-3.1.12",
+      "Family": "3.1",
+      "Domain": "AC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.1.13",
+      "CmmcPractice": "AC.L2-3.1.13",
+      "Family": "3.1",
+      "Domain": "AC",
+      "Status": "Couvert — écart constaté",
+      "Controls": "RDP_Encrypted_NLA",
+      "OpenItems": "RDP_Encrypted_NLA=WOULD_CHANGE",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.1.14",
+      "CmmcPractice": "AC.L2-3.1.14",
+      "Family": "3.1",
+      "Domain": "AC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.1.15",
+      "CmmcPractice": "AC.L2-3.1.15",
+      "Family": "3.1",
+      "Domain": "AC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.1.16",
+      "CmmcPractice": "AC.L2-3.1.16",
+      "Family": "3.1",
+      "Domain": "AC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.1.17",
+      "CmmcPractice": "AC.L2-3.1.17",
+      "Family": "3.1",
+      "Domain": "AC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.1.18",
+      "CmmcPractice": "AC.L2-3.1.18",
+      "Family": "3.1",
+      "Domain": "AC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.1.19",
+      "CmmcPractice": "AC.L2-3.1.19",
+      "Family": "3.1",
+      "Domain": "AC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.1.20",
+      "CmmcPractice": "AC.L2-3.1.20",
+      "Family": "3.1",
+      "Domain": "AC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.1.21",
+      "CmmcPractice": "AC.L2-3.1.21",
+      "Family": "3.1",
+      "Domain": "AC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.1.22",
+      "CmmcPractice": "AC.L2-3.1.22",
+      "Family": "3.1",
+      "Domain": "AC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.2.1",
+      "CmmcPractice": "AT.L2-3.2.1",
+      "Family": "3.2",
+      "Domain": "AT",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Sensibilisation et formation (organisationnel)"
+    },
+    {
+      "Requirement": "3.2.2",
+      "CmmcPractice": "AT.L2-3.2.2",
+      "Family": "3.2",
+      "Domain": "AT",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Sensibilisation et formation (organisationnel)"
+    },
+    {
+      "Requirement": "3.2.3",
+      "CmmcPractice": "AT.L2-3.2.3",
+      "Family": "3.2",
+      "Domain": "AT",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Sensibilisation et formation (organisationnel)"
+    },
+    {
+      "Requirement": "3.3.1",
+      "CmmcPractice": "AU.L2-3.3.1",
+      "Family": "3.3",
+      "Domain": "AU",
+      "Status": "Couvert — écart constaté",
+      "Controls": "Audit_Policy_Advanced ; Audit_ProcessCmdLine ; Log_SecuritySize ; PS_ModuleLogging ; PS_ScriptBlockLogging ; PS_Transcription ; PSv2_Disabled",
+      "OpenItems": "Audit_ProcessCmdLine=WOULD_CHANGE ; Log_SecuritySize=WOULD_CHANGE ; PS_ModuleLogging=WOULD_CHANGE ; PS_ScriptBlockLogging=WOULD_CHANGE ; PS_Transcription=WOULD_CHANGE",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.3.2",
+      "CmmcPractice": "AU.L2-3.3.2",
+      "Family": "3.3",
+      "Domain": "AU",
+      "Status": "Couvert — écart constaté",
+      "Controls": "Audit_Policy_Advanced ; Audit_ProcessCmdLine ; PS_ScriptBlockLogging ; PS_Transcription",
+      "OpenItems": "Audit_ProcessCmdLine=WOULD_CHANGE ; PS_ScriptBlockLogging=WOULD_CHANGE ; PS_Transcription=WOULD_CHANGE",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.3.3",
+      "CmmcPractice": "AU.L2-3.3.3",
+      "Family": "3.3",
+      "Domain": "AU",
+      "Status": "Couvert — conforme",
+      "Controls": "Audit_Policy_Advanced",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.3.4",
+      "CmmcPractice": "AU.L2-3.3.4",
+      "Family": "3.3",
+      "Domain": "AU",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.3.5",
+      "CmmcPractice": "AU.L2-3.3.5",
+      "Family": "3.3",
+      "Domain": "AU",
+      "Status": "Couvert — conforme",
+      "Controls": "Audit_Policy_Advanced",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.3.6",
+      "CmmcPractice": "AU.L2-3.3.6",
+      "Family": "3.3",
+      "Domain": "AU",
+      "Status": "Couvert — conforme",
+      "Controls": "Audit_Policy_Advanced",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.3.7",
+      "CmmcPractice": "AU.L2-3.3.7",
+      "Family": "3.3",
+      "Domain": "AU",
+      "Status": "Couvert — écart constaté",
+      "Controls": "Time_Source_NTP",
+      "OpenItems": "Time_Source_NTP=WOULD_CHANGE",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.3.8",
+      "CmmcPractice": "AU.L2-3.3.8",
+      "Family": "3.3",
+      "Domain": "AU",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.3.9",
+      "CmmcPractice": "AU.L2-3.3.9",
+      "Family": "3.3",
+      "Domain": "AU",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.4.1",
+      "CmmcPractice": "CM.L2-3.4.1",
+      "Family": "3.4",
+      "Domain": "CM",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.4.2",
+      "CmmcPractice": "CM.L2-3.4.2",
+      "Family": "3.4",
+      "Domain": "CM",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.4.3",
+      "CmmcPractice": "CM.L2-3.4.3",
+      "Family": "3.4",
+      "Domain": "CM",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.4.4",
+      "CmmcPractice": "CM.L2-3.4.4",
+      "Family": "3.4",
+      "Domain": "CM",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.4.5",
+      "CmmcPractice": "CM.L2-3.4.5",
+      "Family": "3.4",
+      "Domain": "CM",
+      "Status": "Couvert — écart constaté",
+      "Controls": "UAC_Hardened",
+      "OpenItems": "UAC_Hardened=WOULD_CHANGE",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.4.6",
+      "CmmcPractice": "CM.L2-3.4.6",
+      "Family": "3.4",
+      "Domain": "CM",
+      "Status": "Couvert — écart constaté",
+      "Controls": "AutoPlay_Disabled ; Office_Macros_Policy ; PSv2_Disabled ; RemoteAssistance_Disabled ; SMB1_Removed",
+      "OpenItems": "AutoPlay_Disabled=WOULD_CHANGE ; Office_Macros_Policy=WOULD_CHANGE ; RemoteAssistance_Disabled=WOULD_CHANGE",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.4.7",
+      "CmmcPractice": "CM.L2-3.4.7",
+      "Family": "3.4",
+      "Domain": "CM",
+      "Status": "Couvert — écart constaté",
+      "Controls": "Office_Macros_Policy",
+      "OpenItems": "Office_Macros_Policy=WOULD_CHANGE",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.4.8",
+      "CmmcPractice": "CM.L2-3.4.8",
+      "Family": "3.4",
+      "Domain": "CM",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.4.9",
+      "CmmcPractice": "CM.L2-3.4.9",
+      "Family": "3.4",
+      "Domain": "CM",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.5.1",
+      "CmmcPractice": "IA.L2-3.5.1",
+      "Family": "3.5",
+      "Domain": "IA",
+      "Status": "Couvert — écart constaté",
+      "Controls": "Windows_LAPS_State",
+      "OpenItems": "Windows_LAPS_State=WOULD_CHANGE",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.5.2",
+      "CmmcPractice": "IA.L2-3.5.2",
+      "Family": "3.5",
+      "Domain": "IA",
+      "Status": "Couvert — écart constaté",
+      "Controls": "Lsa_LmCompatibility5 ; Lsa_NoLMHash ; Lsa_RunAsPPL ; WDigest_Disabled",
+      "OpenItems": "Lsa_LmCompatibility5=WOULD_CHANGE ; Lsa_NoLMHash=WOULD_CHANGE ; WDigest_Disabled=WOULD_CHANGE",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.5.3",
+      "CmmcPractice": "IA.L2-3.5.3",
+      "Family": "3.5",
+      "Domain": "IA",
+      "Status": "Couvert — écart constaté",
+      "Controls": "Lsa_LmCompatibility5 ; Lsa_NoLMHash ; Lsa_RunAsPPL ; NTLM_Outgoing_Restricted ; WDigest_Disabled",
+      "OpenItems": "Lsa_LmCompatibility5=WOULD_CHANGE ; Lsa_NoLMHash=WOULD_CHANGE ; NTLM_Outgoing_Restricted=WOULD_CHANGE ; WDigest_Disabled=WOULD_CHANGE",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.5.4",
+      "CmmcPractice": "IA.L2-3.5.4",
+      "Family": "3.5",
+      "Domain": "IA",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.5.5",
+      "CmmcPractice": "IA.L2-3.5.5",
+      "Family": "3.5",
+      "Domain": "IA",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.5.6",
+      "CmmcPractice": "IA.L2-3.5.6",
+      "Family": "3.5",
+      "Domain": "IA",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.5.7",
+      "CmmcPractice": "IA.L2-3.5.7",
+      "Family": "3.5",
+      "Domain": "IA",
+      "Status": "Couvert — écart constaté",
+      "Controls": "Windows_LAPS_State",
+      "OpenItems": "Windows_LAPS_State=WOULD_CHANGE",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.5.8",
+      "CmmcPractice": "IA.L2-3.5.8",
+      "Family": "3.5",
+      "Domain": "IA",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.5.9",
+      "CmmcPractice": "IA.L2-3.5.9",
+      "Family": "3.5",
+      "Domain": "IA",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.5.10",
+      "CmmcPractice": "IA.L2-3.5.10",
+      "Family": "3.5",
+      "Domain": "IA",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.5.11",
+      "CmmcPractice": "IA.L2-3.5.11",
+      "Family": "3.5",
+      "Domain": "IA",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.6.1",
+      "CmmcPractice": "IR.L2-3.6.1",
+      "Family": "3.6",
+      "Domain": "IR",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Réponse aux incidents (processus, astreinte, exercices)"
+    },
+    {
+      "Requirement": "3.6.2",
+      "CmmcPractice": "IR.L2-3.6.2",
+      "Family": "3.6",
+      "Domain": "IR",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Réponse aux incidents (processus, astreinte, exercices)"
+    },
+    {
+      "Requirement": "3.6.3",
+      "CmmcPractice": "IR.L2-3.6.3",
+      "Family": "3.6",
+      "Domain": "IR",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Réponse aux incidents (processus, astreinte, exercices)"
+    },
+    {
+      "Requirement": "3.7.1",
+      "CmmcPractice": "MA.L2-3.7.1",
+      "Family": "3.7",
+      "Domain": "MA",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Maintenance (procédures, personnel agréé)"
+    },
+    {
+      "Requirement": "3.7.2",
+      "CmmcPractice": "MA.L2-3.7.2",
+      "Family": "3.7",
+      "Domain": "MA",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Maintenance (procédures, personnel agréé)"
+    },
+    {
+      "Requirement": "3.7.3",
+      "CmmcPractice": "MA.L2-3.7.3",
+      "Family": "3.7",
+      "Domain": "MA",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Maintenance (procédures, personnel agréé)"
+    },
+    {
+      "Requirement": "3.7.4",
+      "CmmcPractice": "MA.L2-3.7.4",
+      "Family": "3.7",
+      "Domain": "MA",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Maintenance (procédures, personnel agréé)"
+    },
+    {
+      "Requirement": "3.7.5",
+      "CmmcPractice": "MA.L2-3.7.5",
+      "Family": "3.7",
+      "Domain": "MA",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Maintenance (procédures, personnel agréé)"
+    },
+    {
+      "Requirement": "3.7.6",
+      "CmmcPractice": "MA.L2-3.7.6",
+      "Family": "3.7",
+      "Domain": "MA",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Maintenance (procédures, personnel agréé)"
+    },
+    {
+      "Requirement": "3.8.1",
+      "CmmcPractice": "MP.L2-3.8.1",
+      "Family": "3.8",
+      "Domain": "MP",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.8.2",
+      "CmmcPractice": "MP.L2-3.8.2",
+      "Family": "3.8",
+      "Domain": "MP",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.8.3",
+      "CmmcPractice": "MP.L2-3.8.3",
+      "Family": "3.8",
+      "Domain": "MP",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.8.4",
+      "CmmcPractice": "MP.L2-3.8.4",
+      "Family": "3.8",
+      "Domain": "MP",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.8.5",
+      "CmmcPractice": "MP.L2-3.8.5",
+      "Family": "3.8",
+      "Domain": "MP",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.8.6",
+      "CmmcPractice": "MP.L2-3.8.6",
+      "Family": "3.8",
+      "Domain": "MP",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.8.7",
+      "CmmcPractice": "MP.L2-3.8.7",
+      "Family": "3.8",
+      "Domain": "MP",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.8.8",
+      "CmmcPractice": "MP.L2-3.8.8",
+      "Family": "3.8",
+      "Domain": "MP",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.8.9",
+      "CmmcPractice": "MP.L2-3.8.9",
+      "Family": "3.8",
+      "Domain": "MP",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.9.1",
+      "CmmcPractice": "PS.L2-3.9.1",
+      "Family": "3.9",
+      "Domain": "PS",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Sécurité du personnel (screening, sanctions)"
+    },
+    {
+      "Requirement": "3.9.2",
+      "CmmcPractice": "PS.L2-3.9.2",
+      "Family": "3.9",
+      "Domain": "PS",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Sécurité du personnel (screening, sanctions)"
+    },
+    {
+      "Requirement": "3.10.1",
+      "CmmcPractice": "PE.L2-3.10.1",
+      "Family": "3.10",
+      "Domain": "PE",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Protection physique (locaux, supports)"
+    },
+    {
+      "Requirement": "3.10.2",
+      "CmmcPractice": "PE.L2-3.10.2",
+      "Family": "3.10",
+      "Domain": "PE",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Protection physique (locaux, supports)"
+    },
+    {
+      "Requirement": "3.10.3",
+      "CmmcPractice": "PE.L2-3.10.3",
+      "Family": "3.10",
+      "Domain": "PE",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Protection physique (locaux, supports)"
+    },
+    {
+      "Requirement": "3.10.4",
+      "CmmcPractice": "PE.L2-3.10.4",
+      "Family": "3.10",
+      "Domain": "PE",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Protection physique (locaux, supports)"
+    },
+    {
+      "Requirement": "3.10.5",
+      "CmmcPractice": "PE.L2-3.10.5",
+      "Family": "3.10",
+      "Domain": "PE",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Protection physique (locaux, supports)"
+    },
+    {
+      "Requirement": "3.10.6",
+      "CmmcPractice": "PE.L2-3.10.6",
+      "Family": "3.10",
+      "Domain": "PE",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Protection physique (locaux, supports)"
+    },
+    {
+      "Requirement": "3.11.1",
+      "CmmcPractice": "RA.L2-3.11.1",
+      "Family": "3.11",
+      "Domain": "RA",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Évaluation des risques (analyse, revue périodique)"
+    },
+    {
+      "Requirement": "3.11.2",
+      "CmmcPractice": "RA.L2-3.11.2",
+      "Family": "3.11",
+      "Domain": "RA",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Évaluation des risques (analyse, revue périodique)"
+    },
+    {
+      "Requirement": "3.11.3",
+      "CmmcPractice": "RA.L2-3.11.3",
+      "Family": "3.11",
+      "Domain": "RA",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Évaluation des risques (analyse, revue périodique)"
+    },
+    {
+      "Requirement": "3.12.1",
+      "CmmcPractice": "CA.L2-3.12.1",
+      "Family": "3.12",
+      "Domain": "CA",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Évaluation de la sécurité (SSP, POA&M, scans, tests d intrusion)"
+    },
+    {
+      "Requirement": "3.12.2",
+      "CmmcPractice": "CA.L2-3.12.2",
+      "Family": "3.12",
+      "Domain": "CA",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Évaluation de la sécurité (SSP, POA&M, scans, tests d intrusion)"
+    },
+    {
+      "Requirement": "3.12.3",
+      "CmmcPractice": "CA.L2-3.12.3",
+      "Family": "3.12",
+      "Domain": "CA",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Évaluation de la sécurité (SSP, POA&M, scans, tests d intrusion)"
+    },
+    {
+      "Requirement": "3.12.4",
+      "CmmcPractice": "CA.L2-3.12.4",
+      "Family": "3.12",
+      "Domain": "CA",
+      "Status": "Non couvert — organisationnel (hors périmètre d un script)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": "Évaluation de la sécurité (SSP, POA&M, scans, tests d intrusion)"
+    },
+    {
+      "Requirement": "3.13.1",
+      "CmmcPractice": "SC.L2-3.13.1",
+      "Family": "3.13",
+      "Domain": "SC",
+      "Status": "Couvert — écart constaté",
+      "Controls": "Firewall_Profiles ; IPv6_Transitions_Disabled ; LLMNR_Disabled ; mDNS_Disabled ; WPAD_Disabled",
+      "OpenItems": "IPv6_Transitions_Disabled=WOULD_CHANGE ; LLMNR_Disabled=WOULD_CHANGE ; mDNS_Disabled=WOULD_CHANGE ; WPAD_Disabled=WOULD_CHANGE",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.13.2",
+      "CmmcPractice": "SC.L2-3.13.2",
+      "Family": "3.13",
+      "Domain": "SC",
+      "Status": "Couvert — conforme",
+      "Controls": "Firewall_Profiles",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.13.3",
+      "CmmcPractice": "SC.L2-3.13.3",
+      "Family": "3.13",
+      "Domain": "SC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.13.4",
+      "CmmcPractice": "SC.L2-3.13.4",
+      "Family": "3.13",
+      "Domain": "SC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.13.5",
+      "CmmcPractice": "SC.L2-3.13.5",
+      "Family": "3.13",
+      "Domain": "SC",
+      "Status": "Couvert — conforme",
+      "Controls": "Firewall_Profiles",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.13.6",
+      "CmmcPractice": "SC.L2-3.13.6",
+      "Family": "3.13",
+      "Domain": "SC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.13.7",
+      "CmmcPractice": "SC.L2-3.13.7",
+      "Family": "3.13",
+      "Domain": "SC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.13.8",
+      "CmmcPractice": "SC.L2-3.13.8",
+      "Family": "3.13",
+      "Domain": "SC",
+      "Status": "Couvert — écart constaté",
+      "Controls": "Certificate_Revocation_WININET ; DoH_Configured ; DotNet_StrongCrypto ; LLMNR_Disabled ; RDP_Encrypted_NLA ; SMB_Client_Signing ; SMB_Server_Signing_Encryption ; SMB1_Removed ; TLS_CipherSuites ; TLS_Legacy_Disabled ; WPAD_Disabled",
+      "OpenItems": "Certificate_Revocation_WININET=WOULD_CHANGE ; DoH_Configured=WOULD_CHANGE ; DotNet_StrongCrypto=WOULD_CHANGE ; LLMNR_Disabled=WOULD_CHANGE ; RDP_Encrypted_NLA=WOULD_CHANGE ; SMB_Client_Signing=WOULD_CHANGE ; SMB_Server_Signing_Encryption=WOULD_CHANGE ; TLS_Legacy_Disabled=WOULD_CHANGE ; WPAD_Disabled=WOULD_CHANGE",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.13.9",
+      "CmmcPractice": "SC.L2-3.13.9",
+      "Family": "3.13",
+      "Domain": "SC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.13.10",
+      "CmmcPractice": "SC.L2-3.13.10",
+      "Family": "3.13",
+      "Domain": "SC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.13.11",
+      "CmmcPractice": "SC.L2-3.13.11",
+      "Family": "3.13",
+      "Domain": "SC",
+      "Status": "Couvert — écart constaté",
+      "Controls": "BitLocker_XTS256_Policy ; CrashDump_Encrypted ; DoH_Configured ; EFS_Disabled ; Pagefile_Cleared ; RDP_Encrypted_NLA ; SMB_Client_Signing ; SMB_Server_Signing_Encryption ; TLS_CipherSuites ; TLS_Legacy_Disabled ; VBS_CredentialGuard_HVCI",
+      "OpenItems": "BitLocker_XTS256_Policy=WOULD_CHANGE ; CrashDump_Encrypted=WOULD_CHANGE ; DoH_Configured=WOULD_CHANGE ; EFS_Disabled=WOULD_CHANGE ; Pagefile_Cleared=WOULD_CHANGE ; RDP_Encrypted_NLA=WOULD_CHANGE ; SMB_Client_Signing=WOULD_CHANGE ; SMB_Server_Signing_Encryption=WOULD_CHANGE ; TLS_Legacy_Disabled=WOULD_CHANGE",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.13.12",
+      "CmmcPractice": "SC.L2-3.13.12",
+      "Family": "3.13",
+      "Domain": "SC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.13.13",
+      "CmmcPractice": "SC.L2-3.13.13",
+      "Family": "3.13",
+      "Domain": "SC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.13.14",
+      "CmmcPractice": "SC.L2-3.13.14",
+      "Family": "3.13",
+      "Domain": "SC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.13.15",
+      "CmmcPractice": "SC.L2-3.13.15",
+      "Family": "3.13",
+      "Domain": "SC",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.13.16",
+      "CmmcPractice": "SC.L2-3.13.16",
+      "Family": "3.13",
+      "Domain": "SC",
+      "Status": "Couvert — écart constaté",
+      "Controls": "BitLocker_XTS256_Policy ; CrashDump_Encrypted ; EFS_Disabled ; Hardware_Security_Baseline ; Pagefile_Cleared ; VBS_CredentialGuard_HVCI",
+      "OpenItems": "BitLocker_XTS256_Policy=WOULD_CHANGE ; CrashDump_Encrypted=WOULD_CHANGE ; EFS_Disabled=WOULD_CHANGE ; Hardware_Security_Baseline=WOULD_CHANGE ; Pagefile_Cleared=WOULD_CHANGE",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.14.1",
+      "CmmcPractice": "SI.L2-3.14.1",
+      "Family": "3.14",
+      "Domain": "SI",
+      "Status": "Couvert — écart constaté",
+      "Controls": "ASR_Baseline ; Certificate_Revocation_WININET ; Defender_Core ; Defender_NetworkProtection_CFA ; Office_Macros_Policy ; Signature_Padding_Check ; SmartScreen_Enforced",
+      "OpenItems": "Certificate_Revocation_WININET=WOULD_CHANGE ; Office_Macros_Policy=WOULD_CHANGE ; Signature_Padding_Check=WOULD_CHANGE ; SmartScreen_Enforced=WOULD_CHANGE",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.14.2",
+      "CmmcPractice": "SI.L2-3.14.2",
+      "Family": "3.14",
+      "Domain": "SI",
+      "Status": "Couvert — conforme",
+      "Controls": "ASR_Baseline ; Defender_Core",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.14.3",
+      "CmmcPractice": "SI.L2-3.14.3",
+      "Family": "3.14",
+      "Domain": "SI",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.14.4",
+      "CmmcPractice": "SI.L2-3.14.4",
+      "Family": "3.14",
+      "Domain": "SI",
+      "Status": "Couvert — conforme",
+      "Controls": "Defender_Core",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.14.5",
+      "CmmcPractice": "SI.L2-3.14.5",
+      "Family": "3.14",
+      "Domain": "SI",
+      "Status": "Couvert — conforme",
+      "Controls": "Defender_Core",
+      "OpenItems": "",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.14.6",
+      "CmmcPractice": "SI.L2-3.14.6",
+      "Family": "3.14",
+      "Domain": "SI",
+      "Status": "Couvert — écart constaté",
+      "Controls": "ASR_Baseline ; Defender_NetworkProtection_CFA ; Hardware_Security_Baseline ; VBS_CredentialGuard_HVCI",
+      "OpenItems": "Hardware_Security_Baseline=WOULD_CHANGE",
+      "Note": ""
+    },
+    {
+      "Requirement": "3.14.7",
+      "CmmcPractice": "SI.L2-3.14.7",
+      "Family": "3.14",
+      "Domain": "SI",
+      "Status": "Non outillé par ce script (exigence technique non couverte)",
+      "Controls": "",
+      "OpenItems": "",
+      "Note": ""
+    }
+  ]
+}

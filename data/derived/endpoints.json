@@ -1,0 +1,92 @@
+{
+  "schema": "mfo-platform-endpoints-1",
+  "endpoints": [
+    {
+      "id": "EP-0001",
+      "hostname": "POSTE-DEMO",
+      "label": "Poste de laboratoire (exécution simulée sous Linux, COMPUTERNAME forcé)",
+      "profile": "DefenseStandard",
+      "mode": "Audit",
+      "scriptVersion": "4.3.0-DEFENSE",
+      "runId": "3125cf39",
+      "generatedAt": "2026-12-25T04:23:01.3182724+00:00",
+      "os": "Unknown (build n/a)",
+      "score": {
+        "ControlsEvaluated": 40,
+        "ConformityScore": 17.1,
+        "DebtScore": 0,
+        "Pass": 6,
+        "Applied": 0,
+        "WouldChange": 34,
+        "Skipped": 4,
+        "Failed": 0
+      },
+      "compliance": [
+        {
+          "Family": "3.1",
+          "CmmcDomain": "AC",
+          "Controls": 5,
+          "Score": 0
+        },
+        {
+          "Family": "3.13",
+          "CmmcDomain": "SC",
+          "Controls": 20,
+          "Score": 10
+        },
+        {
+          "Family": "3.14",
+          "CmmcDomain": "SI",
+          "Controls": 9,
+          "Score": 38.5
+        },
+        {
+          "Family": "3.3",
+          "CmmcDomain": "AU",
+          "Controls": 8,
+          "Score": 14.7
+        },
+        {
+          "Family": "3.4",
+          "CmmcDomain": "CM",
+          "Controls": 6,
+          "Score": 0
+        },
+        {
+          "Family": "3.5",
+          "CmmcDomain": "IA",
+          "Controls": 6,
+          "Score": 0
+        }
+      ],
+      "context": {
+        "HostName": "POSTE-DEMO",
+        "OsCaption": "Unknown",
+        "OsBuild": 0,
+        "IsServer": false,
+        "DomainJoined": false,
+        "IsDc": false,
+        "InVm": false,
+        "SecureBoot": false,
+        "TpmPresent": false,
+        "VbsCapable": false,
+        "Defender": false,
+        "ThirdPartyAv": "",
+        "PSVersion": "7.4.6",
+        "IsAdmin": true,
+        "KernelDmaProtection": false,
+        "SecurityProperties": []
+      },
+      "connectivity": {
+        "Before": {
+          "Dns": true,
+          "Internet": true,
+          "DomainDc": false,
+          "Detail": "DNS=True Internet=True DC=False"
+        },
+        "After": null
+      },
+      "simulated": true
+    }
+  ]
+}

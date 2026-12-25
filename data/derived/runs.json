@@ -1,0 +1,24 @@
+{
+  "schema": "mfo-platform-runs-1",
+  "runs": [
+    {
+      "runId": "3125cf39",
+      "host": "POSTE-DEMO",
+      "mode": "Audit",
+      "profile": "DefenseStandard",
+      "scriptVersion": "4.3.0-DEFENSE",
+      "generatedAt": "2026-12-25T04:23:01.3182724+00:00",
+      "importedAt": "2026-12-25T04:26:40.611Z",
+      "score": {
+        "ControlsEvaluated": 40,
+        "ConformityScore": 17.1,
+        "DebtScore": 0,
+        "Pass": 6,
+        "Applied": 0,
+        "WouldChange": 34,
+        "Skipped": 4,
+        "Failed": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+Licence propriétaire — tous droits réservés
+===========================================
+
+Copyright (c) 2026 — Détenteur du projet Defense Ops Platform.
+
+Ce logiciel et sa documentation sont fournis à des fins d'évaluation interne et
+d'exploitation par le détenteur du projet. Toute reproduction, distribution ou mise à
+disposition à un tiers, sous quelque forme que ce soit, nécessite une autorisation écrite
+préalable du détenteur.
+
+LE LOGICIEL EST FOURNI « EN L'ÉTAT », SANS GARANTIE D'AUCUNE SORTE, EXPRESSE OU IMPLICITE,
+Y COMPRIS MAIS SANS S'Y LIMITER LES GARANTIES DE QUALITÉ MARCHANDE, D'ADÉQUATION À UN USAGE
+PARTICULIER ET D'ABSENCE DE CONTREFAÇON. EN AUCUN CAS LE DÉTENTEUR OU LES CONTRIBUTEURS NE
+POURRONT ÊTRE TENUS RESPONSABLES DE TOUT DOMMAGE RÉSULTANT DE L'UTILISATION DE CE LOGICIEL.
+
+AVERTISSEMENT SPÉCIFIQUE — OUTIL DE DURCISSEMENT SYSTÈME
+Ce logiciel modifie des paramètres de sécurité de systèmes d'exploitation. Il est fourni
+sans garantie d'absence d'effet de bord. L'utilisateur est seul responsable de :
+  - l'essai préalable sur un environnement isolé ;
+  - la disponibilité d'une procédure de retour arrière et d'un accès hors bande ;
+  - la conformité de son usage à la réglementation applicable (export control, protection
+    des données, obligations contractuelles CMMC/DFARS).
+
+Le logo et la marque « Defense Compliance » ne sont pas couverts par la présente licence.
+
+Si vous souhaitez une licence open source, remplacer ce fichier : le choix de licence est
+une décision juridique qui vous appartient, et elle est indépendante du code.

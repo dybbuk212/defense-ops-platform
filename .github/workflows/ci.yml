@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  platform:
+    name: Plateforme (Node)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Aucune dépendance attendue
+        run: |
+          if [ -d node_modules ]; then echo "node_modules présent : la plateforme doit rester sans dépendance"; exit 1; fi
+          if grep -q '"dependencies"' package.json; then echo "dependencies déclarées : refusé"; exit 1; fi
+
+      - name: Contrôles syntaxiques
+        run: npm run check
+
+      - name: Import des preuves (doit accepter 110 pratiques)
+        run: node tools/import-artifacts.mjs data/seed/raw
+
+      - name: Invariant 110 pratiques
+        run: |
+          node -e '
+            const o = require("./data/derived/overview.json");
+            if (o.practices.total !== 110) { console.error("matrice != 110"); process.exit(1); }
+            const sum = o.practices.covered_conform + o.practices.covered_gap
+                      + o.practices.technical_not_covered + o.practices.organisational;
+            if (sum !== 110) { console.error("compteurs incohérents: " + sum); process.exit(1); }
+            console.log("110 pratiques, compteurs cohérents, couverture", o.score.ConformityScore + "%");
+          '
+
+      - name: Tests d'intégration
+        run: npm test
+
+  powershell:
+    name: Script PowerShell (parse + SelfTest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Analyse AST du script
+        shell: pwsh
+        run: |
+          $path = './scripts/meraglim/MeraglimFSO_v4.3-DEFENSE.ps1'
+          $tokens = $null; $errors = $null
+          $null = [System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path $path), [ref]$tokens, [ref]$errors)
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Host ("ERREUR: " + $_.Message) }
+            throw "Le script ne passe pas l'analyse AST"
+          }
+          Write-Host ("PARSE OK — " + $tokens.Count + " tokens")
+
+      - name: Invariants du script (correctifs et garde-fous)
+        shell: pwsh
+        run: |
+          $src = Get-Content './scripts/meraglim/MeraglimFSO_v4.3-DEFENSE.ps1' -Raw
+
+          # Doivent être PRÉSENTS
+          $mustExist = @(
+            'root\Microsoft\Windows\DeviceGuard',
+            'FipsAlgorithmPolicy',
+            'ProxySettingsPerUser',
+            'RECOVERY_EGRESS',
+            '($props -contains 3)',
+            'DefaultOutboundAction',
+            'Pré-vol isolation sortante'
+          )
+          foreach ($m in $mustExist) {
+            if ($src -notmatch [regex]::Escape($m)) { throw "Motif attendu absent : $m" }
+          }
+
+          # Doivent être ABSENTS (erreurs corrigées en 4.3)
+          $mustNotExist = @(
+            "-Namespace 'root\CIMV2' -ClassName 'Win32_DeviceGuard'",
+            'CryptDllChainDlls',
+            'ProxyMode',
+            "ScriptVersion = ''4.0.0''"
+          )
+          foreach ($m in $mustNotExist) {
+            if ($src -match [regex]::Escape($m)) { throw "Motif interdit présent : $m" }
+          }
+
+          # Aucun secret en clair
+          if ($src -match '(?i)(password\s*=\s*["''][^"'']{6,}|BEGIN (RSA|OPENSSH) PRIVATE KEY)') {
+            throw 'Secret potentiel détecté dans le script'
+          }
+
+          Write-Host 'Invariants du script : OK'

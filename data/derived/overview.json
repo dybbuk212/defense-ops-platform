@@ -1,0 +1,282 @@
+{
+  "schema": "mfo-platform-overview-1",
+  "generatedAt": "2026-12-25T04:26:40.498Z",
+  "source": {
+    "directory": "/home/user/defense-ops-platform/data/seed/raw",
+    "evidence": "evidence-20261225-042301.json",
+    "summary": "summary-20261225-042301.csv",
+    "practices": "cmmc-practices-20261225-042258.csv",
+    "state": "state_before-20261225-042258.json",
+    "journal": "journal.jsonl",
+    "checklist": "CHECKLIST_AUDITEUR.md"
+  },
+  "scriptVersion": "4.3.0-DEFENSE",
+  "runId": "3125cf39",
+  "mode": "Audit",
+  "profile": "DefenseStandard",
+  "host": "POSTE-DEMO",
+  "score": {
+    "ControlsEvaluated": 40,
+    "ConformityScore": 17.1,
+    "DebtScore": 0,
+    "Pass": 6,
+    "Applied": 0,
+    "WouldChange": 34,
+    "Skipped": 4,
+    "Failed": 0
+  },
+  "families": [
+    {
+      "Family": "3.1",
+      "CmmcDomain": "AC",
+      "Controls": 5,
+      "Score": 0
+    },
+    {
+      "Family": "3.13",
+      "CmmcDomain": "SC",
+      "Controls": 20,
+      "Score": 10
+    },
+    {
+      "Family": "3.14",
+      "CmmcDomain": "SI",
+      "Controls": 9,
+      "Score": 38.5
+    },
+    {
+      "Family": "3.3",
+      "CmmcDomain": "AU",
+      "Controls": 8,
+      "Score": 14.7
+    },
+    {
+      "Family": "3.4",
+      "CmmcDomain": "CM",
+      "Controls": 6,
+      "Score": 0
+    },
+    {
+      "Family": "3.5",
+      "CmmcDomain": "IA",
+      "Controls": 6,
+      "Score": 0
+    }
+  ],
+  "notCoveredByScript": [
+    {
+      "Family": "3.2",
+      "CmmcDomain": "AT",
+      "Reason": "Sensibilisation et formation (organisationnel)"
+    },
+    {
+      "Family": "3.6",
+      "CmmcDomain": "IR",
+      "Reason": "Réponse aux incidents (processus, astreinte, exercices)"
+    },
+    {
+      "Family": "3.7",
+      "CmmcDomain": "MA",
+      "Reason": "Maintenance (procédures, personnel agréé)"
+    },
+    {
+      "Family": "3.9",
+      "CmmcDomain": "PS",
+      "Reason": "Sécurité du personnel (screening, sanctions)"
+    },
+    {
+      "Family": "3.10",
+      "CmmcDomain": "PE",
+      "Reason": "Protection physique (locaux, supports)"
+    },
+    {
+      "Family": "3.11",
+      "CmmcDomain": "RA",
+      "Reason": "Évaluation des risques (analyse, revue périodique)"
+    },
+    {
+      "Family": "3.12",
+      "CmmcDomain": "CA",
+      "Reason": "Évaluation de la sécurité (SSP, POA&M, scans, tests d intrusion)"
+    }
+  ],
+  "controls": {
+    "total": 44,
+    "bySeverity": {
+      "High": 26,
+      "Medium": 18
+    },
+    "byPhase": {
+      "Journalisation": 8,
+      "Identite": 8,
+      "Surface": 5,
+      "Reseau": 5,
+      "Plateforme": 3,
+      "Chiffrement": 7,
+      "Defender": 3,
+      "Parefeu": 1,
+      "Memoire": 4
+    },
+    "byResult": {
+      "WOULD_CHANGE": 34,
+      "SKIPPED": 4,
+      "PASS": 6
+    }
+  },
+  "practices": {
+    "total": 110,
+    "covered_conform": 8,
+    "covered_gap": 20,
+    "technical_not_covered": 55,
+    "organisational": 27,
+    "unknown": 0,
+    "families": [
+      {
+        "family": "3.1",
+        "domain": "AC",
+        "total": 22,
+        "covered": 4,
+        "gap": 4,
+        "technical_not_covered": 18,
+        "organisational": 0
+      },
+      {
+        "family": "3.10",
+        "domain": "PE",
+        "total": 6,
+        "covered": 0,
+        "gap": 0,
+        "technical_not_covered": 0,
+        "organisational": 6
+      },
+      {
+        "family": "3.11",
+        "domain": "RA",
+        "total": 3,
+        "covered": 0,
+        "gap": 0,
+        "technical_not_covered": 0,
+        "organisational": 3
+      },
+      {
+        "family": "3.12",
+        "domain": "CA",
+        "total": 4,
+        "covered": 0,
+        "gap": 0,
+        "technical_not_covered": 0,
+        "organisational": 4
+      },
+      {
+        "family": "3.13",
+        "domain": "SC",
+        "total": 16,
+        "covered": 6,
+        "gap": 4,
+        "technical_not_covered": 10,
+        "organisational": 0
+      },
+      {
+        "family": "3.14",
+        "domain": "SI",
+        "total": 7,
+        "covered": 5,
+        "gap": 2,
+        "technical_not_covered": 2,
+        "organisational": 0
+      },
+      {
+        "family": "3.2",
+        "domain": "AT",
+        "total": 3,
+        "covered": 0,
+        "gap": 0,
+        "technical_not_covered": 0,
+        "organisational": 3
+      },
+      {
+        "family": "3.3",
+        "domain": "AU",
+        "total": 9,
+        "covered": 6,
+        "gap": 3,
+        "technical_not_covered": 3,
+        "organisational": 0
+      },
+      {
+        "family": "3.4",
+        "domain": "CM",
+        "total": 9,
+        "covered": 3,
+        "gap": 3,
+        "technical_not_covered": 6,
+        "organisational": 0
+      },
+      {
+        "family": "3.5",
+        "domain": "IA",
+        "total": 11,
+        "covered": 4,
+        "gap": 4,
+        "technical_not_covered": 7,
+        "organisational": 0
+      },
+      {
+        "family": "3.6",
+        "domain": "IR",
+        "total": 3,
+        "covered": 0,
+        "gap": 0,
+        "technical_not_covered": 0,
+        "organisational": 3
+      },
+      {
+        "family": "3.7",
+        "domain": "MA",
+        "total": 6,
+        "covered": 0,
+        "gap": 0,
+        "technical_not_covered": 0,
+        "organisational": 6
+      },
+      {
+        "family": "3.8",
+        "domain": "MP",
+        "total": 9,
+        "covered": 0,
+        "gap": 0,
+        "technical_not_covered": 9,
+        "organisational": 0
+      },
+      {
+        "family": "3.9",
+        "domain": "PS",
+        "total": 2,
+        "covered": 0,
+        "gap": 0,
+        "technical_not_covered": 0,
+        "organisational": 2
+      }
+    ]
+  },
+  "poam": {
+    "open": 34,
+    "notTooled": 55
+  },
+  "evidence": {
+    "stateCaptured": true,
+    "stateControls": 42,
+    "checklistChecks": 20,
+    "journalEvents": 48
+  },
+  "honesty": {
+    "simulatedHost": true,
+    "applyExecuted": false,
+    "notes": [
+      "Les chiffres proviennent d une exécution réelle du script en -Mode Audit sur un poste de laboratoire simulé.",
+      "Le chemin d écriture (-Mode Apply sans -WhatIf) n a jamais été exécuté sur Windows réel : l interface ne l affiche donc pas comme « déployé ».",
+      "Aucun chiffre de conformité globale n est calculé ici : le script mesure une couverture technique, pas une conformité CMMC.",
+      "Les statuts « non outillé » et « organisationnel » sont conservés tels quels : ils ne doivent pas être agrégés dans un pourcentage unique."
+    ]
+  }
+}

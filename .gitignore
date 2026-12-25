@@ -1,0 +1,24 @@
+# Données générées
+# Journal d'audit : jamais versionné (il est propre à chaque installation)
+data/audit/*
+!data/audit/.gitkeep
+
+# Les données dérivées SONT versionnées : elles sont régénérables par
+# `npm run import` depuis data/seed/raw, et permettent de démarrer sans exécution.
+*.log
+*.zip
+
+# Ne pas versionner les preuves contenant des données de production :
+# décommenter en production, et garder data/seed/raw/ uniquement en démonstration.
+# data/seed/raw/*.json
+# data/seed/raw/*.csv
+
+# Node
+node_modules/
+npm-debug.log*
+
+# OS / éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

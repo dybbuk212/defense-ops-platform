@@ -1,0 +1,781 @@
+{
+  "Schema": "MeraglimFSO-State-1",
+  "RunId": "3125cf39",
+  "GeneratedAt": "2026-12-25T04:22:59.9623861+00:00",
+  "HostName": "POSTE-DEMO",
+  "Mode": "Audit",
+  "Profile": "DefenseStandard",
+  "ScriptVersion": "4.3.0-DEFENSE",
+  "Controls": {
+    "PS_ScriptBlockLogging": [
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging",
+        "Name": "EnableScriptBlockLogging",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging",
+        "Name": "EnableScriptBlockInvocationLogging",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "PS_ModuleLogging": [
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ModuleLogging",
+        "Name": "EnableModuleLogging",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ModuleLogging\\ModuleNames",
+        "Name": "*",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "PS_Transcription": [
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\Transcription",
+        "Name": "EnableTranscripting",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\Transcription",
+        "Name": "EnableInvocationHeader",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\Transcription",
+        "Name": "OutputDirectory",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "Audit_ProcessCmdLine": [
+      {
+        "Path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Audit",
+        "Name": "ProcessCreationIncludeCmdLine_Enabled",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "Log_SecuritySize": [
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\EventLog\\Security",
+        "Name": "MaxSize",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\EventLog\\System",
+        "Name": "MaxSize",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\EventLog\\Application",
+        "Name": "MaxSize",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\EventLog\\Windows PowerShell",
+        "Name": "MaxSize",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "PSv2_Disabled": {
+      "Feature": "MicrosoftWindowsPowerShellV2Root",
+      "State": "Unknown"
+    },
+    "Audit_Policy_Advanced": null,
+    "WDigest_Disabled": [
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\WDigest",
+        "Name": "UseLogonCredential",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "Lsa_NoLMHash": [
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+        "Name": "NoLMHash",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "Lsa_LmCompatibility5": [
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+        "Name": "LmCompatibilityLevel",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "Lsa_RestrictAnonymous": [
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+        "Name": "RestrictAnonymous",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+        "Name": "RestrictAnonymousSAM",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+        "Name": "LimitBlankPasswordUse",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "UAC_Hardened": [
+      {
+        "Path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+        "Name": "EnableLUA",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+        "Name": "ConsentPromptBehaviorAdmin",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+        "Name": "PromptOnSecureDesktop",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+        "Name": "FilterAdministratorToken",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "NTLM_Outgoing_Restricted": [
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\MSV1_0",
+        "Name": "RestrictSendingNTLMTraffic",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "AutoPlay_Disabled": [
+      {
+        "Path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+        "Name": "NoDriveTypeAutoRun",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+        "Name": "NoAutoplayfornonVolume",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "SmartScreen_Enforced": [
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "Name": "EnableSmartScreen",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "Name": "ShellSmartScreenLevel",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "RDP_Encrypted_NLA": [
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp",
+        "Name": "UserAuthentication",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp",
+        "Name": "MinEncryptionLevel",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "RemoteAssistance_Disabled": [
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance",
+        "Name": "fAllowToGetHelp",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "LLMNR_Disabled": [
+      {
+        "Path": "HKLM:\\Software\\Policies\\Microsoft\\Windows NT\\DNSClient",
+        "Name": "EnableMulticast",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "mDNS_Disabled": [
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Dnscache\\Parameters",
+        "Name": "EnableMDNS",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "WPAD_Disabled": [
+      {
+        "Path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\Wpad",
+        "Name": "WpadOverride",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "IPv6_Transitions_Disabled": [
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip6\\Parameters",
+        "Name": "DisabledComponents",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "SMB1_Removed": {
+      "Feature": "SMB1Protocol",
+      "State": "Unknown"
+    },
+    "SMB_Server_Signing_Encryption": [
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters",
+        "Name": "RequireSecuritySignature",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters",
+        "Name": "EnableSecuritySignature",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters",
+        "Name": "EncryptData",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters",
+        "Name": "SMB1",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "SMB_Client_Signing": [
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanWorkstation\\Parameters",
+        "Name": "RequireSecuritySignature",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanWorkstation\\Parameters",
+        "Name": "EnableSecuritySignature",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanWorkstation\\Parameters",
+        "Name": "SMB1",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "TLS_Legacy_Disabled": [
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.0\\Server",
+        "Name": "Enabled",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.0\\Server",
+        "Name": "DisabledByDefault",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.0\\Client",
+        "Name": "Enabled",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.0\\Client",
+        "Name": "DisabledByDefault",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.1\\Server",
+        "Name": "Enabled",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.1\\Server",
+        "Name": "DisabledByDefault",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.1\\Client",
+        "Name": "Enabled",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.1\\Client",
+        "Name": "DisabledByDefault",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\SSL 2.0\\Server",
+        "Name": "Enabled",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\SSL 2.0\\Server",
+        "Name": "DisabledByDefault",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\SSL 2.0\\Client",
+        "Name": "Enabled",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\SSL 2.0\\Client",
+        "Name": "DisabledByDefault",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "DotNet_StrongCrypto": [
+      {
+        "Path": "HKLM:\\SOFTWARE\\Microsoft\\.NETFramework\\v4.0.30319",
+        "Name": "SchUseStrongCrypto",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Microsoft\\.NETFramework\\v4.0.30319",
+        "Name": "SystemDefaultTlsVersions",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Microsoft\\.NETFramework\\v2.0.50727",
+        "Name": "SchUseStrongCrypto",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\.NETFramework\\v4.0.30319",
+        "Name": "SchUseStrongCrypto",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\.NETFramework\\v4.0.30319",
+        "Name": "SystemDefaultTlsVersions",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\.NETFramework\\v2.0.50727",
+        "Name": "SchUseStrongCrypto",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "TLS_CipherSuites": null,
+    "Defender_Core": null,
+    "Defender_NetworkProtection_CFA": null,
+    "ASR_Baseline": null,
+    "Firewall_Profiles": null,
+    "Pagefile_Cleared": [
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+        "Name": "ClearPageFileAtShutdown",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "CrashDump_Encrypted": [
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\CrashControl",
+        "Name": "ForceEncryptedDump",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "Time_Source_NTP": [
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Parameters",
+        "Name": "Type",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Parameters",
+        "Name": "NtpServer",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+        "Name": "MaxPosPhaseCorrection",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Config",
+        "Name": "MaxNegPhaseCorrection",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "Windows_LAPS_State": {
+      "BackupDirectory": null,
+      "LegacyEnabled": null
+    },
+    "DoH_Configured": {
+      "Servers": [],
+      "DoHPolicy": null
+    },
+    "Office_Macros_Policy": [
+      {
+        "Path": "HKCU:\\Software\\Policies\\Microsoft\\office\\16.0\\word\\security",
+        "Name": "VBAWarnings",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKCU:\\Software\\Policies\\Microsoft\\office\\16.0\\word\\security",
+        "Name": "blockcontentexecutionfrominternet",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\office\\16.0\\word\\security",
+        "Name": "VBAWarnings",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\office\\16.0\\word\\security",
+        "Name": "blockcontentexecutionfrominternet",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKCU:\\Software\\Policies\\Microsoft\\office\\16.0\\excel\\security",
+        "Name": "VBAWarnings",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKCU:\\Software\\Policies\\Microsoft\\office\\16.0\\excel\\security",
+        "Name": "blockcontentexecutionfrominternet",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\office\\16.0\\excel\\security",
+        "Name": "VBAWarnings",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\office\\16.0\\excel\\security",
+        "Name": "blockcontentexecutionfrominternet",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKCU:\\Software\\Policies\\Microsoft\\office\\16.0\\powerpoint\\security",
+        "Name": "VBAWarnings",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKCU:\\Software\\Policies\\Microsoft\\office\\16.0\\powerpoint\\security",
+        "Name": "blockcontentexecutionfrominternet",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\office\\16.0\\powerpoint\\security",
+        "Name": "VBAWarnings",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\office\\16.0\\powerpoint\\security",
+        "Name": "blockcontentexecutionfrominternet",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKCU:\\Software\\Policies\\Microsoft\\office\\16.0\\access\\security",
+        "Name": "VBAWarnings",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKCU:\\Software\\Policies\\Microsoft\\office\\16.0\\access\\security",
+        "Name": "blockcontentexecutionfrominternet",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\office\\16.0\\access\\security",
+        "Name": "VBAWarnings",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\office\\16.0\\access\\security",
+        "Name": "blockcontentexecutionfrominternet",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKCU:\\Software\\Policies\\Microsoft\\office\\16.0\\publisher\\security",
+        "Name": "VBAWarnings",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKCU:\\Software\\Policies\\Microsoft\\office\\16.0\\publisher\\security",
+        "Name": "blockcontentexecutionfrominternet",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\office\\16.0\\publisher\\security",
+        "Name": "VBAWarnings",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\office\\16.0\\publisher\\security",
+        "Name": "blockcontentexecutionfrominternet",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKCU:\\Software\\Policies\\Microsoft\\office\\16.0\\outlook\\security",
+        "Name": "VBAWarnings",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKCU:\\Software\\Policies\\Microsoft\\office\\16.0\\outlook\\security",
+        "Name": "blockcontentexecutionfrominternet",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\office\\16.0\\outlook\\security",
+        "Name": "VBAWarnings",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\office\\16.0\\outlook\\security",
+        "Name": "blockcontentexecutionfrominternet",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "EFS_Disabled": [
+      {
+        "Path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\EFS",
+        "Name": "EfsConfiguration",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "BitLocker_XTS256_Policy": [
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\FVE",
+        "Name": "EncryptionMethodWithXtsOs",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\FVE",
+        "Name": "EncryptionMethodWithXtsFdv",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\FVE",
+        "Name": "EncryptionMethodWithXtsRdv",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "Hardware_Security_Baseline": {
+      "SecureBoot": false,
+      "TpmPresent": false,
+      "VbsCapable": false,
+      "DmaProtection": false,
+      "SecurityProperties": ""
+    },
+    "Signature_Padding_Check": [
+      {
+        "Path": "HKLM:\\SOFTWARE\\Microsoft\\Cryptography\\Wintrust\\Config",
+        "Name": "EnableCertPaddingCheck",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Wow6432Node\\Microsoft\\Cryptography\\Wintrust\\Config",
+        "Name": "EnableCertPaddingCheck",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ],
+    "Certificate_Revocation_WININET": [
+      {
+        "Path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Internet Settings",
+        "Name": "CertificateRevocation",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      },
+      {
+        "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\CurrentVersion\\Internet Settings",
+        "Name": "CertificateRevocation",
+        "Existed": false,
+        "Value": null,
+        "ValueType": null
+      }
+    ]
+  }
+}

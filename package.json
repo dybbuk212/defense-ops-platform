@@ -1,0 +1,16 @@
+{
+  "name": "defense-ops-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Supervision du durcissement d'endpoints Windows pour la protection de la CUI (NIST SP 800-171 / CMMC Niveau 2). Interface + API locales, zéro dépendance.",
+  "type": "module",
+  "engines": { "node": ">=18.17" },
+  "scripts": {
+    "start": "node server/server.mjs",
+    "import": "node tools/import-artifacts.mjs",
+    "test": "node --test server/tests.mjs",
+    "check": "node --check server/server.mjs && node --check server/plan.mjs && node --check server/audit.mjs && node --check tools/import-artifacts.mjs && node --check web/app.js"
+  },
+  "keywords": ["cmmc", "nist-800-171", "hardening", "windows", "defense", "compliance"],
+  "license": "SEE LICENSE IN LICENSE"
+}
