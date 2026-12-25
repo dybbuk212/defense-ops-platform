@@ -135,6 +135,41 @@ describe('API DefenseCompliance', () => {
     assert.equal(dl.headers.get('content-type'), 'application/pdf');
   });
 
+  test('téléchargement : refus des chemins hors REPORTS_DIR', async (t) => {
+    if (!dbOk) return t.skip('base indisponible');
+    const cases = [
+      '/etc/passwd',
+      '/proc/self/environ',
+      '../../etc/passwd',
+      '../.env',
+      '/var/reports-evil/x.pdf',
+      'ok\0.pdf',
+    ];
+    for (const candidate of cases) {
+      const r = await fetch(`${baseUrl}/api/reports/download?path=${encodeURIComponent(candidate)}`, {
+        headers: { authorization: `Bearer ${token}` },
+      });
+      assert.equal(r.status, 404, `chemin non confiné accepté : ${candidate}`);
+    }
+  });
+
+  test("import d'audit : refus d'un répertoire hors racine d'import", async (t) => {
+    if (!dbOk) return t.skip('base indisponible');
+    for (const dir of ['/etc', '../../etc', '/root']) {
+      const r = await call('/api/audit/import', { method: 'POST', body: JSON.stringify({ dir }) });
+      const code = (r.body as { code: string }).code;
+      // Deux garde-fous se cumulent : la MFA est exigée avant toute lecture
+      // disque (MFA_REQUIRED), puis le confinement de chemin refuse la sortie
+      // de racine (PATH_OUTSIDE_ROOT). Le second est couvert unitairement par
+      // tests/unit/paths.test.ts ; ici on vérifie qu'aucun import n'a lieu.
+      assert.ok(
+        code === 'PATH_OUTSIDE_ROOT' || code === 'MFA_REQUIRED',
+        `code inattendu ${code} pour ${dir} (statut ${r.status})`,
+      );
+      assert.ok(r.status === 400 || r.status === 403, `statut ${r.status} pour ${dir}`);
+    }
+  });
+
   test('garde-fou PBAC : écriture refusée sans MFA', async (t) => {
     if (!dbOk) return t.skip('base indisponible');
     const r = await call('/api/incidents', { method: 'POST', body: JSON.stringify({ title: 'Refus attendu', severity: 'low' }) });

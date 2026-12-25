@@ -11,13 +11,15 @@ Les commandes sont reproductibles telles quelles.
 | # | Commande | Résultat |
 |---|---|---|
 | 1 | `cd backend && tsc --noEmit` | **0 erreur** |
-| 2 | `cd backend && npm test` | **19 pass / 0 fail** (1,3 s) |
-| 3 | `cd backend && npm run test:integration` | **7 pass / 0 fail** (2,7 s) |
+| 2 | `cd backend && npm test` | **28 pass / 0 fail** |
+| 3 | `cd backend && npm run test:integration` | **9 pass / 0 fail** |
 | 4 | `cd frontend && tsc --noEmit` | **0 erreur** |
-| 5 | `cd frontend && VITE_DEMO=1 vite build` | **succès** — 635,07 kB JS (185,41 kB gzip), 17,80 kB CSS |
+| 5 | `cd frontend && VITE_DEMO=1 vite build` | **succès** — 949,21 kB JS (263,94 kB gzip) avec Vite 6.4.6 ; le bundle grossit avec react-router 7 (635 kB avant) |
 | 6 | `tsc --noEmit` dans les 3 workers | **0 erreur** ×3 |
-| 7 | `node tools/verify-configs.mjs` | JSON 39 valides · XML 5 équilibrés · YAML 6 · 2 binaires conformes |
+| 7 | `node tools/verify-configs.mjs` | JSON 39 valides · XML 5 équilibrés · YAML 7 · 2 binaires conformes |
 | 8 | `pwsh /tmp/parse.ps1` sur `scripts/` | **4 fichiers PARSE OK** (install-all 686 j., uninstall 436 j., health-check 448 j., MeraglimFSO 22 253 j.) |
+
+| 9 | `npm audit` (backend, frontend, 3 workers) | **0 avis** — 11 / 6 / 6 avant la passe du 2.0.1 |
 
 ### Note sur le test #2
 
@@ -102,3 +104,20 @@ Points d'honnêteté observés :
 * Les 34 POA&M et le score de 15 % proviennent du dossier `examples/derived/`,
   qui est une exécution réelle du script en mode Audit sur un poste de
   laboratoire — pas d'un environnement de production.
+
+---
+
+## 6. Passe de sécurité du 2026-12-25 (version 2.0.1)
+
+| Vérification | Avant | Après |
+|---|---|---|
+| `npm audit` backend | 11 avis (4 high) | **0** |
+| `npm audit` frontend | 6 avis (1 critical) | **0** |
+| `npm audit` workers (×3) | 6 avis chacun | **0** |
+| Lecture arbitraire `?path=/etc/passwd` | **200 + fichier** | 404 |
+| Import `dir=/etc` | lecture tentée | refusée (`PATH_OUTSIDE_ROOT` / `MFA_REQUIRED`) |
+| Tests unitaires | 19 | **28** |
+| Tests d'intégration | 7 | **9** |
+
+Détail, y compris la revue du patch externe proposé et de ses défauts :
+[docs/SECURITE-DEPENDANCES.md](SECURITE-DEPENDANCES.md).

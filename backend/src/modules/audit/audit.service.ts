@@ -4,12 +4,16 @@
  * importées) — aucune donnée n'est inventée côté API.
  */
 import { readFile } from 'node:fs/promises';
-import { basename } from 'node:path';
+import { basename, join } from 'node:path';
 import { query, withTransaction } from '../../config/database.js';
+import { loadConfig } from '../../config/index.js';
+import { resolveInsideRoot } from '../../services/paths.js';
 import { append } from '../../services/audit-chain.service.js';
 import { sha256Hex } from '../../services/crypto.service.js';
 import { publish } from '../../services/notification.service.js';
 import { childLogger } from '../../services/logger.js';
+
+const cfg = loadConfig();
 import type {
   Assessment,
   AssessmentResult,
@@ -251,7 +255,9 @@ export interface DerivedBundle {
  * idempotence, refus des résultats inconnus.
  */
 export async function importDerived(dir: string, actor: string): Promise<ImportSummary[]> {
-  const read = async (name: string): Promise<unknown> => JSON.parse(await readFile(`${dir}/${name}`, 'utf8'));
+  // `dir` vient du corps de la requête : il est confiné à la racine d'import.
+  const safeDir = resolveInsideRoot(cfg.AUDIT_IMPORT_ROOT, dir);
+  const read = async (name: string): Promise<unknown> => JSON.parse(await readFile(join(safeDir, name), 'utf8'));
   const bundle: DerivedBundle = {
     controls: (await read('controls.json')) as DerivedBundle['controls'],
     practices: (await read('practices.json')) as DerivedBundle['practices'],
@@ -284,7 +290,7 @@ export async function importDerived(dir: string, actor: string): Promise<ImportS
           String(run['generatedAt']),
           actor,
           JSON.stringify(run['score'] ?? {}),
-          `examples/derived/runs.json`,
+          join(safeDir, 'runs.json'),
         ],
       );
 

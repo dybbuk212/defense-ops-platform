@@ -1,0 +1,54 @@
+# Configuration Dependabot.
+#
+# ⚠️ Ce fichier doit être copié vers `.github/dependabot.yml` pour être actif :
+# GitHub ne lit que ce chemin. Il est conservé ici, avec les autres fichiers
+# d'infrastructure, pour que le dépôt livré reste aligné sur son arborescence.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /backend
+    schedule: { interval: weekly, day: monday, time: "05:00" }
+    open-pull-requests-limit: 5
+    versioning-strategy: increase
+    groups:
+      production:
+        dependency-type: production
+      development:
+        dependency-type: development
+    labels: [dependencies, backend]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: { interval: weekly, day: monday, time: "05:10" }
+    open-pull-requests-limit: 5
+    groups:
+      production:
+        dependency-type: production
+      development:
+        dependency-type: development
+    labels: [dependencies, frontend]
+
+  - package-ecosystem: npm
+    directory: /cloudflare/workers/ai-gateway
+    schedule: { interval: weekly }
+    labels: [dependencies, cloudflare]
+
+  - package-ecosystem: npm
+    directory: /cloudflare/workers/wazuh-proxy
+    schedule: { interval: weekly }
+    labels: [dependencies, cloudflare]
+
+  - package-ecosystem: npm
+    directory: /cloudflare/workers/ota-distributor
+    schedule: { interval: weekly }
+    labels: [dependencies, cloudflare]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    labels: [dependencies, ci]
+
+  - package-ecosystem: docker
+    directory: /infra/docker
+    schedule: { interval: monthly }
+    labels: [dependencies, docker]

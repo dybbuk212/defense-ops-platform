@@ -100,6 +100,49 @@ function attr(entry: Record<string, unknown>, name: string): string[] {
   return (found?.values ?? []).map(String);
 }
 
+/**
+ * Échappement d'une valeur insérée dans un filtre LDAP (RFC 4515 §3).
+ *
+ * L'ordre compte : la barre oblique inverse doit être échappée EN PREMIER,
+ * sinon les séquences produites pour * ( ) et NUL seraient ré-échappées et le
+ * filtre deviendrait invalide — ou pire, l'échappement serait neutralisé.
+ * Les octets non imprimables sont échappés en \XX hexadécimal.
+ */
+export function escapeLdapFilterValue(value: string): string {
+  return value
+    .replace(/\\/g, '\\5c')
+    .replace(/\*/g, '\\2a')
+    .replace(/\(/g, '\\28')
+    .replace(/\)/g, '\\29')
+    .replace(/\0/g, '\\00')
+    .replace(/[\x01-\x1f\x7f]/g, (c) => `\\${c.charCodeAt(0).toString(16).padStart(2, '0')}`);
+}
+
+/**
+ * Vérifie qu'un fragment de filtre est structurellement sain avant envoi.
+ *
+ * Ce dépôt n'insère aucune valeur utilisateur dans un filtre : les filtres sont
+ * des constantes. Cette garde existe pour qu'un futur appel dynamique échoue
+ * bruyamment plutôt que d'ouvrir une injection LDAP (CWE-90).
+ */
+export function assertSafeFilterFragment(filter: string): string {
+  if (!filter.startsWith('(') || !filter.endsWith(')')) {
+    throw new Error('fragment de filtre LDAP invalide : parenthèses manquantes');
+  }
+  if (filter.includes('\0')) throw new Error('fragment de filtre LDAP invalide : octet NUL');
+  let depth = 0;
+  let escaped = false;
+  for (const ch of filter) {
+    if (escaped) { escaped = false; continue; }
+    if (ch === '\\') { escaped = true; continue; }
+    if (ch === '(') depth += 1;
+    if (ch === ')') depth -= 1;
+    if (depth < 0) throw new Error('fragment de filtre LDAP invalide : parenthèses déséquilibrées');
+  }
+  if (depth !== 0) throw new Error('fragment de filtre LDAP invalide : parenthèses déséquilibrées');
+  return filter;
+}
+
 /** Recherche les utilisateurs (max `limit`). */
 export async function listUsers(limit = 200, filter = '(objectClass=user)'): Promise<AdUser[]> {
   const client = createClient();
@@ -107,7 +150,7 @@ export async function listUsers(limit = 200, filter = '(objectClass=user)'): Pro
     await bind(client);
     const entries = await search(client, cfg.AD_BASE_DN, {
       scope: 'sub',
-      filter: `(&${filter}(!(objectClass=computer)))`,
+      filter: `(&${assertSafeFilterFragment(filter)}(!(objectClass=computer)))`,
       sizeLimit: limit,
       attributes: ['sAMAccountName', 'displayName', 'mail', 'userAccountControl', 'lastLogonTimestamp', 'pwdLastSet', 'memberOf'],
     });

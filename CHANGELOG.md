@@ -3,6 +3,53 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ·
 Versionnage sémantique.
 
+## [2.0.1] — 2026-12-25
+
+Correctifs de sécurité après une passe `npm audit` réelle et la revue d'un
+patch externe non vérifié (voir [docs/SECURITE-DEPENDANCES.md](docs/SECURITE-DEPENDANCES.md)).
+
+### Corrigé — vulnérabilités réelles dans le code
+
+* **Lecture arbitraire de fichiers** : `GET /api/reports/download?path=…`
+  acceptait un chemin absolu existant (`/etc/passwd`). Le téléchargement est
+  désormais confiné à `REPORTS_DIR` (`resolveInsideRoot`).
+* **Traversée de chemin à l'import** : `POST /api/audit/import` lisait
+  `${dir}/controls.json` avec `dir` fourni par le client. Racine unique
+  `AUDIT_IMPORT_ROOT` + confinement.
+* **Échappement LDAP** : ajout de `escapeLdapFilterValue()` (RFC 4515, barre
+  oblique inverse échappée en premier) et `assertSafeFilterFragment()`.
+
+### Modifié — dépendances
+
+* `express` 4.19.2 → **4.22.3** (body-parser 1.20.9, path-to-regexp 0.1.13,
+  cookie 0.7.2, send 0.19.2, serve-static 1.16.3, qs 6.16.3).
+* `zod` 3.23.8 → **4.6.7** (montée majeure, 0 erreur de compilation).
+* `cookie-parser` 1.4.6 → **1.4.7**, `tsx` 4.19.2 → **4.23.16**.
+* `vite` 5.3.5 → **6.4.6** (avis critique), `postcss` 8.4.40 → **8.5.35**,
+  `react-router-dom` 6.25.1 → **7.18.8** (montée majeure), `@vitejs/plugin-react`
+  → **4.7.0**.
+* `wrangler` 3.65.1 → **4.177.0**, `@cloudflare/workers-types` → 4.20260702.1,
+  `typescript` → 5.9.3 dans les 3 workers.
+* `npm audit` : **0 avis** sur backend, frontend et les 3 workers (11 / 6 / 6
+  avant).
+
+### Modifié — outillage
+
+* Racine : plus de `workspaces` npm (l'installation par `--prefix` évite les
+  arbres hoistés incohérents) ; scripts `audit:all`, `verify:configs`.
+* `security-scan.yml` : audit des workers en matrice, audit des dépendances de
+  production, vérification de reproductibilité du lockfile.
+* Ajout de `infra/github/dependabot.yml` (à copier vers `.github/dependabot.yml`
+  pour être actif).
+
+### Ajouté — tests
+
+* `tests/unit/paths.test.ts` : 7 cas de confinement (dont le piège du préfixe
+  de chaîne et l'octet NUL) + 2 cas d'échappement LDAP.
+* `tests/integration/api.test.ts` : refus de 6 chemins de téléchargement et de
+  3 répertoires d'import hors racine.
+* Total : **28 tests unitaires, 9 tests d'intégration** (contre 19 et 7).
+
 ## [2.0.0] — 2026-12-25
 
 Extension majeure : passage d'une application locale (v1.0.0) à une plateforme

@@ -21,6 +21,25 @@ jobs:
       - name: npm audit (frontend)
         working-directory: frontend
         run: npm audit --audit-level=high
+      # Les workers Cloudflare sont des paquets séparés : sans cette matrice,
+      # une vulnérabilité dans wrangler/undici passerait inaperçue.
+      - name: npm audit (workers Cloudflare)
+        run: |
+          set -e
+          for w in cloudflare/workers/*/; do
+            echo "── $w"
+            (cd "$w" && npm audit --audit-level=high)
+          done
+      - name: Aucune dépendance de production vulnérable
+        run: |
+          set -e
+          (cd backend && npm audit --omit=dev --audit-level=moderate)
+          (cd frontend && npm audit --omit=dev --audit-level=moderate)
+      - name: Le lockfile est à jour (npm ci reproductible)
+        run: |
+          set -e
+          (cd backend && npm ci --dry-run --no-audit)
+          (cd frontend && npm ci --dry-run --no-audit)
       - name: Recherche de secrets versionnés
         run: |
           set -e

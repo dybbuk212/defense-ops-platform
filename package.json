@@ -1,24 +1,26 @@
 {
   "name": "defensecompliance",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "description": "Plateforme de conformité défense — CMMC 2.0 niveau 2 : audit, agents, incidents, IA, trafic, OTA, DNS, rapports",
   "license": "MIT",
-  "engines": { "node": ">=20.11" },
-  "workspaces": ["backend", "frontend", "cloudflare/workers/*"],
+  "engines": {
+    "node": ">=20.11"
+  },
   "scripts": {
-    "install:all": "npm install && npm --workspace backend install && npm --workspace frontend install",
-    "dev:api": "npm --workspace backend run dev",
-    "dev:web": "npm --workspace frontend run dev",
-    "build": "npm --workspace backend run build && npm --workspace frontend run build",
-    "typecheck": "npm --workspace backend run typecheck && npm --workspace frontend run typecheck",
-    "test": "npm --workspace backend test",
-    "test:integration": "npm --workspace backend run test:integration",
-    "migrate": "npm --workspace backend run migrate",
-    "seed": "npm --workspace backend run seed",
+    "install:all": "npm --prefix backend ci && npm --prefix frontend ci",
+    "dev:api": "npm --prefix backend run dev",
+    "dev:web": "npm --prefix frontend run dev",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck",
+    "test": "npm --prefix backend test",
+    "test:integration": "npm --prefix backend run test:integration",
+    "migrate": "npm --prefix backend run migrate",
+    "seed": "npm --prefix backend run seed",
+    "audit:all": "npm --prefix backend audit --audit-level=high && npm --prefix frontend audit --audit-level=high",
     "check": "npm run typecheck && npm test",
     "verify:binaries": "sha256sum -c scripts/BINARIES.sha256",
-    "verify:powershell": "pwsh -NoProfile -Command \"foreach ($f in Get-ChildItem scripts -Recurse -Filter *.ps1) { $e=$null; $t=$null; [System.Management.Automation.Language.Parser]::ParseFile($f.FullName,[ref]$t,[ref]$e) | Out-Null; if ($e.Count) { Write-Host \\\"ECHEC $($f.Name)\\\"; exit 1 } else { Write-Host \\\"OK $($f.Name) $($t.Count) jetons\\\" } }\"",
-    "verify:jsons": "node tools/verify-configs.mjs"
+    "verify:configs": "node tools/verify-configs.mjs",
+    "verify:powershell": "pwsh -NoProfile -Command \"foreach ($f in Get-ChildItem scripts -Recurse -Filter *.ps1) { $e=$null; $t=$null; [System.Management.Automation.Language.Parser]::ParseFile($f.FullName,[ref]$t,[ref]$e) | Out-Null; if ($e.Count) { Write-Host \\\"ECHEC $($f.Name)\\\"; exit 1 } else { Write-Host \\\"OK $($f.Name) $($t.Count) jetons\\\" } }\""
   }
 }

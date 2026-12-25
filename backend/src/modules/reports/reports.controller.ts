@@ -2,6 +2,10 @@ import type { Request, Response } from 'express';
 import { createReadStream, existsSync } from 'node:fs';
 import { z } from 'zod';
 import * as service from './reports.service.js';
+import { resolveInsideRoot } from '../../services/paths.js';
+import { loadConfig } from '../../config/index.js';
+
+const cfg = loadConfig();
 
 export const schemas = {
   generate: z.object({
@@ -24,9 +28,18 @@ export async function getPreview(req: Request, res: Response): Promise<void> {
 }
 
 export async function getDownload(req: Request, res: Response): Promise<void> {
-  const path = typeof req.query['path'] === 'string' ? req.query['path'] : '';
-  // Empêche toute lecture hors du dossier de rapports.
-  if (!path || path.includes('..') || !existsSync(path)) {
+  const requested = typeof req.query['path'] === 'string' ? req.query['path'] : '';
+  // Confinement strict : le chemin doit rester sous REPORTS_DIR.
+  // L'ancien test (`!path.includes('..')`) laissait passer un chemin absolu
+  // comme /etc/passwd ou ./var/../.env : voir tests/unit/paths.test.ts.
+  let path: string;
+  try {
+    path = resolveInsideRoot(cfg.REPORTS_DIR, requested);
+  } catch {
+    res.status(404).json({ error: 'rapport introuvable', code: 'NOT_FOUND' });
+    return;
+  }
+  if (!existsSync(path)) {
     res.status(404).json({ error: 'rapport introuvable', code: 'NOT_FOUND' });
     return;
   }

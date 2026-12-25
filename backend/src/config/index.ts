@@ -69,6 +69,8 @@ const Env = z.object({
   OTA_CHANNEL: z.enum(['stable', 'beta', 'canary']).default('stable'),
 
   REPORTS_DIR: z.string().default('./var/reports'),
+  // Racine unique autorisée pour l'import d'artefacts (POST /api/audit/import).
+  AUDIT_IMPORT_ROOT: z.string().default('./examples/derived'),
   REPORT_SIGNING_NAME: z.string().default('DEPARTMENT_OF_DEFENSE'),
   REPORT_ORG_NAME: z.string().default('Acme Defense SARL'),
 });

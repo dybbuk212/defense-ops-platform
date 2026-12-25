@@ -15,7 +15,7 @@ Délais cibles : accusé de réception sous 72 h, première analyse sous 7 jours
 | Domaine | Mesure en place | Vérifié par |
 |---|---|---|
 | secrets | aucun secret versionné, `.gitignore` strict | `security-scan.yml` |
-| dépendances | socle minimal, `npm audit --audit-level=high` en CI | CI |
+| dépendances | `npm audit` : 0 avis sur backend, frontend et 3 workers ; gate CI + Dependabot (`infra/github/dependabot.yml`) | `security-scan.yml`, `docs/SECURITE-DEPENDANCES.md` |
 | binaires tiers | empreintes SHA-256 épinglées | `tools/verify-configs.mjs` |
 | chaîne d'audit | HMAC-SHA256 + `prev_hash`, append-only en base | test d'intégration |
 | authentification | JWT court + refresh haché, MFA TOTP pour les actions sensibles | test d'intégration |
@@ -38,6 +38,11 @@ Délais cibles : accusé de réception sous 72 h, première analyse sous 7 jours
    dépôt ; leur code compile, leur comportement en production reste à valider.
 6. **`DEPLOY_DRY_RUN=true` par défaut** : aucun déploiement réel n'est possible
    sans modification explicite de l'environnement.
+7. **Le rate limit est en mémoire** et le confinement de chemin dépend d'une
+   racine configurée (`REPORTS_DIR`, `AUDIT_IMPORT_ROOT`) : mal configurées,
+   elles élargissent la surface plutôt que de la réduire.
+8. **`npm audit` ne voit que les avis publiés.** Aucun test de pénétration n'a
+   été mené : l'absence d'avis n'est pas une preuve d'absence de faille.
 
 ## 4. Ce que nous ne promettons pas
 

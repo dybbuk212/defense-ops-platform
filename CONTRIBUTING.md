@@ -18,17 +18,18 @@ cp .env.example .env
 # démarrer PostgreSQL, puis :
 npm run migrate && npm run seed
 npm run check          # typecheck + tests unitaires
-npm test --workspace backend
+npm --prefix backend test
 ```
 
 ## 3. Avant de proposer une modification
 
 | Étape | Commande | Bloquant |
 |---|---|---|
-| types backend | `npm --workspace backend run typecheck` | oui |
-| types frontend | `npm --workspace frontend run typecheck` | oui |
+| types backend | `npm --prefix backend run typecheck` | oui |
+| types frontend | `npm --prefix frontend run typecheck` | oui |
 | tests unitaires | `npm test` | oui |
 | tests d'intégration | `npm run test:integration` (base requise) | oui en CI |
+| dépendances | `npm run audit:all` (0 avis exigé) | oui |
 | config (JSON/XML/empreintes) | `node tools/verify-configs.mjs` | oui |
 | PowerShell | `npm run verify:powershell` (pwsh requis) | oui si `.ps1` touché |
 | workers | `npx tsc --noEmit` dans le worker concerné | oui si `cloudflare/` touché |
