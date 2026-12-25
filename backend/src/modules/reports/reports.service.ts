@@ -17,6 +17,7 @@ import type { PoamItem } from '../audit/audit.types.js';
 const here = dirname(fileURLToPath(import.meta.url));
 const TEMPLATES = join(here, 'templates');
 const cfg = loadConfig();
+import { organizationalGaps, organizationalGapRows } from './org-gaps.js';
 const log = childLogger('reports');
 
 export type ReportType = 'ssp' | 'executive' | 'poam';
@@ -91,6 +92,9 @@ export async function buildContext(type: ReportType): Promise<ReportContext> {
           '- Réponse aux incidents : exercices réalisés (IR.L2-3.6.3)',
           '- Contrôle physique (PE) : hors périmètre outillé',
         ].join('\n'),
+    orgGapTable: `| Pratique | Exigence | Preuve attendue | Propriétaire | Échéance |\n|---|---|---|---|---|\n${organizationalGapRows()}`,
+    orgGapCount: String(organizationalGaps().length),
+    orgGapList: organizationalGaps().map((g) => `- **${g.practice}** — ${g.intitule} (preuve : ${g.preuveAttendue})`).join('\n'),
     evidenceCount: evidence.rows[0]?.n ?? '0',
     agentsActive: String(ov.agents.active),
     agentsDisconnected: String(ov.agents.disconnected),
@@ -173,9 +177,15 @@ export async function generate(
     const csv = (rows: string[][]) => rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
     let content: string;
     if (type === 'poam') {
-      const rows = [['id', 'titre', 'pratique', 'severite', 'proprietaire', 'statut', 'echeance', 'avancement']];
+      const rows = [['id', 'titre', 'pratique', 'severite', 'proprietaire', 'statut', 'echeance', 'avancement', 'source']];
       for (const p of ctx.data['poam'] as PoamItem[]) {
-        rows.push([p.id, p.title, p.practiceId ?? p.controlId ?? '', p.severity, p.owner, p.status, p.dueDate ?? '', `${p.milestonePct}`]);
+        rows.push([p.id, p.title, p.practiceId ?? p.controlId ?? '', p.severity, p.owner, p.status, p.dueDate ?? '', `${p.milestonePct}`, 'technique']);
+      }
+      // Les pratiques non adressables sortent dans le MÊME fichier, marquées
+      // « organisationnel », sans propriétaire ni échéance inventés : les deux
+      // catégories sont visibles d'un coup d'œil par l'auditeur.
+      for (const g of organizationalGaps()) {
+        rows.push([`ORG-${g.practice}`, g.intitule, g.practice, 'n/a', '', 'Open', '', '', 'organisationnel']);
       }
       content = csv(rows);
     } else if (type === 'ssp') {

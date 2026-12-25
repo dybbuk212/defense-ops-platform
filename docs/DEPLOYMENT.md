@@ -6,7 +6,7 @@ Deux chemins : **Docker** (recommandé) et **manuel** (lab, sans conteneur).
 
 | Élément | Version minimale | Vérifié ici |
 |---|---|---|
-| Node.js | 20.11 | 20.20.2 |
+| Node.js | 20.11 (backend/frontend) · 22.19 (workers) | 20.20.2 / 22.19.0 |
 | PostgreSQL | 15 | 17.12 |
 | Docker + Compose | 24 / v2 | non exécuté |
 | PowerShell (postes) | 5.1 | parse vérifié avec 7.4.6 |

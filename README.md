@@ -6,7 +6,7 @@ isolation réseau réversible, distribution OTA signée, DNS interne, assistant 
 encadré et rapports auditables.
 
 ```
-Version 2.0.1 · 2026-12-25 · MIT (voir LICENSE pour les composants tiers)
+Version 2.0.2 · 2026-12-25 · MIT (voir LICENSE pour les composants tiers)
 ```
 
 ![Tableau de bord](docs/screenshots/dashboard.png)
@@ -18,7 +18,7 @@ Version 2.0.1 · 2026-12-25 · MIT (voir LICENSE pour les composants tiers)
 | Couche | Contenu | État |
 |---|---|---|
 | **Script d'audit** | `scripts/meraglim/MeraglimFSO_v4.3-DEFENSE.ps1` — 3089 lignes, 44 contrôles, 6 familles CMMC | `PARSE OK` vérifié, exécuté en mode Audit |
-| **Backend** | Node 20 + Express 4.22 + TypeScript strict, 10 modules métier, PostgreSQL | typecheck 0 erreur, 28 tests unitaires + 9 tests d'intégration passés, `npm audit` : 0 |
+| **Backend** | Node 20 + Express 4.22 + TypeScript strict, 10 modules métier, PostgreSQL | typecheck 0 erreur, 33 tests unitaires + 9 tests d'intégration passés, `npm audit` : 0 |
 | **Frontend** | React 18 + Vite 6 + Tailwind, 9 modules d'écran, mode démo lecture seule | `vite build` OK, captures sur données réelles, `npm audit` : 0 |
 | **Cloudflare** | 3 workers (IA, proxy Wazuh, distribution OTA signée) | `tsc --noEmit` OK, `npm audit` : 0 — **non déployés** |
 | **Infrastructure** | 4 workflows CI, pile Docker, Terraform, gabarits pfSense | fichiers fournis — **ni `apply` ni `compose up` exécutés** |
@@ -183,6 +183,7 @@ connecté il est remplacé par l'état de santé de l'API.
 * [docs/SSP.md](docs/SSP.md) · [docs/POAM.md](docs/POAM.md) · [docs/C3PAO-AUDIT-GUIDE.md](docs/C3PAO-AUDIT-GUIDE.md)
 * [docs/VERIFICATION.md](docs/VERIFICATION.md) — journal de vérification (commandes + résultats réels)
 * [docs/SECURITE-DEPENDANCES.md](docs/SECURITE-DEPENDANCES.md) — audit des dépendances et revue d'un patch externe
+* [docs/SECRETS.md](docs/SECRETS.md) — gestion et rotation des secrets (backend, workers, postes)
 * [docs/RUNBOOKS/](docs/RUNBOOKS/) — réponse à incident, sauvegarde/restauration, reprise après sinistre
 * [scripts/meraglim/docs/GUIDE_DEFENSE_Compliance.md](scripts/meraglim/docs/GUIDE_DEFENSE_Compliance.md) — mode d'emploi du script
 * [scripts/meraglim/docs/AUDIT_v4.3-DEFENSE_revue.md](scripts/meraglim/docs/AUDIT_v4.3-DEFENSE_revue.md) — revue du script, réserves incluses
@@ -207,7 +208,7 @@ Résultats attendus, mesurés le 2026-12-25 sur Node 20.20.2 / PostgreSQL 17.12 
 npm audit (4 arbres)                           # 0 avis
 
 JSON valides : 39 · XML équilibrés : 5 · YAML sans tabulation : 7 · Binaires conformes : 2
-tests unitaires : 28 pass / 0 fail
+tests unitaires : 33 pass / 0 fail
 tests d'intégration : 9 pass / 0 fail
 npm audit : 0 vulnérabilité (backend, frontend, 3 workers)
 PowerShell : 4 fichiers PARSE OK (22253 jetons pour MeraglimFSO)

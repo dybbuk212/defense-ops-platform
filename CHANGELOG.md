@@ -3,6 +3,41 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ·
 Versionnage sémantique.
 
+## [2.0.2] — 2026-12-25
+
+Deuxième passe de revue d'un patch externe, et deux ajouts fonctionnels réels.
+
+### Ajouté
+
+* **Section « pratiques non adressables »** dans le rapport POA&M : 22 pratiques
+  CMMC (AT, IR, MA, PS, PE, RA, CA) listées avec la preuve attendue, mais
+  **sans propriétaire ni échéance** — ces colonnes restent `____` à remplir par
+  l'organisation. Source unique : `scripts/meraglim/config/practices-non-adressables.json`.
+  L'export CSV du POA&M gagne une colonne `source` (`technique` | `organisationnel`).
+* **`docs/SECRETS.md`** : où vit chaque secret selon l'exécution qui l'utilise,
+  rotation, et les deux pièges de format (clé OpenSSH ≠ SPKI/PKCS#8 pour
+  WebCrypto ; `echo | wrangler secret put` qui fuit dans les logs).
+* `tests/unit/poam.test.ts` (5 tests) : la section existe, les familles sont
+  couvertes, aucun champ propriétaire/échéance n'est inventé, le gabarit ne
+  laisse aucune variable non résolue.
+
+### Modifié
+
+* **Contrainte Node explicite** : `wrangler >= 4.87` exige Node ≥ 22. `workers-ci.yml`
+  passe en Node 22, backend/frontend restent en Node 20 (vérifiés sur 20.20.2,
+  workers vérifiés sur 22.19.0). Documenté dans `package.json` (`enginesNote`),
+  README et `DEPLOYMENT.md`.
+* Tests unitaires : **28 → 33**.
+
+### Corrigé (revue du patch externe)
+
+Voir [docs/SECURITE-DEPENDANCES.md](docs/SECURITE-DEPENDANCES.md) §2. Rien n'a été
+appliqué depuis ce patch : ses versions proposées sont encore vulnérables
+(`vite 6.4.3` dans la plage `<=6.4.5`, `wrangler 3.114.17`, `undici 6.21.0`,
+`esbuild 0.24.0`), son SQL POA&M vise des tables inexistantes (`audit_records`),
+et son script de signature produit des clés OpenSSH que le worker ne peut pas
+importer.
+
 ## [2.0.1] — 2026-12-25
 
 Correctifs de sécurité après une passe `npm audit` réelle et la revue d'un

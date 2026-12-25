@@ -11,7 +11,7 @@ Les commandes sont reproductibles telles quelles.
 | # | Commande | Résultat |
 |---|---|---|
 | 1 | `cd backend && tsc --noEmit` | **0 erreur** |
-| 2 | `cd backend && npm test` | **28 pass / 0 fail** |
+| 2 | `cd backend && npm test` | **33 pass / 0 fail** |
 | 3 | `cd backend && npm run test:integration` | **9 pass / 0 fail** |
 | 4 | `cd frontend && tsc --noEmit` | **0 erreur** |
 | 5 | `cd frontend && VITE_DEMO=1 vite build` | **succès** — 949,21 kB JS (263,94 kB gzip) avec Vite 6.4.6 ; le bundle grossit avec react-router 7 (635 kB avant) |
@@ -121,3 +121,29 @@ Points d'honnêteté observés :
 
 Détail, y compris la revue du patch externe proposé et de ses défauts :
 [docs/SECURITE-DEPENDANCES.md](SECURITE-DEPENDANCES.md).
+
+---
+
+## 7. Passe du 2026-12-25 (version 2.0.2)
+
+| Vérification | Résultat |
+|---|---|
+| `npm audit` (backend, frontend, 3 workers) | **0 avis** |
+| `tsc --noEmit` backend / frontend / 3 workers | **0 erreur** |
+| Tests unitaires | **33 / 33** |
+| Tests d'intégration | **9 / 9** |
+| Rapport POA&M généré (`POST /api/reports/generate`) | section organisationnelle présente : 22 pratiques, colonnes propriétaire/échéance `____` |
+| Export CSV POA&M | colonne `source` : `technique` (34 lignes) + `organisationnel` (22 lignes) |
+| `wrangler --version` | 4.177.0 sur Node 22.19.0 (Node 20 : refus explicite) |
+| `wrangler deploy --dry-run` | succès sans compte Cloudflare (bundling vérifié) |
+| `wrangler deploy --env production --dry-run` | **avertissement** : aucun `[env.production]` dans `wrangler.toml` → `--env production` est un leurre dans ce dépôt |
+
+### Vérifications négatives (ce qui a été réfuté)
+
+| Affirmation externe | Test | Résultat |
+|---|---|---|
+| Le SQL POA&M proposé fonctionne | `psql … FROM audit_records r JOIN deployments d ON …` | `ERROR: relation "audit_records" does not exist` ; `deployments` n'a pas de colonne `org_id` |
+| `npm run ts-node scripts/generate-poam.ts` | exécution | `npm error Missing script: "ts-node"` (ts-node absent, tsx utilisé) |
+| Le script POA&M proposé écrit un fichier | `__dirname` en ESM | `undefined` — le backend est `"type": "module"` |
+| `isolateHost(ip, justification)` borne la durée | exécution JS | la justification atterrit dans `durationSeconds` → `Number(...)` = `NaN` → aucune borne de rollback |
+| Les routes `POST /api/incidents/simulate`, `/contain`, `GET /api/audit/verify` existent | inventaire des routes | inexistantes (réelles : `/api/incidents/:id/transition`, `/api/traffic/isolate`, `/api/audit/chain`) |

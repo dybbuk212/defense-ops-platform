@@ -206,3 +206,164 @@ Résultats attendus au 2026-12-25 : **0 avis** sur les quatre arbres,
   n'a eu lieu : Docker, Cloudflare et Terraform restent non exécutés.
 * Les avis évoluent : relancer `npm audit` et la CI hebdomadaire
   (`security-scan.yml`) fait partie du dispositif, pas de l'optionnel.
+
+---
+
+# Annexe A — Revue du patch « 3 phases » (Vault / Cloudflare / CI/CD)
+
+Deuxième lot reçu, toujours présenté comme « prêt pour la production ». Verdict :
+**aucune de ses corrections n'est applicable telle quelle** ; trois de ses
+affirmations sont réfutées par exécution, et deux composants proposés
+introduisent des risques supérieurs à ceux qu'ils prétendent corriger.
+
+## A.1 Versions proposées : encore vulnérables
+
+| Paquet | Version proposée | Plage vulnérable | Verdict |
+|---|---|---|---|
+| `vite` | `^6.4.3` (et `overrides`) | `<= 6.4.5` | vulnérable |
+| `react-router` / `-dom` | `^7.1.1` | `6.0.0 – 7.18.2` | vulnérable |
+| `wrangler` | `^3.114.17` | `<= 4.60.0` | vulnérable |
+| `undici` | `^6.21.0` | `<= 6.29.0` | vulnérable |
+| `esbuild` | `^0.24.0` | `<= 0.24.2` | vulnérable |
+| `@fastify/busboy` | `^3.0.0` | `<= 3.2.1` | vulnérable |
+
+Le patch applique en plus `overrides` **et** `rm -rf node_modules package-lock.json` :
+
+* `overrides` masque une dépendance transitive sans corriger l'appelant, et rend
+  la résolution non reproductible entre environnements ;
+* supprimer le lockfile casse `npm ci` — donc la CI, qui l'exige, et la
+  reproductibilité de toute la chaîne de preuve logicielle.
+
+Dans ce dépôt, les versions sûres ont été atteintes **sans** `overrides`
+(express 4.22.3, vite 6.4.6, react-router-dom 7.18.8, wrangler 4.177.0), et le
+lockfile est versionné.
+
+## A.2 Le garde-fou de chemin proposé est celui qui a déjà été corrigé
+
+Le patch réutilise `validatePath()` avec `resolvedPath.startsWith(baseDir)` —
+la comparaison par préfixe de chaîne qui laisse passer `/var/reports-evil`.
+Il cite aussi `req.query.file` dans un service qui n'a pas cette signature
+(`reports.service.generate()` prend `type`, `format`, `actor`). Copier ce code
+ne compile pas, et s'il compilait, il ne protégerait pas.
+
+Ce dépôt utilise `resolveInsideRoot()` (`backend/src/services/paths.ts`) fondé
+sur `path.relative`, avec 7 cas de test dont le répertoire frère et l'octet NUL.
+
+## A.3 Trois affirmations réfutées par exécution
+
+| Affirmation | Test exécuté | Résultat réel |
+|---|---|---|
+| « le SQL POA&M fonctionne » | `SELECT … FROM audit_records r JOIN deployments d ON …` sur la base migrée | `ERROR: relation "audit_records" does not exist` — et `deployments` n'a pas de colonne `org_id` (schéma réel : `assessment_results`, `controls`, `practices`, `poam_items`) |
+| « `npm run ts-node scripts/generate-poam.ts` » | exécution dans `backend/` | `npm error Missing script: "ts-node"` — le dépôt utilise `tsx`, et `ts-node` n'est pas une dépendance |
+| « le script écrit `reports/POAM-*.csv` » | `__dirname` dans un module `"type": "module"` | `undefined` → `ReferenceError` au premier `path.join(__dirname, …)` |
+
+À quoi s'ajoutent deux incohérences d'API :
+
+* `POST /api/incidents/simulate`, `POST /api/incidents/:id/contain`,
+  `GET /api/incidents/:id/analysis`, `GET /api/audit/verify` **n'existent pas**.
+  Les routes réelles sont `/api/incidents/:id/transition`, `/api/incidents/:id/playbook`,
+  `/api/traffic/isolate`, `/api/audit/chain`.
+* `POST /api/v1/active-response {command, agent_id}` n'est pas l'API Wazuh v4
+  (`PUT /active-response` + `agents_list`), et `POST /api/v1/firewall/alias`
+  n'est pas l'API pfSense v2 (`/api/v2`, et l'ajout d'adresse passe par l'objet
+  alias complet).
+
+## A.4 Deux composants qui introduisent un risque supérieur
+
+**a) Isolation réseau sans rollback, avec une signature piégeuse.**
+
+```ts
+async isolateHost(ipAddress: string, durationSeconds: number = 3600, justification: string)
+```
+
+Un paramètre obligatoire après un paramètre à valeur par défaut ne déclenche pas
+TS1016 (vérifié : la compilation passe), mais l'appel naturel
+`isolateHost(ip, justification)` place la **justification dans la durée** :
+
+```
+{"ipAddress":"10.0.0.21","durationSeconds":"règle 92650 : accès LSASS suspect",
+ "typeOfDuration":"string","rollbackMs":null}
+```
+
+Résultat : `Number(duration)` = `NaN`, donc aucune borne de rollback — le poste
+reste bloqué indéfiniment. Le code le dit lui-même : le rollback est « simulado
+vía cron… en producción usa BullMQ ». Une action destructive non réversible
+programmée par défaut est exactement ce que ce dépôt interdit.
+
+Dans ce dépôt : `POST /api/traffic/isolate` exige une justification ≥ 15
+caractères, borne la durée à 60–3600 s, persiste un jeton de rollback, et le job
+`traffic.expire-isolations` s'exécute toutes les 60 s (vérifié : dry-run puis
+rollback réels dans le smoke test).
+
+**b) Signature OTA : mauvais format de clé, mauvais champ, mauvais code HTTP.**
+
+```ts
+await verifySignature(scriptBody, script.httpMetadata.customMetadata.signature, env.PUBLIC_KEY_BASE64)
+```
+
+* `ssh-keygen -t ed25519` (utilisé par son script d'initialisation) produit une
+  clé **OpenSSH**, que `crypto.subtle.importKey()` **n'accepte pas** : il faut du
+  SPKI/PKCS#8 (`openssl genpkey -algorithm ED25519`).
+* `httpMetadata` ne porte pas de `customMetadata` (c'est un champ de l'objet R2),
+  et rien ne vérifie sa présence : `script.httpMetadata.customMetadata` lève une
+  `TypeError` avant toute vérification.
+* Une signature invalide renvoie **500** (erreur serveur) au lieu de **403** :
+  l'appelant ne peut pas distinguer « paquet corrompu » de « serveur en panne ».
+* `tweetnacl` est ajouté alors que le runtime Workers implémente Ed25519
+  nativement (`crypto.subtle.verify('Ed25519', …)`) — une dépendance de plus pour
+  une primitive déjà disponible.
+
+Le worker `ota-distributor` de ce dépôt utilise WebCrypto, échoue en mode fermé
+si l'import de clé échoue, et le backend signe au format PEM côté serveur
+(`docs/SECRETS.md` §4).
+
+**c) `wrangler deploy --env production` est un leurre dans ce dépôt.**
+
+Exécuté réellement (`--dry-run`, aucun compte requis) :
+
+```
+▲ [WARNING] Processing wrangler.toml configuration:
+    - No environment found in configuration with name "production".
+      Before using `--env=production` there should be an equivalent
+      environment section in the configuration.
+```
+
+wrangler 4 traite cela comme un **avertissement** et déploie la configuration de
+haut niveau : la commande « production » déploie en réalité l'environnement par
+défaut. Soit on ajoute un bloc `[env.production]`, soit on retire `--env`. Le
+dépôt ne prétend pas déployer en production : les workers ne sont **pas**
+déployés.
+
+## A.5 CI/CD proposée : plusieurs défauts structurels
+
+| Défaut | Conséquence |
+|---|---|
+| `needs: [dependabot-audit, codeql-analysis]` dans un **autre** fichier de workflow | `needs` ne référence que des jobs du même workflow → workflow invalide, jamais exécuté |
+| `matrix.language: ['javascript', 'typescript']` | CodeQL n'accepte pas `typescript` ; la valeur est `javascript-typescript` |
+| `EXPECTED="b83a60a465687f7314df95c8a4a221d0"` dans `binary-integrity` | 32 caractères (MD5) comparés à une sortie `sha256sum` de 64 → le job **échoue toujours** |
+| `cloudflare/pages-action@v1` | action dépréciée (remplacée par `wrangler pages deploy`) |
+| `ssh -o StrictHostKeyChecking=no` dans le job de déploiement | supprime la protection contre l'homme du milieu sur le canal de déploiement |
+| commentaire `// CodeQL: CSRF is not applicable…` | un commentaire ne supprime **aucune** alerte : la mise en quarantaine se fait dans l'interface GitHub, avec un motif enregistré |
+
+Ce dépôt garde ses workflows dans `infra/github/workflows/` avec des empreintes
+réelles (Sysmon `b77c0b98…`, Wazuh `d3a9f3a4…`) vérifiées par la CI et par
+`tools/verify-configs.mjs`.
+
+## A.6 SSP et playbook fournis : à ne pas signer
+
+Le SSP proposé coche « ✅ Implemented » pour des contrôles dont l'implémentation
+**n'existe pas dans ce dépôt** : Cloudflare Access et MFA côté Access (aucune
+politique déployée), « immutable audit logs » dans D1 (la chaîne est en
+PostgreSQL, D1 n'est pas déployé), LAPS « via GPO » (aucun GPO livré), FIPS
+actif (le commutateur `-EnableFIPSMode` existe bien dans le script, mais n'a
+**jamais** été appliqué : voir `scripts/meraglim/docs/AUDIT_v4.3-DEFENSE_revue.md`).
+
+Un SSP signé sur ces bases serait une déclaration fausse devant un C3PAO. Le
+modèle de ce dépôt (`docs/SSP.md`) laisse les statuts à remplir et sépare ce qui
+est calculé de ce qui est déclaré.
+
+Le playbook de réponse aux incidents proposé en anglais remplacerait celui du
+dépôt, avec des contacts inventés et des appels d'API inexistants ; il a été
+refusé. Les 22 pratiques organisationnelles réellement manquantes ont en
+revanche été ajoutées au POA&M généré (voir `CHANGELOG.md` 2.0.2), **sans**
+propriétaire ni échéance inventés.

@@ -1,6 +1,6 @@
 {
   "name": "defensecompliance",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "private": true,
   "description": "Plateforme de conformité défense — CMMC 2.0 niveau 2 : audit, agents, incidents, IA, trafic, OTA, DNS, rapports",
   "license": "MIT",
@@ -22,5 +22,6 @@
     "verify:binaries": "sha256sum -c scripts/BINARIES.sha256",
     "verify:configs": "node tools/verify-configs.mjs",
     "verify:powershell": "pwsh -NoProfile -Command \"foreach ($f in Get-ChildItem scripts -Recurse -Filter *.ps1) { $e=$null; $t=$null; [System.Management.Automation.Language.Parser]::ParseFile($f.FullName,[ref]$t,[ref]$e) | Out-Null; if ($e.Count) { Write-Host \\\"ECHEC $($f.Name)\\\"; exit 1 } else { Write-Host \\\"OK $($f.Name) $($t.Count) jetons\\\" } }\""
-  }
+  },
+  "enginesNote": "backend/frontend : Node >= 20.11 · cloudflare/workers : Node >= 22.19 (wrangler >= 4.87)"
 }

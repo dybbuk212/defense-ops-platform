@@ -1,0 +1,145 @@
+{
+  "_commentaire": [
+    "Pratiques CMMC 2.0 niveau 2 qu'un script d'audit de poste ne peut pas prouver.",
+    "Ce fichier alimente la section « pratiques non adressables » du POA&M généré",
+    "par POST /api/reports/generate {type:'poam'}. Il ne contient AUCUNE donnée",
+    "d'état, AUCUN propriétaire et AUCUNE échéance : ces champs doivent être",
+    "renseignés par l'organisation, jamais inventés par l'outil."
+  ],
+  "referentiel": "CMMC 2.0 niveau 2 / NIST SP 800-171 r2",
+  "version": "1.0",
+  "pratiques": [
+    {
+      "practice": "AT.L2-3.2.1",
+      "family": "AT",
+      "intitule": "Sensibilisation à la sécurité des utilisateurs",
+      "preuveAttendue": "Registre de formation, taux de complétion, scores d'évaluation"
+    },
+    {
+      "practice": "AT.L2-3.2.2",
+      "family": "AT",
+      "intitule": "Formation spécifique au rôle pour le personnel CUI",
+      "preuveAttendue": "Parcours de formation par rôle, attestations nominatives"
+    },
+    {
+      "practice": "AT.L2-3.2.3",
+      "family": "AT",
+      "intitule": "Sensibilisation à la menace interne",
+      "preuveAttendue": "Module de formation, procédure de signalement interne"
+    },
+    {
+      "practice": "IR.L2-3.6.1",
+      "family": "IR",
+      "intitule": "Capacité de réponse aux incidents opérationnelle",
+      "preuveAttendue": "Plan de réponse approuvé, astreinte, rôles nommés"
+    },
+    {
+      "practice": "IR.L2-3.6.2",
+      "family": "IR",
+      "intitule": "Suivi et signalement des incidents",
+      "preuveAttendue": "Registre d'incidents, métriques MTTD/MTTR, canaux de signalement"
+    },
+    {
+      "practice": "IR.L2-3.6.3",
+      "family": "IR",
+      "intitule": "Test de la capacité de réponse aux incidents",
+      "preuveAttendue": "Compte rendu d'exercice (date, participants, leçons apprises)"
+    },
+    {
+      "practice": "MA.L2-3.7.1",
+      "family": "MA",
+      "intitule": "Maintenance des composants du système",
+      "preuveAttendue": "Procédures de maintenance, journaux d'intervention"
+    },
+    {
+      "practice": "MA.L2-3.7.2",
+      "family": "MA",
+      "intitule": "Outils et techniques de maintenance maîtrisés",
+      "preuveAttendue": "Liste des outils approuvés, contrôle des accès distants"
+    },
+    {
+      "practice": "MA.L2-3.7.4",
+      "family": "MA",
+      "intitule": "Maintenance des supports contenant du CUI",
+      "preuveAttendue": "Procédure d'effacement/contrôle avant sortie, registre des supports"
+    },
+    {
+      "practice": "PS.L2-3.9.1",
+      "family": "PS",
+      "intitule": "Filtrage du personnel avant accès au CUI",
+      "preuveAttendue": "Vérifications d'antécédents documentées, clauses de confidentialité"
+    },
+    {
+      "practice": "PS.L2-3.9.2",
+      "family": "PS",
+      "intitule": "Actions sur le personnel et révocation des accès",
+      "preuveAttendue": "Checklist de départ, preuve de révocation sous 24 h"
+    },
+    {
+      "practice": "PE.L2-3.10.1",
+      "family": "PE",
+      "intitule": "Limitation de l'accès physique au CUI",
+      "preuveAttendue": "Plan de zonage, journaux de contrôle d'accès (badge)"
+    },
+    {
+      "practice": "PE.L2-3.10.2",
+      "family": "PE",
+      "intitule": "Protection et accompagnement des visiteurs",
+      "preuveAttendue": "Politique d'accueil, registre de visiteurs"
+    },
+    {
+      "practice": "PE.L2-3.10.3",
+      "family": "PE",
+      "intitule": "Journalisation de l'accès des visiteurs",
+      "preuveAttendue": "Registre signé conservé selon la durée de rétention"
+    },
+    {
+      "practice": "PE.L2-3.10.4",
+      "family": "PE",
+      "intitule": "Maîtrise des dispositifs d'accès physique",
+      "preuveAttendue": "Inventaire des badges/clés, procédure de révocation"
+    },
+    {
+      "practice": "PE.L2-3.10.5",
+      "family": "PE",
+      "intitule": "Protection du CUI hors site",
+      "preuveAttendue": "Procédure de travail nomade, inventaire des supports chiffrés"
+    },
+    {
+      "practice": "RA.L2-3.11.1",
+      "family": "RA",
+      "intitule": "Évaluation périodique des risques",
+      "preuveAttendue": "Rapport d'analyse de risques daté et approuvé"
+    },
+    {
+      "practice": "RA.L2-3.11.2",
+      "family": "RA",
+      "intitule": "Analyse de vulnérabilités",
+      "preuveAttendue": "Rapports de scan, suivi des remédiations, périmètre scanné"
+    },
+    {
+      "practice": "CA.L2-3.12.1",
+      "family": "CA",
+      "intitule": "Plan de sécurité du système (SSP) approuvé",
+      "preuveAttendue": "SSP signé par la direction, version en gestion documentaire"
+    },
+    {
+      "practice": "CA.L2-3.12.2",
+      "family": "CA",
+      "intitule": "Plan d'action et jalons (POA&M) suivi",
+      "preuveAttendue": "POA&M exporté avec propriétaires et revues datées"
+    },
+    {
+      "practice": "CA.L2-3.12.3",
+      "family": "CA",
+      "intitule": "Plan d'évaluation de la sécurité",
+      "preuveAttendue": "Calendrier de tests, périmètre, critères d'acceptation"
+    },
+    {
+      "practice": "CA.L2-3.12.4",
+      "family": "CA",
+      "intitule": "Évaluation indépendante du système",
+      "preuveAttendue": "Rapport d'évaluation (C3PAO ou auditeur interne qualifié)"
+    }
+  ]
+}

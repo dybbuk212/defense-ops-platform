@@ -9,6 +9,7 @@
 | [C3PAO-AUDIT-GUIDE.md](C3PAO-AUDIT-GUIDE.md) | un auditeur arrive dans 30 jours |
 | [VERIFICATION.md](VERIFICATION.md) | vous voulez voir ce qui a réellement été exécuté |
 | [SECURITE-DEPENDANCES.md](SECURITE-DEPENDANCES.md) | dépendances, avis npm et revue d'un patch externe |
+| [SECRETS.md](SECRETS.md) | où vivent les secrets, comment les tourner |
 | [RUNBOOKS/](RUNBOOKS/) | il se passe quelque chose de grave |
 
 ## Diagrammes
