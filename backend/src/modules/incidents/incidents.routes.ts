@@ -1,10 +1,14 @@
 import { Router } from 'express';
+import { rateLimit } from '../../middleware/rateLimit.js';
 import { authorize } from '../../middleware/rbac.js';
 import { asyncH } from '../../middleware/errorHandler.js';
 import { validate } from '../../middleware/validate.js';
 import * as ctrl from './incidents.controller.js';
 
 export const incidentsRouter = Router();
+
+// Budget propre au module (voir docs/SECURITE-DEPENDANCES.md §Limitation de débit).
+incidentsRouter.use(rateLimit({ name: 'incidents', windowMs: 60_000, max: 120 }));
 
 incidentsRouter.get('/playbooks', authorize('incidents:read'), asyncH(ctrl.getPlaybooks));
 incidentsRouter.get('/', authorize('incidents:read'), validate(ctrl.schemas.list, 'query'), asyncH(ctrl.getList));

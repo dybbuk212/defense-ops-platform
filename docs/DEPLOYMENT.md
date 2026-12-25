@@ -41,6 +41,8 @@ npm run build && npm start
 cd ../frontend
 npm ci
 npm run build        # VITE_API_TARGET non nécessaire en production (nginx proxifie /api)
+# `dist/` contient aussi `ops-console.html` (console d'exploitation statique,
+# voir docs/OPS-CONSOLE.md) : servie à https://<hôte>/ops-console.html
 ```
 
 ## 4. Mise en service réseau

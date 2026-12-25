@@ -18,7 +18,7 @@ Version 2.0.2 · 2026-12-25 · MIT (voir LICENSE pour les composants tiers)
 | Couche | Contenu | État |
 |---|---|---|
 | **Script d'audit** | `scripts/meraglim/MeraglimFSO_v4.3-DEFENSE.ps1` — 3089 lignes, 44 contrôles, 6 familles CMMC | `PARSE OK` vérifié, exécuté en mode Audit |
-| **Backend** | Node 20 + Express 4.22 + TypeScript strict, 10 modules métier, PostgreSQL | typecheck 0 erreur, 33 tests unitaires + 9 tests d'intégration passés, `npm audit` : 0 |
+| **Backend** | Node 20 + Express 4.22 + TypeScript strict, 11 modules métier, PostgreSQL | typecheck 0 erreur, 40 tests unitaires + 11 tests d'intégration passés, `npm audit` : 0 |
 | **Frontend** | React 18 + Vite 6 + Tailwind, 9 modules d'écran, mode démo lecture seule | `vite build` OK, captures sur données réelles, `npm audit` : 0 |
 | **Cloudflare** | 3 workers (IA, proxy Wazuh, distribution OTA signée) | `tsc --noEmit` OK, `npm audit` : 0 — **non déployés** |
 | **Infrastructure** | 4 workflows CI, pile Docker, Terraform, gabarits pfSense | fichiers fournis — **ni `apply` ni `compose up` exécutés** |
@@ -133,6 +133,15 @@ Détails : [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ---
 
+### Console d'exploitation
+
+`GET /api/dashboard/summary` agrège, en lecture seule, les modules `audit`,
+`agents`, `reports`, `incidents`, `ota`, `dns` et la chaîne d'audit. Il ne
+recalcule rien de son côté : il recompose des valeurs déjà dérivées par ces
+modules, et transmet à l'interface les limites d'interprétation (`caveats`).
+
+---
+
 ## 5. Modèle de sécurité en une page
 
 1. **Le LLM ne touche jamais l'infrastructure.** Il reçoit des agrégats, ses
@@ -161,6 +170,13 @@ Détails : [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 |---|---|---|
 | ![](docs/screenshots/traffic.png) | ![](docs/screenshots/reports.png) | ![](docs/screenshots/admin-ai.png) |
 
+![Console d'exploitation](docs/assets/ops-console.png)
+
+La **console d'exploitation** (`/ops-console.html`, voir [docs/OPS-CONSOLE.md](docs/OPS-CONSOLE.md))
+lit `GET /api/dashboard/summary` : provenance de l'exécution, conformité par
+famille et par phase, POA&M, parc Wazuh, chaîne d'audit, incidents, OTA. Chaque
+valeur sort de la base ; aucune série n'est simulée côté navigateur.
+
 Captures réalisées avec `VITE_DEMO=1` sur des données **réellement extraites de
 l'API** (base migrée + seeds + exécution d'audit importée). Le bandeau
 « mode démonstration — lecture seule » est affiché dans ce cas ; en mode
@@ -184,6 +200,8 @@ connecté il est remplacé par l'état de santé de l'API.
 * [docs/VERIFICATION.md](docs/VERIFICATION.md) — journal de vérification (commandes + résultats réels)
 * [docs/SECURITE-DEPENDANCES.md](docs/SECURITE-DEPENDANCES.md) — audit des dépendances et revue d'un patch externe
 * [docs/SECRETS.md](docs/SECRETS.md) — gestion et rotation des secrets (backend, workers, postes)
+* [docs/CODE-SCANNING.md](docs/CODE-SCANNING.md) — traitement des alertes CodeQL et Dependabot (corrections, motifs enregistrés)
+* [docs/OPS-CONSOLE.md](docs/OPS-CONSOLE.md) — console d'exploitation : source de chaque panneau, mode hors ligne
 * [docs/RUNBOOKS/](docs/RUNBOOKS/) — réponse à incident, sauvegarde/restauration, reprise après sinistre
 * [scripts/meraglim/docs/GUIDE_DEFENSE_Compliance.md](scripts/meraglim/docs/GUIDE_DEFENSE_Compliance.md) — mode d'emploi du script
 * [scripts/meraglim/docs/AUDIT_v4.3-DEFENSE_revue.md](scripts/meraglim/docs/AUDIT_v4.3-DEFENSE_revue.md) — revue du script, réserves incluses
@@ -195,8 +213,8 @@ connecté il est remplacé par l'état de santé de l'API.
 ```bash
 node tools/verify-configs.mjs                  # JSON, XML, YAML, empreintes binaires
 npm --prefix backend run typecheck             # 0 erreur
-npm test                                       # 19 tests unitaires
-npm run test:integration                       # 7 tests sur une vraie base
+npm test                                       # 40 tests unitaires
+npm run test:integration                       # 11 tests sur une vraie base
 npm --prefix frontend run build                # build de production
 npx tsc --noEmit -p cloudflare/workers/ai-gateway   # idem pour les 2 autres workers
 npm run verify:powershell                      # parse des 4 scripts .ps1
@@ -207,9 +225,9 @@ Résultats attendus, mesurés le 2026-12-25 sur Node 20.20.2 / PostgreSQL 17.12 
 ```
 npm audit (4 arbres)                           # 0 avis
 
-JSON valides : 39 · XML équilibrés : 5 · YAML sans tabulation : 7 · Binaires conformes : 2
-tests unitaires : 33 pass / 0 fail
-tests d'intégration : 9 pass / 0 fail
+JSON valides : 42 · XML équilibrés : 5 · YAML sans tabulation : 9 · Binaires conformes : 2
+tests unitaires : 40 pass / 0 fail
+tests d'intégration : 11 pass / 0 fail
 npm audit : 0 vulnérabilité (backend, frontend, 3 workers)
 PowerShell : 4 fichiers PARSE OK (22253 jetons pour MeraglimFSO)
 ```

@@ -147,3 +147,38 @@ Détail, y compris la revue du patch externe proposé et de ses défauts :
 | Le script POA&M proposé écrit un fichier | `__dirname` en ESM | `undefined` — le backend est `"type": "module"` |
 | `isolateHost(ip, justification)` borne la durée | exécution JS | la justification atterrit dans `durationSeconds` → `Number(...)` = `NaN` → aucune borne de rollback |
 | Les routes `POST /api/incidents/simulate`, `/contain`, `GET /api/audit/verify` existent | inventaire des routes | inexistantes (réelles : `/api/incidents/:id/transition`, `/api/traffic/isolate`, `/api/audit/chain`) |
+
+## 8. Passe du 2026-12-25 (version 2.0.3) — alertes CodeQL et Dependabot
+
+Traitement des 25 alertes CodeQL et 28 alertes Dependabot ouvertes sur `main`.
+Le détail des corrections et des motifs est dans `docs/CODE-SCANNING.md` ; ce
+tableau ne recense que ce qui a été **mesuré**.
+
+| Vérification | Résultat |
+|---|---|
+| `tsc --noEmit` backend / frontend / 3 workers | **0 erreur** |
+| Tests unitaires | **40 / 40** (7 nouveaux dans `tests/unit/guards.test.ts`) |
+| Tests d'intégration | **11 / 11** (2 nouveaux : console, CSRF) |
+| `npm audit` (backend, frontend, 3 workers) | **0 avis** |
+| `GET /api/dashboard/summary` sur la base réelle | 200 ; `provenance.runId = 3125cf39` ; 110 pratiques = 8 couvertes + 20 avec réserve + 0 non couvertes + 82 non conclues ; 22 organisationnelles ; 14 domaines |
+| Console `/ops-console.html` (Playwright, 1600 × 1200) | connexion réelle, 0 erreur console, 12 panneaux alimentés |
+| En-têtes de sécurité — refus CSRF | `POST` avec `Origin: https://attaquant.example` → **403 `CSRF_ORIGIN`** (auparavant : 500 par le middleware CORS) |
+| Limiteur cloisonné | le quota `login` (10/15 min) n'est plus consommé par les appels d'API du même IP |
+| `launch-editor` / `@fastify/busboy` présents dans les lockfiles | **0 occurrence** dans les 5 `package-lock.json` |
+| `undici` installé | **8.13.1** (plages citées : `<= 6.29.0`) |
+
+### Défauts trouvés en passant (et corrigés)
+
+| Défaut | Preuve | Correction |
+|---|---|---|
+| `safeUnbind()` du service LDAP s'appelait elle-même | lecture du code : `try { safeUnbind(client) }` | récursion supprimée ; la connexion est réellement fermée (`client.unbind`) — sinon fuite de descripteurs à chaque appel AD |
+| CORS : origine inconnue → **500** | test d'intégration CSRF : `500 !== 403` | le middleware CORS ne jette plus ; le refus explicite vient de `requireSameOrigin` (403) |
+| Compteurs de limitation partagés | `rateLimit()` sans espace de noms | `name` obligatoire par routeur + purge des seaux inactifs |
+| Journal de démarrage passant des champs de configuration | `server.ts` avant correction | scalaires explicites uniquement (`allowedOrigins` = nombre) |
+
+### Ce que cette passe ne prouve pas
+
+Les alertes ne peuvent pas être marquées « fermées » depuis cet environnement :
+il n'y a pas d'accès à l'API GitHub. Les corrections sont dans le code et
+testées ; la fermeture des alertes se **constate** dans *Security* après
+publication, elle ne se déclare pas.

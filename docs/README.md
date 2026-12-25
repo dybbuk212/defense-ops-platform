@@ -10,6 +10,8 @@
 | [VERIFICATION.md](VERIFICATION.md) | vous voulez voir ce qui a réellement été exécuté |
 | [SECURITE-DEPENDANCES.md](SECURITE-DEPENDANCES.md) | dépendances, avis npm et revue d'un patch externe |
 | [SECRETS.md](SECRETS.md) | où vivent les secrets, comment les tourner |
+| [CODE-SCANNING.md](CODE-SCANNING.md) | alertes CodeQL/Dependabot : corrections, motifs, limites |
+| [OPS-CONSOLE.md](OPS-CONSOLE.md) | console d'exploitation : source de chaque panneau, mode hors ligne |
 | [RUNBOOKS/](RUNBOOKS/) | il se passe quelque chose de grave |
 
 ## Diagrammes

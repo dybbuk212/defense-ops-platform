@@ -367,3 +367,11 @@ dépôt, avec des contacts inventés et des appels d'API inexistants ; il a ét�
 refusé. Les 22 pratiques organisationnelles réellement manquantes ont en
 revanche été ajoutées au POA&M généré (voir `CHANGELOG.md` 2.0.2), **sans**
 propriétaire ni échéance inventés.
+
+---
+
+## Voir aussi
+
+Le traitement des **alertes CodeQL et Dependabot** ouvertes sur `main` (versions
+installées, plages vulnérables, corrections de code, un seul filtre CodeQL
+motivé) est dans **[docs/CODE-SCANNING.md](CODE-SCANNING.md)**.

@@ -1,0 +1,51 @@
+# Analyse statique CodeQL — JavaScript/TypeScript.
+#
+# Ce fichier remplace le workflow proposé dans la revue « 3 phases », qui ne
+# pouvait pas s'exécuter : `needs` inter-workflow (invalide) et
+# `matrix.language: typescript` (valeur refusée par CodeQL, qui attend
+# `javascript-typescript`). Voir docs/SECURITE-DEPENDANCES.md § A.5.
+#
+# À copier dans `.github/workflows/codeql.yml` : les workflows du dépôt vivent
+# sous `infra/github/workflows/` pour être vérifiables hors GitHub.
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '27 4 * * 1'   # lundi 04:27 UTC
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyse (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        # Une seule valeur : CodeQL n'a pas de langage « typescript » distinct.
+        language: ['javascript-typescript']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none          # JS/TS : aucune compilation nécessaire
+          config-file: ./infra/github/codeql/codeql-config.yml
+          queries: security-extended
+
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: '/language:${{ matrix.language }}'

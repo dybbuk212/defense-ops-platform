@@ -1,10 +1,14 @@
 import { Router } from 'express';
+import { rateLimit } from '../../middleware/rateLimit.js';
 import { authorize } from '../../middleware/rbac.js';
 import { asyncH } from '../../middleware/errorHandler.js';
 import { validate } from '../../middleware/validate.js';
 import * as ctrl from './traffic.controller.js';
 
 export const trafficRouter = Router();
+
+// Budget propre au module (voir docs/SECURITE-DEPENDANCES.md §Limitation de débit).
+trafficRouter.use(rateLimit({ name: 'traffic', windowMs: 60_000, max: 120 }));
 
 trafficRouter.get('/summary', authorize('traffic:read'), asyncH(ctrl.getSummary));
 trafficRouter.get('/aliases', authorize('traffic:read'), asyncH(ctrl.getAliases));

@@ -257,7 +257,10 @@ export interface DerivedBundle {
 export async function importDerived(dir: string, actor: string): Promise<ImportSummary[]> {
   // `dir` vient du corps de la requête : il est confiné à la racine d'import.
   const safeDir = resolveInsideRoot(cfg.AUDIT_IMPORT_ROOT, dir);
-  const read = async (name: string): Promise<unknown> => JSON.parse(await readFile(join(safeDir, name), 'utf8'));
+  // Double confinement : le dossier puis le fichier nommé, même si les noms
+  // sont aujourd'hui des littéraux (aucun sink de chemin non vérifié).
+  const read = async (name: string): Promise<unknown> =>
+    JSON.parse(await readFile(resolveInsideRoot(safeDir, name), 'utf8'));
   const bundle: DerivedBundle = {
     controls: (await read('controls.json')) as DerivedBundle['controls'],
     practices: (await read('practices.json')) as DerivedBundle['practices'],
@@ -290,7 +293,7 @@ export async function importDerived(dir: string, actor: string): Promise<ImportS
           String(run['generatedAt']),
           actor,
           JSON.stringify(run['score'] ?? {}),
-          join(safeDir, 'runs.json'),
+          resolveInsideRoot(safeDir, 'runs.json'),
         ],
       );
 

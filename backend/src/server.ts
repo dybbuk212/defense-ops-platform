@@ -28,10 +28,13 @@ async function main(): Promise<void> {
 
   const app = createApp();
   const server = app.listen(cfg.PORT, '0.0.0.0', () => {
+    // Seuls des scalaires non sensibles sont journalisés : jamais l'objet de
+    // configuration (qui contient les secrets) ni les valeurs d'origine CORS.
+    // Le logger applique en plus un masque sur /password|secret|token|hmac/.
     log.info(`API prête sur http://0.0.0.0:${cfg.PORT}`, {
-      env: cfg.NODE_ENV,
-      dryRun: cfg.DEPLOY_DRY_RUN,
-      corsOrigins: cfg.corsOrigins,
+      env: String(cfg.NODE_ENV),
+      dryRun: cfg.DEPLOY_DRY_RUN === true,
+      allowedOrigins: cfg.corsOrigins.length,
     });
   });
 

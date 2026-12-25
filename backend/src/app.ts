@@ -21,6 +21,8 @@ import { trafficRouter } from './modules/traffic/traffic.routes.js';
 import { otaRouter } from './modules/ota/ota.routes.js';
 import { dnsRouter } from './modules/dns/dns.routes.js';
 import { reportsRouter } from './modules/reports/reports.routes.js';
+import { requireSameOrigin } from './middleware/origin.js';
+import { dashboardRouter } from './modules/dashboard/dashboard.routes.js';
 import * as notifications from './services/notification.service.js';
 import * as scheduler from './services/scheduler.service.js';
 import { verify } from './services/audit-chain.service.js';
@@ -51,9 +53,12 @@ export function createApp(): Express {
   );
   app.use(
     cors({
+      // Une origine inconnue n'obtient simplement pas les en-têtes CORS : le
+      // navigateur ne peut pas lire la réponse. Le refus explicite (403) des
+      // écritures est fait par requireSameOrigin, plus bas — jeter une erreur
+      // ici produisait un 500 trompeur au lieu d'un refus net.
       origin: (origin, cb) => {
-        if (!origin || cfg.corsOrigins.includes(origin)) cb(null, true);
-        else cb(new Error(`origine non autorisée : ${origin}`));
+        cb(null, !origin || cfg.corsOrigins.includes(origin));
       },
       credentials: true,
       maxAge: 600,
@@ -64,6 +69,8 @@ export function createApp(): Express {
   app.use(requestId);
   app.use('/api', rateLimit({ windowMs: 60_000, max: 600 }));
   app.use('/api', auditTrail);
+  // Anti-CSRF : origine vérifiée avant tout traitement des méthodes mutantes.
+  app.use('/api', requireSameOrigin);
 
   // Santé : accessible sans authentification, sans détail sensible.
   app.get('/api/health', async (_req, res) => {
@@ -72,7 +79,7 @@ export function createApp(): Express {
     const safety = productionSafetyIssues();
     res.status(db.ok && chain.valid && safety.length === 0 ? 200 : 503).json({
       status: db.ok && chain.valid && safety.length === 0 ? 'ok' : 'degraded',
-      version: '2.0.2',
+      version: '2.0.3',
       uptimeSeconds: Math.round(process.uptime()),
       database: db,
       auditChain: { valid: chain.valid, count: chain.count, mode: chain.mode },
@@ -97,6 +104,7 @@ export function createApp(): Express {
   app.use('/api/ota', otaRouter);
   app.use('/api/dns', dnsRouter);
   app.use('/api/reports', reportsRouter);
+  app.use('/api/dashboard', dashboardRouter);
 
   app.get('/api/notifications', authorize('audit:read'), async (req, res) => {
     const limit = Number(req.query['limit'] ?? 50);

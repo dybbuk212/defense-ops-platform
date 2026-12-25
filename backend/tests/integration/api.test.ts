@@ -170,6 +170,36 @@ describe('API DefenseCompliance', () => {
     }
   });
 
+  test('console : agrégats cohérents et sans valeur inventée', async (t) => {
+    if (!dbOk) return t.skip('base indisponible');
+    const r = await call('/api/dashboard/summary');
+    assert.equal(r.status, 200);
+    const b = r.body as {
+      provenance: { runId: string } | null;
+      score: { controlsEvaluated: number; skipped: number; pass: number };
+      practices: { total: number; covered: number; withGap: number; notCovered: number; unknown: number; organizational: number; byDomain: Array<{ domain: string; total: number }> };
+      controls: { total: number };
+      caveats: string[];
+    };
+    assert.ok(b.provenance, 'une exécution importée doit être référencée');
+    assert.equal(b.practices.total, 110);
+    assert.equal(b.practices.covered + b.practices.withGap + b.practices.notCovered + b.practices.unknown, 110);
+    assert.equal(b.practices.byDomain.reduce((a, d) => a + d.total, 0), 110);
+    assert.equal(b.practices.organizational, 22);
+    assert.ok(b.caveats.length >= 2, 'les limites d’interprétation sont transmises à l’interface');
+  });
+
+  test('CSRF : une écriture depuis une origine inconnue est refusée', async (t) => {
+    if (!dbOk) return t.skip('base indisponible');
+    const r = await call('/api/incidents', {
+      method: 'POST',
+      body: JSON.stringify({ title: 'Origine tierce', severity: 'low' }),
+      headers: { origin: 'https://attaquant.example' },
+    });
+    assert.equal(r.status, 403);
+    assert.equal((r.body as { code: string }).code, 'CSRF_ORIGIN');
+  });
+
   test('garde-fou PBAC : écriture refusée sans MFA', async (t) => {
     if (!dbOk) return t.skip('base indisponible');
     const r = await call('/api/incidents', { method: 'POST', body: JSON.stringify({ title: 'Refus attendu', severity: 'low' }) });

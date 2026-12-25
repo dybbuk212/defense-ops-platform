@@ -1,0 +1,23 @@
+# Configuration CodeQL du dépôt.
+#
+# Un seul filtre, avec son motif. Tout le reste de `security-extended` reste
+# actif : la règle est qu'une alerte ne se « règle » pas en la masquant, mais en
+# corrigeant le code ou en documentant pourquoi elle ne s'applique pas ici.
+name: DefenseCompliance CodeQL config
+
+paths-ignore:
+  - '**/node_modules'
+  - '**/dist'
+  - '**/var'
+  - 'frontend/public/ops-console.html'   # page statique, testée en CI navigateur
+  - 'docs/**'
+
+query-filters:
+  # js/missing-csrf-middleware : l'authentification ne repose sur aucun cookie
+  # de session (JWT en `Authorization: Bearer`). Le seul cookie est le jeton de
+  # rafraîchissement, `httpOnly` + `SameSite=Strict` + `Path=/api/auth`, et les
+  # méthodes mutantes sont en plus filtrées sur l'en-tête `Origin`
+  # (`backend/src/middleware/origin.ts`, couvert par tests/unit/guards.test.ts).
+  # Motif enregistré des deux côtés : ici et dans docs/CODE-SCANNING.md.
+  - exclude:
+      id: js/missing-csrf-middleware

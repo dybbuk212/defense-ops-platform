@@ -36,3 +36,33 @@ export function resolveInsideRoot(root: string, candidate: string): string {
   const base = resolve(root);
   return isAbsolute(candidate) ? resolve(candidate) : resolve(base, candidate);
 }
+
+/**
+ * Jeton de nom de fichier sûr : `[a-z0-9_-]` uniquement, 1 à 64 caractères.
+ *
+ * Les valeurs utilisées pour composer un nom de fichier (type de rapport,
+ * format, type de preuve) proviennent d'énumérations validées par zod. Cette
+ * fonction le rend vérifiable *au point d'usage* : même si une route venait à
+ * passer la valeur brute, aucune barre oblique, aucun `..` et aucun octet NUL
+ * ne peut atteindre l'appel système.
+ */
+const SAFE_TOKEN = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+
+export class UnsafePathTokenError extends Error {
+  readonly code = 'UNSAFE_PATH_TOKEN';
+  readonly statusCode = 400;
+  constructor(readonly label: string, readonly value: unknown) {
+    super(`valeur non autorisée pour ${label}`);
+    this.name = 'UnsafePathTokenError';
+  }
+}
+
+export function assertSafeToken(label: string, value: unknown): string {
+  if (typeof value !== 'string' || !SAFE_TOKEN.test(value)) throw new UnsafePathTokenError(label, value);
+  return value;
+}
+
+/** Version booléenne, pour les gardes en ligne dans les gabarits de nom. */
+export function isSafeToken(value: unknown): boolean {
+  return typeof value === 'string' && SAFE_TOKEN.test(value);
+}

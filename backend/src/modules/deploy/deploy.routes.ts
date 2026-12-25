@@ -1,10 +1,14 @@
 import { Router } from 'express';
+import { rateLimit } from '../../middleware/rateLimit.js';
 import { authorize } from '../../middleware/rbac.js';
 import { asyncH } from '../../middleware/errorHandler.js';
 import { validate } from '../../middleware/validate.js';
 import * as ctrl from './deploy.controller.js';
 
 export const deployRouter = Router();
+
+// Budget propre au module (voir docs/SECURITE-DEPENDANCES.md §Limitation de débit).
+deployRouter.use(rateLimit({ name: 'deploy', windowMs: 60_000, max: 30 }));
 
 deployRouter.get('/profiles', authorize('deploy:execute'), asyncH(ctrl.getProfiles));
 deployRouter.post('/execute', authorize('deploy:execute'), validate(ctrl.schemas.execute), asyncH(ctrl.postExecute));

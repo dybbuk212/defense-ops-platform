@@ -49,9 +49,12 @@ function toAuthUser(u: UserRow): AuthUser {
   return { id: u.id, email: u.email, role: u.role, displayName: u.display_name, mfaEnabled: u.mfa_enabled };
 }
 
+// Budget global du routeur (le /login garde en plus son quota anti-bourrinage ci-dessous).
+authRouter.use(rateLimit({ name: 'auth', windowMs: 60_000, max: 60 }));
+
 authRouter.post(
   '/login',
-  rateLimit({ windowMs: 15 * 60_000, max: 10, key: (req) => `login:${req.ip ?? ''}:${String((req.body as { email?: string })?.email ?? '')}` }),
+  rateLimit({ name: 'auth-login', windowMs: 15 * 60_000, max: 10, key: (req) => `login:${req.ip ?? ''}:${String((req.body as { email?: string })?.email ?? '')}` }),
   validate(loginSchema),
   asyncH(async (req, res) => {
     const body = req.body as z.infer<typeof loginSchema>;

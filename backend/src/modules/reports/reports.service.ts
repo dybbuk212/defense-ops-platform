@@ -12,6 +12,7 @@ import { query } from '../../config/database.js';
 import { append, verify } from '../../services/audit-chain.service.js';
 import { overview, listPractices, listPoam, latestRun } from '../audit/audit.service.js';
 import { childLogger } from '../../services/logger.js';
+import { assertSafeToken, resolveInsideRoot } from '../../services/paths.js';
 import type { PoamItem } from '../audit/audit.types.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -23,7 +24,10 @@ const log = childLogger('reports');
 export type ReportType = 'ssp' | 'executive' | 'poam';
 
 export function renderTemplate(name: ReportType, values: Record<string, string>): string {
-  const raw = readFileSync(join(TEMPLATES, `${name}.md`), 'utf8');
+  // Le nom du gabarit est une valeur d'énumération ; on la vérifie au point
+  // d'usage puis on confine le chemin sous le dossier des gabarits (CWE-22).
+  const file = resolveInsideRoot(TEMPLATES, `${assertSafeToken('gabarit', name)}.md`);
+  const raw = readFileSync(file, 'utf8');
   return raw.replace(/\{\{(\w+)\}\}/g, (_m, key: string) => values[key] ?? `(non disponible : ${key})`);
 }
 
@@ -163,10 +167,15 @@ export async function generate(
   actor: string,
 ): Promise<{ path: string; bytes: number; type: ReportType; format: string }> {
   const ctx = await buildContext(type);
-  const dir = join(cfg.REPORTS_DIR, new Date().toISOString().slice(0, 10));
+  // Type et format sont validés ici, pas seulement par le schéma de la route :
+  // aucun caractère de chemin ne peut entrer dans le nom du fichier de sortie.
+  const safeType = assertSafeToken('type de rapport', type);
+  const safeFormat = assertSafeToken('format de rapport', format);
+  const day = new Date().toISOString().slice(0, 10);
+  const dir = resolveInsideRoot(cfg.REPORTS_DIR, day);
   mkdirSync(dir, { recursive: true });
-  const base = `${type}-${Date.now()}`;
-  const filename = join(dir, `${base}.${format}`);
+  const base = `${safeType}-${Date.now()}`;
+  const filename = resolveInsideRoot(dir, `${base}.${safeFormat}`);
 
   if (format === 'md') writeFileSync(filename, ctx.markdown, 'utf8');
   else if (format === 'html') writeFileSync(filename, markdownToHtml(ctx.markdown, `Rapport ${type}`), 'utf8');

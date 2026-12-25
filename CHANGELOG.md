@@ -3,6 +3,72 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ·
 Versionnage sémantique.
 
+## [2.0.3] — 2026-12-25
+
+Passe « zéro alerte » : traitement des 25 alertes CodeQL et 28 alertes Dependabot
+ouvertes sur `main`, et remplacement de la maquette Zabbix fournie par une console
+alimentée par la base.
+
+### Ajouté
+
+* **Module `dashboard`** (`GET /api/dashboard/summary`) : agrégats en lecture seule
+  (provenance de l'exécution, conformité, familles, 110 pratiques avec
+  répartition par domaine, contrôles par phase, POA&M, parc Wazuh, chaîne
+  d'audit, incidents, OTA, DNS, preuves). Le module recompose des valeurs déjà
+  dérivées par les autres modules et transmet ses `caveats` à l'interface.
+* **Console d'exploitation** `frontend/public/ops-console.html` : page statique
+  sans dépendance externe (SVG généré localement), connexion réelle
+  (`/api/auth/login`), jeton en `sessionStorage`, rafraîchissement 30 s, et
+  repli explicite sur un instantané figé **annoncé comme tel** quand l'API est
+  injoignable. Voir `docs/OPS-CONSOLE.md`.
+* **Anti-CSRF** : `requireSameOrigin` refuse en `403 CSRF_ORIGIN` toute méthode
+  mutante dont l'`Origin` est inconnu (ou `null`), avant lecture du corps.
+* **`assertSafeToken()` / `isSafeToken()` / `assertSafeDn()`** dans
+  `services/paths.ts` et `services/ldap.service.ts` : le nom de fichier et le DN
+  sont vérifiés **au point d'usage**, plus seulement par le schéma de la route.
+* **`docs/CODE-SCANNING.md`** : correspondance alerte → correction → test, et
+  ce qui reste volontairement non corrigé avec son motif.
+* **CI CodeQL** : `infra/github/workflows/codeql.yml` (langage
+  `javascript-typescript`, `build-mode: none`, `security-extended`) et
+  `infra/github/codeql/codeql-config.yml` (une seule exclusion, motivée).
+* Tests : `tests/unit/guards.test.ts` (7 tests) et 2 tests d'intégration
+  (console, refus CSRF). **33 → 40** unitaires, **9 → 11** intégration.
+
+### Corrigé
+
+* **`safeUnbind()` du service LDAP s'appelait elle-même** : la récursion infinie
+  était absorbée par le `catch`, la connexion n'était donc jamais fermée. Fuite
+  de descripteurs à chaque appel AD ; corrigé par `client.unbind()`.
+* **Validation LDAP déplacée au point d'étranglement** : `search()` refuse tout
+  filtre qui n'est pas un fragment équilibré, quel que soit l'appelant (deux
+  alertes `js/*-injection`).
+* **CORS** : une origine inconnue renvoyait un `500` (erreur jetée dans le
+  callback `origin`) ; elle n'obtient plus d'en-têtes CORS et le refus explicite
+  est un `403`.
+* **Limiteur de débit cloisonné** : chaque limiteur porte un `name` et son
+  compteur (`name:ip`). Auparavant, le quota « 10 connexions / 15 min » et le
+  quota global partageaient le même seau par IP. Purge des seaux inactifs
+  au-delà de 10 000 entrées.
+* **Budget par routeur** : `ad` 60/min, `agents` 120, `ai` 60, `audit` 120,
+  `dashboard` 120, `deploy` 30, `dns` 60, `incidents` 120, `ota` 60, `reports` 30,
+  `traffic` 120, `auth` 60 (+ `login` 10/15 min).
+* **Journalisation de démarrage** : plus aucun champ de configuration dans le
+  journal, seulement des scalaires (`env`, `dryRun`, nombre d'origines CORS).
+* **Chemins d'export de rapports** : jeton vérifié + confinement
+  `resolveInsideRoot` sur le dossier **et** sur le fichier ; idem pour la lecture
+  du gabarit Markdown et des fichiers du bundle importé.
+
+### Non retenu (et pourquoi)
+
+* La maquette Zabbix fournie n'a **pas** été intégrée telle quelle : séries
+  aléatoires, incidents `INC-001…` inventés, score « 87,2 % » et donut de
+  110 pratiques sans source, métriques (températures, ventilateurs, coût LLM)
+  qui n'existent pas dans ce produit. Ses métriques ont été remplacées par les
+  données réellement importées ; les panneaux sans source ont été supprimés.
+* Le guide de câblage associé (routes `/contain`, `/verify`, `winrm-client`,
+  `z.string().ip()` sous zod 4, migration `audit_records`) reste refusé : les
+  réfutations sont en Annexe A de `docs/SECURITE-DEPENDANCES.md`.
+
 ## [2.0.2] — 2026-12-25
 
 Deuxième passe de revue d'un patch externe, et deux ajouts fonctionnels réels.
