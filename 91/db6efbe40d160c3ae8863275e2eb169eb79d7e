@@ -1,0 +1,74 @@
+CHANGELOG.md
+  h_44fcdf7ac0d53f 6-54
+README.md
+  h_44fcdf7ac0d53f 21,173-180,213-214,226,239
+backend/package-lock.json
+  h_44fcdf7ac0d53f 3,9
+backend/package.json
+  h_44fcdf7ac0d53f 3
+backend/src/app.ts
+  h_44fcdf7ac0d53f 82
+backend/src/middleware/origin.ts
+  h_44fcdf7ac0d53f 22-25,43-52
+backend/src/modules/deploy/deploy-plan.service.ts
+  h_44fcdf7ac0d53f 1-425
+backend/src/modules/deploy/deploy.controller.ts
+  h_44fcdf7ac0d53f 4,14-59,73-84
+backend/src/modules/deploy/deploy.routes.ts
+  h_44fcdf7ac0d53f 14-22
+backend/src/modules/deploy/deploy.service.ts
+  h_44fcdf7ac0d53f 50
+backend/src/services/winrm.client.ts
+  h_44fcdf7ac0d53f 5-9,11
+backend/tests/unit/deploy-plan.test.ts
+  h_44fcdf7ac0d53f 1-187
+cloudflare/workers/ai-gateway/package-lock.json
+  h_44fcdf7ac0d53f 3,9
+cloudflare/workers/ai-gateway/package.json
+  h_44fcdf7ac0d53f 3
+cloudflare/workers/ota-distributor/package-lock.json
+  h_44fcdf7ac0d53f 3,9
+cloudflare/workers/ota-distributor/package.json
+  h_44fcdf7ac0d53f 3
+cloudflare/workers/wazuh-proxy/package-lock.json
+  h_44fcdf7ac0d53f 3,9
+cloudflare/workers/wazuh-proxy/package.json
+  h_44fcdf7ac0d53f 3
+docs/DEPLOY-WIZARD.md
+  h_44fcdf7ac0d53f 1-74
+docs/README.md
+  h_44fcdf7ac0d53f 15-16
+docs/REVUE-INTEGRATION-v4.3.md
+  h_44fcdf7ac0d53f 1-64
+docs/VERIFICATION.md
+  h_44fcdf7ac0d53f 185-221
+frontend/package-lock.json
+  h_44fcdf7ac0d53f 3,9
+frontend/package.json
+  h_44fcdf7ac0d53f 3
+frontend/src/App.tsx
+  h_44fcdf7ac0d53f 16,41
+frontend/src/lib/api.ts
+  h_44fcdf7ac0d53f 18-20,100
+frontend/src/modules/deploy/DeployPage.tsx
+  h_44fcdf7ac0d53f 1-346
+package-lock.json
+  h_44fcdf7ac0d53f 3,9
+package.json
+  h_44fcdf7ac0d53f 3
+scripts/meraglim/docs/AUDIT_v4.3-DEFENSE_revue.md
+  h_44fcdf7ac0d53f 11-12
+scripts/meraglim/docs/GUIDE_DEFENSE_Compliance.md
+  h_44fcdf7ac0d53f 26-27,29,33-44,48-55,58-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "91db6efbe40d160c3ae8863275e2eb169eb79d7e",
+  "prompts": {},
+  "humans": {
+    "h_44fcdf7ac0d53f": {
+      "author": "dybbuk212 <289005362+dybbuk212@users.noreply.github.com>"
+    }
+  }
+}
