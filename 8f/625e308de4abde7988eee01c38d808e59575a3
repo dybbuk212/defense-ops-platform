@@ -1,0 +1,58 @@
+CHANGELOG.md
+  h_44fcdf7ac0d53f 6-40
+README.md
+  h_44fcdf7ac0d53f 9,21,186,211
+backend/package.json
+  h_44fcdf7ac0d53f 3
+backend/src/app.ts
+  h_44fcdf7ac0d53f 75
+backend/src/modules/reports/org-gaps.ts
+  h_44fcdf7ac0d53f 1-72
+backend/src/modules/reports/reports.service.ts
+  h_44fcdf7ac0d53f 20,95-97,180,182-188
+backend/src/modules/reports/templates/poam.md
+  h_44fcdf7ac0d53f 12-20
+backend/tests/unit/poam.test.ts
+  h_44fcdf7ac0d53f 1-58
+cloudflare/workers/ai-gateway/package-lock.json
+  h_44fcdf7ac0d53f 3,9,14-16
+cloudflare/workers/ai-gateway/package.json
+  h_44fcdf7ac0d53f 3,16-18
+cloudflare/workers/ota-distributor/package-lock.json
+  h_44fcdf7ac0d53f 3,9,14-16
+cloudflare/workers/ota-distributor/package.json
+  h_44fcdf7ac0d53f 3,16-18
+cloudflare/workers/wazuh-proxy/package-lock.json
+  h_44fcdf7ac0d53f 3,9,14-16
+cloudflare/workers/wazuh-proxy/package.json
+  h_44fcdf7ac0d53f 3,16-18
+docs/DEPLOYMENT.md
+  h_44fcdf7ac0d53f 9
+docs/README.md
+  h_44fcdf7ac0d53f 12
+docs/SECRETS.md
+  h_44fcdf7ac0d53f 1-111
+docs/SECURITE-DEPENDANCES.md
+  h_44fcdf7ac0d53f 209-369
+docs/VERIFICATION.md
+  h_44fcdf7ac0d53f 14,124-149
+frontend/package.json
+  h_44fcdf7ac0d53f 3
+infra/github/workflows/workers-ci.yml
+  h_44fcdf7ac0d53f 20-23,51-54
+package.json
+  h_44fcdf7ac0d53f 3,25-26
+scripts/meraglim/config/practices-non-adressables.json
+  h_44fcdf7ac0d53f 1-145
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8f625e308de4abde7988eee01c38d808e59575a3",
+  "prompts": {},
+  "humans": {
+    "h_44fcdf7ac0d53f": {
+      "author": "dybbuk212 <289005362+dybbuk212@users.noreply.github.com>"
+    }
+  }
+}
