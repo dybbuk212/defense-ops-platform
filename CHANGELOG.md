@@ -3,6 +3,33 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ·
 Versionnage sémantique.
 
+## [2.0.7] — 2026-12-28
+
+Réparation après merge des bumps majeurs Dependabot (#15) sur `main` :
+
+* **Majeures Dependabot annulées (retour aux versions vérifiées)** : le merge
+  avait fait passer `express` 4→5, `helmet` 7→9, `ldapjs` 2→3, `bcryptjs`
+  2→3, `dotenv` 16→18, `pdfkit`, `react` 18→19, `recharts` 2→3,
+  `lucide-react`, `@types/react` 18→19 — avec échecs de typecheck backend
+  (`req.query` en `string | string[]` sous Express 5) et frontend
+  (namespace `JSX` introuvable, formatters Recharts v3). Les plages de
+  `package.json` reviennent aux majeures testées (Express 4.22, React 18.3,
+  Recharts 2.15…) et le lockfile est régénéré sur cette base. Une migration
+  majeure reste possible, mais comme chantier séparé — pas en correctif CI.
+  Le seul point de code qui cassait sous les types Express 5 est aussi
+  corrigé à la source : `middleware/audit.ts` normalise `req.params['id']`
+  (`string | string[]` → `string | null`) avant de le ranger dans le champ
+  `target` de la chaîne d'audit — le build Cloudflare racine passe.
+* **`permissions: contents: read`** ajouté aux 4 workflows qui ne l'avaient
+  pas (`backend-ci`, `frontend-ci`, `security-scan`, `workers-ci`) : ferme
+  les alertes CodeQL « Workflow does not contain permissions » (#35–#40)
+  produites par le scan Actions. Le job deploy workers n'a besoin que de
+  `contents: read` (checkout) + secrets d'environnement.
+* Reste côté GitHub (inchangé) : désactiver le **Default setup** CodeQL —
+  l'analyse avancée est rejetée tant qu'il est actif, et c'est lui qui
+  produit encore les alertes JS #3/#25/#27/#29/#32/#34 sans tenir compte ni
+  de la config ni des suppressions en code.
+
 ## [2.0.6] — 2026-12-28
 
 Correctifs CI constatés sur le push 2.0.5 (7 checks verts, 3 en échec) :

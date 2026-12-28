@@ -36,10 +36,15 @@ export function auditTrail(req: Request, res: Response, next: NextFunction): voi
 
   res.on('finish', () => {
     const actor = req.user ? `${req.user.email} (${req.user.role})` : 'anonymous';
+    // `req.params['id']` vaut `string | string[]` selon les types Express
+    // (4 : string ; 5 : string | string[]) — on normalise en un seul string
+    // (ou null) pour le champ `target` de la chaîne d'audit.
+    const rawTarget = req.params['id'];
+    const target = Array.isArray(rawTarget) ? (rawTarget[0] ?? null) : (rawTarget ?? null);
     void append({
       actor,
       action: `${req.method} ${req.baseUrl}${req.path}`,
-      target: req.params['id'] ?? null,
+      target,
       payload: {
         status: res.statusCode,
         durationMs: Date.now() - started,

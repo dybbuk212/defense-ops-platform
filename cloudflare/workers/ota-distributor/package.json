@@ -1,6 +1,6 @@
 {
   "name": "@defensecompliance/worker-ota-distributor",
-  "version": "2.0.6",
+  "version": "2.0.7",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,8 +11,8 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261223.1",
-    "typescript": "^7.1.2",
+    "@cloudflare/workers-types": "^4.20260702.1",
+    "typescript": "^5.9.3",
     "wrangler": "^4.177.0"
   },
   "engines": {

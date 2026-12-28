@@ -11,6 +11,9 @@ on:
   # wrangler.toml. Lancer manuellement : Actions → Workers CI → Run workflow.
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   typecheck:
     runs-on: ubuntu-latest
