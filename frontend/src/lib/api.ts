@@ -3,11 +3,27 @@
  *
  * Deux modes :
  *  - normal : appels à /api (proxy Vite en dev, nginx en production)
- *  - démo   : VITE_DEMO=1 → les lectures proviennent de /demo/*.json et les
- *             écritures sont refusées avec un message explicite. La démo ne
- *             prétend jamais avoir exécuté une action distante.
+ *  - démo   : lectures depuis /demo/*.json, écritures refusées avec un
+ *             message explicite. La démo ne prétend jamais avoir exécuté
+ *             une action distante.
+ *
+ * Sélection du mode démo, dans l'ordre :
+ *  1. VITE_DEMO=1 → démo forcée (développement, aperçu sandbox) ;
+ *  2. VITE_DEMO=0 → démo désactivée, même sur workers.dev ;
+ *  3. sinon, un hôte *.workers.dev bascule seul en démo : l'URL Workers
+ *     Builds sert l'UI sans aucun backend derrière /api (les POST y
+ *     recevaient un HTTP 405 du worker assets). Ces URLs sont des aperçus
+ *     en lecture seule — le domaine de production reste celui servi avec
+ *     l'API par nginx/Docker (voir docs/DEPLOYMENT.md).
  */
-export const DEMO = import.meta.env['VITE_DEMO'] === '1';
+function resolveDemo(): boolean {
+  const flag = import.meta.env['VITE_DEMO'];
+  if (flag === '1') return true;
+  if (flag === '0') return false;
+  return typeof window !== 'undefined' && window.location.hostname.endsWith('.workers.dev');
+}
+
+export const DEMO = resolveDemo();
 
 export class ApiError extends Error {
   constructor(
@@ -94,10 +110,23 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     res = await doFetch();
   }
   const text = await res.text();
-  const payload: unknown = text ? JSON.parse(text) : null;
+  // Une réponse non-JSON (HTML du fallback SPA, 405 d'un worker assets…)
+  // ne doit devenir ni une SyntaxError opaque ni un simple « HTTP 405 » :
+  // c'est le signe que le backend n'est pas derrière /api.
+  let payload: unknown = null;
+  try {
+    payload = text ? JSON.parse(text) : null;
+  } catch {
+    payload = null;
+  }
   if (!res.ok) {
     const err = payload as { error?: string; code?: string; issues?: unknown } | null;
-    throw new ApiError(res.status, err?.code ?? 'HTTP_ERROR', err?.error ?? `HTTP ${res.status}`, err?.issues, payload);
+    const message =
+      err?.error ??
+      (res.status === 404 || res.status === 405
+        ? 'API injoignable sur /api : le backend ne répond pas (UI déployée sans API ?).'
+        : `HTTP ${res.status}`);
+    throw new ApiError(res.status, err?.code ?? 'HTTP_ERROR', message, err?.issues, payload);
   }
   return payload as T;
 }

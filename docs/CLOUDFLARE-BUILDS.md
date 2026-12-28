@@ -34,7 +34,9 @@ Cibles possibles pour ce projet racine :
   Express ne se déploie **pas** sur Workers : il tourne sur son serveur
   Node (Docker/VM), voir `DEPLOYMENT.md` — tant que l'API n'est pas
   rattachée à ce worker (domaine custom / proxy, chantier « connexion »),
-  celui-ci sert uniquement l'UI.
+  celui-ci sert uniquement l'UI — et, sur l'hôte `*.workers.dev`, le frontend
+  y démarre automatiquement en mode démo lecture seule (connexion directe,
+  `demo@local`) ; `VITE_DEMO=0` au build force le mode réel.
 - **Pages (frontend statique)** : alternative possible — Build command
   `npm run build:web`, dossier de sortie `frontend/dist`, Deploy command
   vide (Pages publie le dossier).

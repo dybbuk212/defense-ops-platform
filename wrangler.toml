@@ -13,6 +13,9 @@
 # leur propre wrangler.toml sous cloudflare/workers/<nom>/ — ils se
 # déploient depuis leur dossier (`npx wrangler deploy`) ou depuis la
 # racine (`npm run deploy:ai|wazuh|ota`), voir docs/CLOUDFLARE-COMMANDS.md.
+# Sur *.workers.dev, le frontend bascule automatiquement en mode démo
+# (lecture seule, demo@local) : sans backend derrière /api, la connexion
+# réelle y échouerait en HTTP 405 — voir frontend/src/lib/api.ts.
 name = "defense-ops-platform"
 compatibility_date = "2026-12-01"
 

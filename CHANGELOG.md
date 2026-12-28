@@ -3,6 +3,20 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ·
 Versionnage sémantique.
 
+## [2.0.9] — 2026-12-28
+
+* **Connexion sur l'URL workers.dev réparée** : le déploiement Workers Builds
+  (2.0.8) réussit, mais l'UI servie en assets seuls affichait « HTTP 405 » à
+  la connexion — aucun backend ne répond derrière `/api`. Le frontend
+  détecte désormais un hôte `*.workers.dev` et démarre automatiquement en
+  mode démo (utilisateur `demo@local`, lecture seule, données `/demo/*.json`) :
+  l'URL d'aperçu ouvre directement le tableau de bord, sans formulaire.
+  `VITE_DEMO=0` au build force le mode réel ; `VITE_DEMO=1` force la démo
+  partout. Le domaine de production (nginx + API) n'est pas concerné.
+* **Message d'erreur API explicite** : une réponse non-JSON (HTML du fallback
+  SPA, 405…) sur `/api` produit « API injoignable sur /api… » au lieu d'un
+  `SyntaxError` ou d'un « HTTP 405 » nu.
+
 ## [2.0.8] — 2026-12-28
 
 * **Déploiement Cloudflare racine réparé** : `npx wrangler deploy` à la racine
