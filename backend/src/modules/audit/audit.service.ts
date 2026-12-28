@@ -403,6 +403,17 @@ export async function updatePoam(
   patch: Partial<Pick<PoamItem, 'status' | 'owner' | 'dueDate' | 'milestonePct' | 'notes'>>,
   actor: string,
 ): Promise<PoamItem | null> {
+  // Boucle fermée (défense en profondeur) : la clôture 'Closed' passe par
+  // audit-governance.closePoamWithVerification (re-test PASS frais ou
+  // acceptation de risque justifiée), jamais par le patch générique.
+  if (patch.status === 'Closed') {
+    throw Object.assign(
+      new Error(
+        'Clôture POA&M verrouillée : passez par le gate de re-test (résultat PASS technique frais ou justification d’acceptation de risque ≥ 20 caractères)',
+      ),
+      { statusCode: 409, code: 'POAM_RETEST_REQUIRED' },
+    );
+  }
   const sets: string[] = [];
   const values: unknown[] = [];
   const set = (col: string, value: unknown) => {
@@ -411,7 +422,9 @@ export async function updatePoam(
   };
   if (patch.status) {
     set('status', patch.status);
-    if (patch.status === 'Closed' || patch.status === 'Mitigated') set('closed_at', new Date().toISOString());
+    // 'Closed' est intercepté par la garde ci-dessus (gate de re-test) ;
+    // 'Mitigated' date seulement la mitigation, sans clôture vérifiée.
+    if (patch.status === 'Mitigated') set('closed_at', new Date().toISOString());
   }
   if (patch.owner !== undefined) set('owner', patch.owner);
   if (patch.dueDate !== undefined) set('due_date', patch.dueDate);

@@ -3,6 +3,8 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { anchor, verify } from '../../services/audit-chain.service.js';
 import * as service from './audit.service.js';
+import * as governance from './audit-governance.service.js';
+import * as attestations from './attestation.service.js';
 import { resetConfigCache } from '../../config/index.js';
 
 const poamPatch = z.object({
@@ -11,10 +13,26 @@ const poamPatch = z.object({
   dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
   milestonePct: z.number().int().min(0).max(100).optional(),
   notes: z.string().max(4000).optional(),
+  // Requis (≥ 20 car.) seulement pour une acceptation de risque sur 'Closed'.
+  justification: z.string().max(1000).optional(),
 });
 
 const importBody = z.object({
   dir: z.string().min(1).max(500).default('./examples/derived'),
+});
+
+const attestationCreate = z.object({
+  practiceId: z.string().min(1).max(32),
+  artifactTitle: z.string().min(1).max(255),
+  artifactType: z.enum(attestations.ATTESTATION_TYPES),
+  artifactSha256: z.string().regex(/^[a-fA-F0-9]{64}$/, 'SHA-256 : 64 caractères hex attendus'),
+  storageRef: z.string().min(1).max(500),
+  reviewNotes: z.string().min(15).max(4000),
+  validDays: z.number().int().min(1).max(365).optional(),
+});
+
+const revokeAttestation = z.object({
+  reason: z.string().min(15).max(1000),
 });
 
 export async function getOverview(_req: Request, res: Response): Promise<void> {
@@ -48,12 +66,67 @@ export async function getPoam(req: Request, res: Response): Promise<void> {
 }
 
 export async function patchPoam(req: Request, res: Response): Promise<void> {
-  const item = await service.updatePoam(req.params['id'] as string, req.body as z.infer<typeof poamPatch>, req.user?.email ?? 'system');
+  const body = req.body as z.infer<typeof poamPatch>;
+  const actor = req.user?.email ?? 'system';
+  // Boucle fermée : 'Closed' ne passe JAMAIS par le patch générique — il faut
+  // un PASS technique post-remédiation frais ou une acceptation de risque
+  // justifiée (≥ 20 car.), route déjà protégée MFA (audit:write).
+  if (body.status === 'Closed') {
+    const closed = await governance.closePoamWithVerification({
+      poamId: req.params['id'] as string,
+      actorEmail: actor,
+      justification: body.justification,
+    });
+    const item = (await service.listPoam()).find((p) => p.id === closed.poamId);
+    res.json(item ?? closed);
+    return;
+  }
+  const item = await service.updatePoam(req.params['id'] as string, body, actor);
   if (!item) {
     res.status(404).json({ error: 'élément POA&M inconnu', code: 'NOT_FOUND' });
     return;
   }
   res.json(item);
+}
+
+/** POST /api/audit/attestations — preuve attestée pour pratique non scriptée (MFA via audit:write). */
+export async function postAttestation(req: Request, res: Response): Promise<void> {
+  const body = req.body as z.infer<typeof attestationCreate>;
+  const created = await attestations.recordPracticeAttestation({
+    ...body,
+    attestedBy: req.user?.email ?? 'system',
+  });
+  res.status(201).json(created);
+}
+
+/** GET /api/audit/attestations?practiceId=PE.L2-3.10.1 — historique + état actif/expiré/révoqué. */
+export async function getAttestations(req: Request, res: Response): Promise<void> {
+  const practiceId = typeof req.query['practiceId'] === 'string' ? (req.query['practiceId'] as string) : undefined;
+  const items = await attestations.listPracticeAttestations(practiceId);
+  res.json({ total: items.length, items });
+}
+
+/** POST /api/audit/attestations/:id/revoke — motif ≥ 15 car. requis. */
+export async function postRevokeAttestation(req: Request, res: Response): Promise<void> {
+  const body = req.body as z.infer<typeof revokeAttestation>;
+  const out = await attestations.revokePracticeAttestation(
+    req.params['id'] as string,
+    body.reason,
+    req.user?.email ?? 'system',
+  );
+  res.json({ ok: true, ...out });
+}
+
+/** GET /api/audit/readiness — couverture attestée + score technique effectif (fraîcheur) + expirations proches. */
+export async function getReadiness(_req: Request, res: Response): Promise<void> {
+  res.json(await attestations.getUnifiedReadiness());
+}
+
+/** GET /api/audit/crosswalk — correspondance CMMC ↔ DNSSI (identifiants provisoires, voir migration 007). */
+export async function getCrosswalk(req: Request, res: Response): Promise<void> {
+  const framework = typeof req.query['framework'] === 'string' ? (req.query['framework'] as string) : undefined;
+  const items = await attestations.listCrosswalk(framework);
+  res.json({ total: items.length, items });
 }
 
 export async function postImport(req: Request, res: Response): Promise<void> {
@@ -76,4 +149,4 @@ export function reloadConfig(): void {
   resetConfigCache();
 }
 
-export const schemas = { poamPatch, importBody };
+export const schemas = { poamPatch, importBody, attestationCreate, revokeAttestation };

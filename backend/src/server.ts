@@ -7,6 +7,8 @@ import * as scheduler from './services/scheduler.service.js';
 import { anchor, verify } from './services/audit-chain.service.js';
 import { expireDueIsolations } from './modules/traffic/traffic.service.js';
 import { createEveCollector, pollWazuhAlertsOnce } from './modules/webhooks/collectors.js';
+import { sweepStaleAuditEvidence } from './modules/audit/audit-governance.service.js';
+import { checkExpiredQuarantineAlerts, pollVelociraptorFlows } from './services/soc-loop-jobs.service.js';
 
 const cfg = loadConfig();
 const log = logger;
@@ -38,6 +40,11 @@ async function main(): Promise<void> {
     scheduler.registerJob('wazuh.alerts-poll', cfg.WAZUH_ALERTS_POLL_MS, () => pollWazuhAlertsOnce());
     log.info('polling alertes Wazuh activé');
   }
+  // Boucle de gouvernance : fraîcheur des preuves (quotidien) et boucle SOC
+  // (garde de rollback d'isolation + polling des collectes Velociraptor).
+  scheduler.registerJob('audit.staleness-sweep', 24 * 3600_000, () => sweepStaleAuditEvidence());
+  scheduler.registerJob('soc.quarantine-rollback-guard', 60_000, () => checkExpiredQuarantineAlerts());
+  scheduler.registerJob('soc.velociraptor-poller', 30_000, () => pollVelociraptorFlows());
   scheduler.start();
 
   const app = createApp();

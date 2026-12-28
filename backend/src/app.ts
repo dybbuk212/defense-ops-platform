@@ -73,10 +73,10 @@ export function createApp(): Express {
   // SameSite=Strict, Path=/api/auth) lu par /api/auth/refresh|logout : le
   // jeton d'accès reste un Bearer, jamais un cookie. Les méthodes mutantes
   // sont filtrées par requireSameOrigin ci-dessous — alerte
-  // js/missing-csrf-middleware (#34), dispositif documenté dans
+  // js/missing-token-validation, dispositif documenté dans
   // docs/CODE-SCANNING.md §5/§8. Le retirer casserait le rafraîchissement.
   // codeql[js/missing-token-validation]
-  app.use(cookieParser()); // codeql[js/missing-csrf-middleware]
+  app.use(cookieParser()); // codeql[js/missing-token-validation]
   app.use(requestId);
   app.use('/api', rateLimit({ ...rateLimitDefaults, windowMs: 60_000, limit: 600, handler: rateLimitHandler }));
   app.use('/api', auditTrail);
@@ -90,7 +90,7 @@ export function createApp(): Express {
     const safety = productionSafetyIssues();
     res.status(db.ok && chain.valid && safety.length === 0 ? 200 : 503).json({
       status: db.ok && chain.valid && safety.length === 0 ? 'ok' : 'degraded',
-      version: '2.6.2',
+      version: '2.7.0',
       uptimeSeconds: Math.round(process.uptime()),
       database: db,
       auditChain: { valid: chain.valid, count: chain.count, mode: chain.mode },

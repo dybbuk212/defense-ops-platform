@@ -9,6 +9,7 @@ import { ComplianceChart } from '../../components/charts/ComplianceChart';
 import { RiskOverview } from './RiskOverview';
 import { AgentStatus } from './AgentStatus';
 import { RecentIncidents } from './RecentIncidents';
+import { AttestationCrosswalkPanel } from '../audit/AttestationCrosswalkPanel';
 import type { Health, Overview } from '../../lib/types';
 
 export function DashboardPage() {
@@ -62,6 +63,8 @@ export function DashboardPage() {
           </ul>
         </Card>
       )}
+
+      <AttestationCrosswalkPanel />
     </>
   );
 }

@@ -3,6 +3,16 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ·
 Versionnage sémantique.
 
+## [2.7.0] — 2026-12-28
+### Gouvernance métier en boucle fermée
+- **Gate de re-test POA&M** (migration 006) : `Closed` refusé (409 `POAM_RETEST_REQUIRED`, journalisé) sans PASS technique frais postérieur à l'ouverture ou acceptation de risque justifiée ≥ 20 car. ; garde aussi dans le patch générique. Preuve rattachée (`verified_by_assessment_result_id`, `closure_type`, `closed_by`).
+- **Décroissance de fraîcheur** : `AUDIT_STALE_DAYS` (défaut 30) — les PASS périmés sortent du score effectif (`GET /api/audit/readiness`) et un job quotidien (`audit.staleness-sweep`) journalise la dérive une fois par contrôle/fenêtre.
+- **Attestations pour les pratiques non scriptées** (migration 007) : SHA-256 + référence de coffre + expiration ≤ 365 j, révocation motivée, chaîne d'audit ; panneau React « Attestations & correspondance CMMC ↔ DNSSI » (hash navigateur, zéro upload de fichier). Table `framework_crosswalk` DNSSI — **identifiants provisoires à valider contre le référentiel officiel DGSSI**.
+- **Boucle SOC** (migration 008) : job `soc.quarantine-rollback-guard` (60 s) — alerte critique + notification quand un hôte isolé réintègre le réseau alors que son incident est encore ouvert ; job `soc.velociraptor-poller` (30 s) — les collectes en cours sont soldées automatiquement (résumé + SHA-256 sur l'incident).
+- **CodeQL** : identifiants vérifiés sur codeql.github.com — `js/ldap-injection` et `js/missing-csrf-middleware` n'existent pas (404) ; suppressions LDAP/CSRF réalignées sur `js/sql-injection` / `js/missing-token-validation`, exclusion de config corrigée (§8.2).
+- **Périmètre** : positionnement mono-enclave (mono-tenant) documenté au README — une instance par enclave, pas de SaaS multi-clients.
+- Tests : suite `business-governance` (+10) → 114/114.
+
 ## [2.6.2] — 2026-12-28
 ### Restes CodeQL #46, #47, #53–#58
 - **Config CodeQL** : `frontend/dist-full/**` (bundle généré `build:full`) + `dist/` explicites dans `paths-ignore` — ferme #53/#54 au prochain scan avancé.

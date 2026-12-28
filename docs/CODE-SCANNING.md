@@ -310,3 +310,26 @@ Dispositions prises en 2.6.2, et lecture honnête de la situation :
 > classer chaque alerte résiduelle dans l'UI avec le motif de la §8. Le
 > workflow CI vert ne tranche pas la question : le contrôle « CodeQL » du
 > Default setup est lui aussi vert quand l'analyse aboutit.
+
+
+### 8.2 Addendum 2.7.0 — vérification des identifiants et reste #47/#56/#58/#59
+
+Après la 2.6.2, l'onglet *Security* est passé de 9 à 5 alertes ouvertes
+(#47, #56, #58, #59 + #44 reconduite sur la ligne déplacée) : les
+`paths-ignore` (dist-full) ont pris effet et les barrières de chemin
+simplifiées ont fermé #43/#55. Les identifiants de requêtes cités depuis des
+mois ont alors été **vérifiés un par un** sur codeql.github.com (2026-12-28) :
+
+| Identifiant cité | Existe ? | Conséquence |
+|---|---|---|
+| `js/sql-injection` | ✅ 200 | C'est la requête qui porte l'alerte LDAP (« Database query built from user-controlled sources ») — sinks `client.search`/`client.modify` couverts par les suppressions (ligne précédente + trailing). |
+| `js/ldap-injection` | ❌ 404 | N'existe pas dans le pack JS actuel. Les commentaires portés en 2.6.1 étaient inopérants ; remplacés par `js/sql-injection` des deux côtés. |
+| `js/missing-token-validation` | ✅ 200 | La requête derrière l'alerte CSRF (#56). |
+| `js/missing-csrf-middleware` | ❌ 404 | L'exclusion de `codeql-config.yml` était **inopérante depuis la 2.0.5** — remplacée par `js/missing-token-validation` (motif inchangé : Bearer + `requireSameOrigin` + cookie `SameSite=Strict`). |
+| `js/file-access-to-http` | ✅ 200 | Identifiant des suppressions ajoutées en 2.6.2 aux sinks de `http.ts` (#59) : confirmé réel. |
+| « network data to file » (#47) | ❌ aucun candidat confirmé | `js-network-to-file`, `js-network-data-to-file`, `js-data-to-file`, `js-http-data-to-file`, `js-remote-data-to-file`, `js-data-written-to-file` : tous 404 sur codeql.github.com. #47 reste donc documentée comme faux positif justifié (§8 : contenu généré côté serveur, chemins confinés) à classer dans l'UI ; ne pas inventer un identifiant pour l'exclure. |
+
+Reste, pour solder #56/#58/#59 côté GitHub : le scan doit honorer les
+suppressions (pack `AlertSuppression.ql` du workflow avancé) et les
+`query-filters` — autrement dit la désactivation du **Default setup** déjà
+signalée en §8.1. Les corrections de code, elles, sont en place et testées.

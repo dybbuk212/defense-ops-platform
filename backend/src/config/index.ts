@@ -32,6 +32,9 @@ const Env = z.object({
 
   AUDIT_HMAC_KEY: z.string().default('change-me-audit-chain-key'),
   AUDIT_HMAC_ENABLED: bool(true),
+  // Fraîcheur maximale d'une preuve technique (jours) : au-delà, un PASS ne
+  // compte plus comme conforme courant (CA.L2-3.12.3) — voir audit-governance.
+  AUDIT_STALE_DAYS: z.coerce.number().int().min(1).max(365).default(30),
 
   // SC.L2-3.13.11 : exiger le mode FIPS du module crypto de Node en
   // production (démarrage refusé sinon). Opt-in : l'hôte doit tourner sur

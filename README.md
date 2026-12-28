@@ -6,7 +6,7 @@ isolation réseau réversible, distribution OTA signée, DNS interne, assistant 
 encadré et rapports auditables.
 
 ```
-Version 2.6.2 · 2026-12-28 · MIT (voir LICENSE pour les composants tiers)
+Version 2.7.0 · 2026-12-28 · MIT (voir LICENSE pour les composants tiers)
 ```
 
 ![Tableau de bord](docs/screenshots/dashboard.png)
@@ -99,6 +99,19 @@ docker compose -f infra/docker/docker-compose.yml exec api node backend/dist/dat
 Détails : [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ---
+
+### Périmètre : appliance mono-enclave (mono-tenant assumé)
+
+Une instance déployée = **une enclave CUI d'un seul titulaire** : un
+`REPORT_ORG_NAME`, une base, un jeu de secrets par déploiement. L'isolement
+entre clients est **physique** (une pile par enclave, secrets distincts),
+pas logique : il n'y a ni `tenant_id`, ni RLS, ni export multi-clients —
+volontairement. C'est le modèle « appliance par enclave » des SSP CMMC
+classiques, et il évite de transformer le produit en service SaaS (qui
+exigerait sa propre autorisation). Servir plusieurs titulaires derrière une
+seule instance exigerait d'abord un cloisonnement par `enclave_id` sur
+toutes les tables opérationnelles : hors périmètre actuel, ne pas le
+promettre en évaluation.
 
 ## 3. Arborescence
 

@@ -262,3 +262,15 @@ gardes de chemins simplifiées sans changement de comportement),
 connue (Default setup CodeQL à désactiver côté GitHub pour que
 `paths-ignore`, exclusions et suppressions s'appliquent — non vérifiable
 depuis cet environnement) : `docs/CODE-SCANNING.md` §8.1.
+
+
+## Addendum 2.7.0 (2026-12-28) — gouvernance métier
+
+Typecheck 0 erreur (backend + frontend), tests backend **114/114** (+10
+`business-governance` : décisions pures du gate, classification de fraîcheur,
+validation des attestations), `verify:configs` cohérent, smoke API health
+`2.7.0`. Migrations 006/007/008 non exécutées contre un PostgreSQL réel dans
+cet environnement (migrate jest de syntaxe via le runner habituel uniquement) —
+à appliquer sur l'enclave cible (`npm run migrate`) avant usage des nouveaux
+endpoints. Les identifiants DNSSI du seed 007 sont provisoires (revue
+externe, non vérifiés contre le référentiel DGSSI officiel).
