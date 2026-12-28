@@ -23,7 +23,7 @@ const log = childLogger('ldap');
  * appliquée **au point d'usage** (base de recherche, `modify`), en plus de la
  * validation chez l'appelant.
  */
-const DN_SHAPE = /^[A-Za-z][A-Za-z0-9-]*=[^,*()\0]+(,[A-Za-z][A-Za-z0-9-]*=[^,*()\0]+)*$/;
+const DN_SHAPE = /^[A-Za-z][A-Za-z0-9-]*=[^,=*()+<>;"\\\0]+(,[A-Za-z][A-Za-z0-9-]*=[^,=*()+<>;"\\\0]+)*$/;
 
 export interface AdUser {
   dn: string;
@@ -112,8 +112,12 @@ function search(client: ldap.Client, base: string, options: ldap.SearchOptions):
     client.search(base, safeOptions, (err, res) => { // codeql[js/sql-injection]
       if (err) return reject(err);
       res.on('searchEntry', (entry) => {
-        const pojo = (entry as unknown as { pojo?: { attributes?: unknown } }).pojo;
-        entries.push((pojo?.attributes ?? []) as unknown as Record<string, unknown>);
+        const pojo = (entry as unknown as { pojo?: { attributes?: unknown; objectName?: unknown } }).pojo;
+        const attributes = (pojo?.attributes ?? []) as unknown as Record<string, unknown>;
+        if (typeof pojo?.objectName === 'string') {
+          Object.assign(attributes, { objectName: pojo.objectName });
+        }
+        entries.push(attributes);
       });
       res.on('error', reject);
       res.on('end', () => resolve(entries));
@@ -242,22 +246,21 @@ export async function setAccountEnabled(rawDn: string, enabled: boolean): Promis
       filter: '(objectClass=user)',
       attributes: ['userAccountControl'],
     });
-    const current = Number(attr(entries[0] ?? {}, 'userAccountControl')[0] ?? 512);
+    if (!entries[0]) {
+      throw Object.assign(new Error('compte LDAP introuvable'), { code: 'LDAP_USER_NOT_FOUND', statusCode: 404 });
+    }
+    const serverDn = assertSafeDn(String((entries[0] as unknown as { objectName?: unknown }).objectName ?? ''));
+    const current = Number(attr(entries[0], 'userAccountControl')[0] ?? 512);
     const next = enabled ? current & ~0x2 : current | 0x2;
-    // Barrière au point d'écriture : `dn` est le retour d'`assertSafeDn`, on
-    // le revérifie contre la forme DN juste avant le sink.
-    if (!DN_SHAPE.test(dn)) throw Object.assign(new Error('DN LDAP invalide'), { code: 'BAD_DN', statusCode: 400 });
     await new Promise<void>((resolve, reject) => {
-      // DN vérifié ci-dessus (assertSafeDn + DN_SHAPE au point d'usage) ; aucune valeur de filtre n'est composée ici.
-      // codeql[js/sql-injection]
-      client.modify( // codeql[js/sql-injection]
-        dn, // codeql[js/sql-injection]
+      client.modify(
+        serverDn,
         new ldap.Change({ operation: 'replace', modification: { userAccountControl: String(next) } }),
         (err) => (err ? reject(err) : resolve()),
       );
     });
-    log.warn('compte modifié', { dn, enabled });
-    return { dn, enabled };
+    log.warn('compte modifié', { dn: serverDn, enabled });
+    return { dn: serverDn, enabled };
   } finally {
     safeUnbind(client);
   }
