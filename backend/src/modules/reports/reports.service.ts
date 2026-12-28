@@ -33,8 +33,9 @@ export function renderTemplate(name: ReportType, values: Record<string, string>)
   if (file !== templatesRoot && !file.startsWith(templatesRoot + sep)) {
     throw new Error('gabarit hors du dossier autorisé');
   }
-  // codeql[js/path-injection] `file` vient de resolveInsideRoot(TEMPLATES, jeton assertSafeToken) + garde startsWith ci-dessus.
-  const raw = readFileSync(file, 'utf8');
+  // `file` vient de resolveInsideRoot(TEMPLATES, jeton assertSafeToken) + garde startsWith ci-dessus.
+  // codeql[js/path-injection]
+  const raw = readFileSync(file, 'utf8'); // codeql[js/path-injection]
   return raw.replace(/\{\{(\w+)\}\}/g, (_m, key: string) => values[key] ?? `(non disponible : ${key})`);
 }
 
@@ -189,9 +190,10 @@ export async function generate(
     throw new Error('chemin de rapport hors de la racine autorisée');
   }
 
-  // codeql[js/path-injection] `filename` = resolveInsideRoot(dir, jeton `${safeType}-${Date.now()}.${safeFormat}`) + garde startsWith ci-dessus.
-  if (format === 'md') writeFileSync(filename, ctx.markdown, 'utf8');
-  else if (format === 'html') writeFileSync(filename, markdownToHtml(ctx.markdown, `Rapport ${type}`), 'utf8');
+  // `filename` = resolveInsideRoot(dir, jeton `${safeType}-${Date.now()}.${safeFormat}`) + garde startsWith ci-dessus.
+  // codeql[js/path-injection]
+  if (format === 'md') writeFileSync(filename, ctx.markdown, 'utf8'); // codeql[js/path-injection]
+  else if (format === 'html') writeFileSync(filename, markdownToHtml(ctx.markdown, `Rapport ${type}`), 'utf8'); // codeql[js/path-injection]
   else if (format === 'csv') {
     // Chaque type de rapport a son propre schéma CSV : un export exécutif ne
     // doit pas contenir les lignes du POA&M (sinon les deux fichiers sont
@@ -233,8 +235,9 @@ export async function generate(
         ['chaine_audit', ctx.values['chainStatus'] ?? ''],
       ]);
     }
-    // codeql[js/path-injection] `filename` = resolveInsideRoot(dir, jetons validés) + garde startsWith dans generate().
-    writeFileSync(filename, content, 'utf8');
+    // `filename` = resolveInsideRoot(dir, jetons validés) + garde startsWith dans generate().
+    // codeql[js/path-injection]
+    writeFileSync(filename, content, 'utf8'); // codeql[js/path-injection]
   } else {
     const pdf = new PDFDocument({ size: 'A4', margin: 48, info: { Title: `Rapport ${type}`, Author: cfg.REPORT_ORG_NAME } });
     const chunks: Buffer[] = [];
@@ -261,12 +264,14 @@ export async function generate(
     );
     pdf.end();
     await done;
-    // codeql[js/path-injection] `filename` = resolveInsideRoot(dir, jetons validés) + garde startsWith dans generate().
-    writeFileSync(filename, Buffer.concat(chunks));
+    // `filename` = resolveInsideRoot(dir, jetons validés) + garde startsWith dans generate().
+    // codeql[js/path-injection]
+    writeFileSync(filename, Buffer.concat(chunks)); // codeql[js/path-injection]
   }
 
-  // codeql[js/path-injection] `filename` = resolveInsideRoot(dir, jetons validés) + garde startsWith dans generate().
-  const stat = readFileSync(filename);
+  // `filename` = resolveInsideRoot(dir, jetons validés) + garde startsWith dans generate().
+  // codeql[js/path-injection]
+  const stat = readFileSync(filename); // codeql[js/path-injection]
   await append({ actor, action: 'reports.generate', target: type, payload: { format, bytes: stat.byteLength } });
   log.info('rapport généré', { type, format, bytes: stat.byteLength });
   return { path: filename, bytes: stat.byteLength, type, format };

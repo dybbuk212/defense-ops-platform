@@ -3,6 +3,26 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ·
 Versionnage sémantique.
 
+## [2.0.8] — 2026-12-28
+
+* **Déploiement Cloudflare racine réparé** : `npx wrangler deploy` à la racine
+  échouait (« application detection logic … root of a workspace »). Un
+  `wrangler.toml` racine déclare désormais le worker `defense-ops-platform`
+  en assets statiques (`frontend/dist`, fallback SPA) : la commande de
+  déploiement par défaut des Workers Builds fonctionne sans réglage. Le
+  backend Express reste hors Workers (Docker/nginx) ; les trois workers edge
+  gardent leur `wrangler.toml` et se déploient depuis leur dossier ou via
+  `npm run deploy:ai|wazuh|ota` à la racine.
+* **Suppressions CodeQL rendues effectives** : les commentaires `codeql[...]`
+  portaient une justification après le crochet (forme ignorée par CodeQL
+  récent) et la suite `security-extended` ne charge pas la requête
+  d'alerte-suppression. Les tags sont désormais nus (justification en
+  commentaire séparé au-dessus), posés sur la ligne du sink et celle qui
+  précède (point d'appel `client.modify` corrigé pour l'alerte #25), et le
+  workflow avancé charge `codeql/javascript-queries:AlertSuppression.ql`
+  via `packs:`. Reste le clic GitHub : désactiver le **Default setup** pour
+  que l'analyse avancée — et son exclusion CSRF (#34) — soit appliquée.
+
 ## [2.0.7] — 2026-12-28
 
 Réparation après merge des bumps majeurs Dependabot (#15) sur `main` :

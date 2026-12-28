@@ -1,4 +1,4 @@
-# Cloudflare Workers Builds — réglages pour ce dépôt (2.0.5)
+# Cloudflare Workers Builds — réglages pour ce dépôt (2.0.8)
 
 Le dépôt est un monorepo **npm workspaces** (un seul `package-lock.json` à la
 racine). Workers Builds exécute son propre `npm ci`/`npm clean-install` dans
@@ -23,14 +23,21 @@ n'est plus nécessaire.
 
 Cibles possibles pour ce projet racine :
 
-- **Pages (frontend statique)** : Build command `npm run build:web`,
-  dossier de sortie `frontend/dist`, Deploy command vide (Pages publie le
-  dossier). Le backend Express ne se déploie **pas** sur Workers/Pages : il
-  tourne sur son serveur Node (Docker/VM), voir `DEPLOYMENT.md`.
-- **Worker** : il n'existe pas de Worker à la racine (pas de `wrangler.toml`
-  racine, volontairement). Déployer un Worker racine avec
-  `npx wrangler deploy` échouerait : utiliser les projets par Worker
-  ci-dessous, chacun avec sa racine dédiée.
+- **Worker racine (depuis 2.0.8)** : le `wrangler.toml` racine déclare le
+  worker `defense-ops-platform` en assets statiques sur `frontend/dist`
+  (fallback SPA pour les deep links React Router). Build command
+  `npm run build` puis Deploy command `npx wrangler deploy` (les défauts
+  Workers Builds) suffisent : le build compile le frontend, le
+  déploiement publie le SPA. Sans ce fichier, Wrangler 4 refuse de
+  deviner quel worker du workspace déployer depuis la racine (« application
+  detection logic has been run in the root of a workspace »). Le backend
+  Express ne se déploie **pas** sur Workers : il tourne sur son serveur
+  Node (Docker/VM), voir `DEPLOYMENT.md` — tant que l'API n'est pas
+  rattachée à ce worker (domaine custom / proxy, chantier « connexion »),
+  celui-ci sert uniquement l'UI.
+- **Pages (frontend statique)** : alternative possible — Build command
+  `npm run build:web`, dossier de sortie `frontend/dist`, Deploy command
+  vide (Pages publie le dossier).
 
 ## Un projet par Worker (recommandé pour les 3 workers)
 

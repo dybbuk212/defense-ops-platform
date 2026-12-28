@@ -46,8 +46,9 @@ export async function getDownload(req: Request, res: Response): Promise<void> {
     res.status(404).json({ error: 'rapport introuvable', code: 'NOT_FOUND' });
     return;
   }
-  // codeql[js/path-injection] `path` vient de resolveInsideRoot(REPORTS_DIR, …) + garde startsWith ci-dessus.
-  if (!existsSync(path)) {
+  // `path` vient de resolveInsideRoot(REPORTS_DIR, …) + garde startsWith ci-dessus.
+  // codeql[js/path-injection]
+  if (!existsSync(path)) { // codeql[js/path-injection]
     res.status(404).json({ error: 'rapport introuvable', code: 'NOT_FOUND' });
     return;
   }
@@ -55,6 +56,7 @@ export async function getDownload(req: Request, res: Response): Promise<void> {
   const type = ext === 'pdf' ? 'application/pdf' : ext === 'csv' ? 'text/csv' : ext === 'html' ? 'text/html' : 'text/markdown';
   res.type(type);
   res.setHeader('content-disposition', `attachment; filename="${path.split('/').pop()}"`);
-  // codeql[js/path-injection] `path` vient de resolveInsideRoot(REPORTS_DIR, …) + garde startsWith ci-dessus.
-  createReadStream(path).pipe(res);
+  // `path` vient de resolveInsideRoot(REPORTS_DIR, …) + garde startsWith ci-dessus.
+  // codeql[js/path-injection]
+  createReadStream(path).pipe(res); // codeql[js/path-injection]
 }

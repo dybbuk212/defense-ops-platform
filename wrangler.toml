@@ -1,0 +1,23 @@
+# Worker racine « defense-ops-platform » — héberge le frontend compilé
+# (frontend/dist) en assets statiques.
+#
+# Pourquoi ce fichier : Workers Builds exécute `npx wrangler deploy` à la
+# racine du dépôt. Sans config racine, Wrangler 4 refuse de deviner quel
+# worker du workspace déployer (« The Cloudflare application detection
+# logic has been run in the root of a workspace ») et le déploiement
+# échoue alors que le build passe. Ce fichier rend la commande par défaut
+# fonctionnelle sans aucun réglage côté Cloudflare.
+#
+# Portée : ceci ne déploie QUE l'UI (SPA). Le backend Express reste servi
+# par Docker/nginx (voir docs/DEPLOYMENT.md) et les trois workers edge ont
+# leur propre wrangler.toml sous cloudflare/workers/<nom>/ — ils se
+# déploient depuis leur dossier (`npx wrangler deploy`) ou depuis la
+# racine (`npm run deploy:ai|wazuh|ota`), voir docs/CLOUDFLARE-COMMANDS.md.
+name = "defense-ops-platform"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./frontend/dist"
+# React Router (BrowserRouter) : tout chemin inconnu sert l'app plutôt
+# qu'un 404 — requis pour les liens directs / rafraîchissements.
+not_found_handling = "single-page-application"

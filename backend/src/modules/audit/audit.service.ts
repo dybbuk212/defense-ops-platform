@@ -264,8 +264,9 @@ export async function importDerived(dir: string, actor: string): Promise<ImportS
     // Barrière au point d'usage : le fichier lu reste sous le dossier importé.
     const root = resolve(safeDir);
     if (!file.startsWith(root + sep)) throw new Error(`fichier hors du dossier importé : ${name}`);
-    // codeql[js/path-injection] `file` vient de resolveInsideRoot(safeDir, name) + garde startsWith ci-dessus ; noms = littéraux du code.
-    return JSON.parse(await readFile(file, 'utf8'));
+    // `file` vient de resolveInsideRoot(safeDir, name) + garde startsWith ci-dessus ; noms = littéraux du code.
+    // codeql[js/path-injection]
+    return JSON.parse(await readFile(file, 'utf8')); // codeql[js/path-injection]
   };
   const bundle: DerivedBundle = {
     controls: (await read('controls.json')) as DerivedBundle['controls'],
@@ -420,8 +421,8 @@ export async function updatePoam(
 
   values.push(id);
   // Colonnes = littéraux de set() uniquement ; valeurs liées en $n (voir garde ci-dessous).
-  const res = await query<Record<string, unknown>>(
-    // codeql[js/sql-injection]
+  // codeql[js/sql-injection]
+  const res = await query<Record<string, unknown>>( // codeql[js/sql-injection]
     `UPDATE poam_items SET ${sets.join(', ')} WHERE id = $${values.length}
      RETURNING id, weakness, control_id, practice_id, title, severity, current_state, owner, status,
                opened_at, due_date, closed_at, milestone_pct, notes`,

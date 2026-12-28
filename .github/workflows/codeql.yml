@@ -42,6 +42,11 @@ jobs:
           build-mode: none          # JS/TS : aucune compilation nécessaire
           config-file: ./.github/codeql/codeql-config.yml
           queries: security-extended
+          # AlertSuppression.ql : sans elle, les commentaires // codeql[...]
+          # des sources ne sont jamais interprétés (alertes #3/#25/#27/#29/#32
+          # rouvertes à chaque scan). Le tag passe par `packs:` — sous
+          # `queries:` il serait rejeté comme spécifieur de dépôt externe.
+          packs: codeql/javascript-queries:AlertSuppression.ql
       - uses: github/codeql-action/analyze@v4
         with:
           category: '/language:${{ matrix.language }}'

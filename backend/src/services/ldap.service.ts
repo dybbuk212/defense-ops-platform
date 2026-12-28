@@ -101,8 +101,9 @@ function search(client: ldap.Client, base: string, options: ldap.SearchOptions):
   const safeOptions: ldap.SearchOptions = { ...options, filter };
   return new Promise((resolve, reject) => {
     const entries: Array<Record<string, unknown>> = [];
-    // codeql[js/sql-injection] base = DN vérifié par DN_SHAPE/assertSafeDn ci-dessus ; filtre = fragment validé par assertSafeFilterFragment (constantes du code, aucune valeur utilisateur interpolée).
-    client.search(base, safeOptions, (err, res) => {
+    // base = DN vérifié par DN_SHAPE/assertSafeDn ci-dessus ; filtre = fragment validé par assertSafeFilterFragment (constantes du code, aucune valeur utilisateur interpolée).
+    // codeql[js/sql-injection]
+    client.search(base, safeOptions, (err, res) => { // codeql[js/sql-injection]
       if (err) return reject(err);
       res.on('searchEntry', (entry) => {
         const pojo = (entry as unknown as { pojo?: { attributes?: unknown } }).pojo;
@@ -240,9 +241,9 @@ export async function setAccountEnabled(rawDn: string, enabled: boolean): Promis
     if (!DN_SHAPE.test(dn)) throw Object.assign(new Error('DN LDAP invalide'), { code: 'BAD_DN', statusCode: 400 });
     await new Promise<void>((resolve, reject) => {
       // DN vérifié ci-dessus (assertSafeDn + DN_SHAPE au point d'usage) ; aucune valeur de filtre n'est composée ici.
-      client.modify(
-        // codeql[js/sql-injection]
-        dn,
+      // codeql[js/sql-injection]
+      client.modify( // codeql[js/sql-injection]
+        dn, // codeql[js/sql-injection]
         new ldap.Change({ operation: 'replace', modification: { userAccountControl: String(next) } }),
         (err) => (err ? reject(err) : resolve()),
       );

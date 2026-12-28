@@ -58,8 +58,11 @@ Sinks visés : `reports.controller.ts:42,50`, `reports.service.ts:26,171,172,214
 Troisième couche ajoutée en 2.0.5, au point d'usage : après résolution, une
 garde explicite `startsWith(racine + sep)` juste avant chaque sink
 (`readFileSync`, `writeFileSync`, `existsSync`, `createReadStream`,
-`readFile`), plus un commentaire `codeql[js/path-injection]` qui nomme le
-sanitiseur maison que CodeQL ne modélise pas. La garde est réelle et testée
+`readFile`), plus un commentaire nu `// codeql[js/path-injection]` (justification
+en commentaire séparé juste au-dessus) qui nomme le sanitiseur maison que
+CodeQL ne modélise pas. Depuis 2.0.8, le workflow avancé charge aussi la
+requête `AlertSuppression.ql` (`packs:` dans `codeql.yml`) : sans elle, ces
+commentaires ne sont jamais interprétés. La garde est réelle et testée
 (`paths.test.ts`) ; le commentaire ne masque rien que la garde ne couvre.
 
 Deux barrières, indépendantes l'une de l'autre :
@@ -88,8 +91,8 @@ pas un fragment équilibré (`assertSafeFilterFragment`), quel que soit l'appela
 (`assertSafeDn`). Depuis 2.0.5, le point d'étranglement `search()` vérifie
 aussi que sa **base** a la forme d'un DN (`DN_SHAPE`) — racine configurée ou
 DN d'un compte déjà validé — et `setAccountEnabled()` revérifie le DN juste
-avant `client.modify`. Les deux sinks portent un commentaire
-`codeql[js/sql-injection]` nommant cette barrière.
+avant `client.modify`. Les deux sinks portent un commentaire nu
+`// codeql[js/sql-injection]` (justification au-dessus) nommant cette barrière.
 
 Correction annexe trouvée pendant la revue : `safeUnbind()` **s'appelait
 elle-même** — la récursion infinie était absorbée par le `catch`, donc la
