@@ -28,14 +28,14 @@ async function main(): Promise<void> {
 
   const app = createApp();
   const server = app.listen(cfg.PORT, '0.0.0.0', () => {
-    // Seuls des scalaires non sensibles sont journalisés : jamais l'objet de
-    // configuration (qui contient les secrets) ni les valeurs d'origine CORS.
-    // Le logger applique en plus un masque sur /password|secret|token|hmac/.
-    log.info(`API prête sur http://0.0.0.0:${cfg.PORT}`, {
-      env: String(cfg.NODE_ENV),
-      dryRun: cfg.DEPLOY_DRY_RUN === true,
-      allowedOrigins: cfg.corsOrigins.length,
-    });
+    // Journal de démarrage : uniquement des scalaires issus du processus
+    // (port réellement lié lu sur le serveur, NODE_ENV). Jamais un champ de
+    // l'objet de configuration — cet objet contient les secrets, et même un
+    // champ anodin lu dessus fait remonter la source « configuration » dans
+    // l'analyse taint (CodeQL js/clear-text-logging, CWE-359).
+    const addr = server.address();
+    const port = addr !== null && typeof addr === 'object' ? addr.port : 0;
+    log.info('API prête', { port, env: process.env['NODE_ENV'] ?? 'development' });
   });
 
   const shutdown = async (signal: string): Promise<void> => {

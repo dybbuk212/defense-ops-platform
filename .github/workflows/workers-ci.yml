@@ -3,9 +3,9 @@ name: Workers CI
 on:
   push:
     branches: [main]
-    paths: ['cloudflare/**', '.github/workflows/workers-ci.yml']
+    paths: ['cloudflare/**', 'package.json', 'package-lock.json', '.github/workflows/workers-ci.yml']
   pull_request:
-    paths: ['cloudflare/**']
+    paths: ['cloudflare/**', 'package.json', 'package-lock.json']
 
 jobs:
   typecheck:
@@ -17,15 +17,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          # wrangler >= 4.87 exige Node >= 22 : les workers utilisent donc une
-          # version de Node différente du backend/frontend (Node 20), qui eux
-          # n'embarquent aucun outil Cloudflare.
+          # wrangler >= 4.87 exige Node >= 22.19 : tout le dépôt est sur Node 22.
           node-version: '22'
-      - name: Installer et vérifier les types
-        working-directory: cloudflare/workers/${{ matrix.worker }}
-        run: |
-          npm ci
-          npm run typecheck
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - name: Vérifier les types
+        run: npm run typecheck -w @defensecompliance/worker-${{ matrix.worker }}
       - name: Vérifier que wrangler.toml ne contient pas d'identifiant factice
         working-directory: cloudflare/workers/${{ matrix.worker }}
         run: |
@@ -48,14 +46,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          # wrangler >= 4.87 exige Node >= 22 : les workers utilisent donc une
-          # version de Node différente du backend/frontend (Node 20), qui eux
-          # n'embarquent aucun outil Cloudflare.
           node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
       - working-directory: cloudflare/workers/${{ matrix.worker }}
-        run: |
-          npm ci
-          npx wrangler deploy --var CF_SERVICE_TOKEN:unused-placeholder || true
+        run: npx wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

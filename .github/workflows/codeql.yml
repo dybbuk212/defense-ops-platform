@@ -1,12 +1,11 @@
-# Analyse statique CodeQL — JavaScript/TypeScript.
+# Analyse statique CodeQL — JavaScript/TypeScript (configuration avancée).
 #
-# Ce fichier remplace le workflow proposé dans la revue « 3 phases », qui ne
-# pouvait pas s'exécuter : `needs` inter-workflow (invalide) et
-# `matrix.language: typescript` (valeur refusée par CodeQL, qui attend
-# `javascript-typescript`). Voir docs/SECURITE-DEPENDANCES.md § A.5.
-#
-# À copier dans `.github/workflows/codeql.yml` : les workflows du dépôt vivent
-# sous `infra/github/workflows/` pour être vérifiables hors GitHub.
+# ⚠️ Dans les paramètres du dépôt (Settings > Code security > Code scanning),
+# le mode « Default setup » doit être **désactivé** : les deux modes sont
+# incompatibles et GitHub ignore ce workflow (et sa configuration) tant que le
+# mode par défaut est actif. C'était une des causes des alertes 2.0.4 : les
+# workflows vivaient sous infra/github/ (jamais lus par GitHub) pendant que le
+# scan par défaut tournait sans la configuration du dépôt.
 name: CodeQL
 
 on:
@@ -34,18 +33,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Une seule valeur : CodeQL n'a pas de langage « typescript » distinct.
         language: ['javascript-typescript']
     steps:
       - uses: actions/checkout@v4
-
       - uses: github/codeql-action/init@v3
         with:
           languages: ${{ matrix.language }}
           build-mode: none          # JS/TS : aucune compilation nécessaire
-          config-file: ./infra/github/codeql/codeql-config.yml
+          config-file: ./.github/codeql/codeql-config.yml
           queries: security-extended
-
       - uses: github/codeql-action/analyze@v3
         with:
           category: '/language:${{ matrix.language }}'

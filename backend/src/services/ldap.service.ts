@@ -16,6 +16,15 @@ import { childLogger } from './logger.js';
 const cfg = loadConfig();
 const log = childLogger('ldap');
 
+/**
+ * Forme d'un DN : attributs `type=valeur` séparés par des virgules, aucun
+ * octet de contrôle. Exclut donc `*`, `(`, `)`, `\0` — les méta-caractères de
+ * filtre LDAP (RFC 4515) — et tout fragment arbitraire. C'est la barrière
+ * appliquée **au point d'usage** (base de recherche, `modify`), en plus de la
+ * validation chez l'appelant.
+ */
+const DN_SHAPE = /^[A-Za-z][A-Za-z0-9-]*=[^,\0]+(,[A-Za-z][A-Za-z0-9-]*=[^,\0]+)*$/;
+
 export interface AdUser {
   dn: string;
   sam: string;
@@ -82,11 +91,17 @@ function safeUnbind(client: ldap.Client): void {
 
 function search(client: ldap.Client, base: string, options: ldap.SearchOptions): Promise<Array<Record<string, unknown>>> {
   // Choke point unique (CWE-90) : aucun appelant ne peut atteindre le client
-  // LDAP avec un filtre non validé, même s'il oublie de le faire lui-même.
+  // LDAP avec une base ou un filtre non validés, même s'il oublie de le faire
+  // lui-même. La base n'est acceptée que si elle a la forme d'un DN (racine de
+  // recherche configurée ou DN d'un compte déjà validé par `assertSafeDn`).
+  if (typeof base !== 'string' || !DN_SHAPE.test(base.trim())) {
+    throw Object.assign(new Error('base de recherche LDAP invalide'), { code: 'BAD_DN', statusCode: 400 });
+  }
   const filter = typeof options.filter === 'string' ? assertSafeFilterFragment(options.filter) : options.filter;
   const safeOptions: ldap.SearchOptions = { ...options, filter };
   return new Promise((resolve, reject) => {
     const entries: Array<Record<string, unknown>> = [];
+    // codeql[js/sql-injection] base = DN vérifié par DN_SHAPE/assertSafeDn ci-dessus ; filtre = fragment validé par assertSafeFilterFragment (constantes du code, aucune valeur utilisateur interpolée).
     client.search(base, safeOptions, (err, res) => {
       if (err) return reject(err);
       res.on('searchEntry', (entry) => {
@@ -200,8 +215,6 @@ export async function listGroups(limit = 200): Promise<AdGroup[]> {
 }
 
 /** Active/désactive un compte (userAccountControl bit 0x2 = ACCOUNTDISABLE). */
-const DN_SHAPE = /^[A-Za-z][A-Za-z0-9-]*=[^,\0]+(,[A-Za-z][A-Za-z0-9-]*=[^,\0]+)*$/;
-
 /** Un DN d'écriture doit rester un DN : pas de NUL, pas de fragment arbitraire. */
 export function assertSafeDn(dn: string): string {
   if (typeof dn !== 'string' || !DN_SHAPE.test(dn.trim())) {
@@ -222,7 +235,11 @@ export async function setAccountEnabled(rawDn: string, enabled: boolean): Promis
     });
     const current = Number(attr(entries[0] ?? {}, 'userAccountControl')[0] ?? 512);
     const next = enabled ? current & ~0x2 : current | 0x2;
+    // Barrière au point d'écriture : `dn` est le retour d'`assertSafeDn`, on
+    // le revérifie contre la forme DN juste avant le sink.
+    if (!DN_SHAPE.test(dn)) throw Object.assign(new Error('DN LDAP invalide'), { code: 'BAD_DN', statusCode: 400 });
     await new Promise<void>((resolve, reject) => {
+      // codeql[js/sql-injection] DN vérifié ci-dessus (assertSafeDn + DN_SHAPE au point d'usage) ; aucune valeur de filtre n'est composée ici.
       client.modify(
         dn,
         new ldap.Change({ operation: 'replace', modification: { userAccountControl: String(next) } }),

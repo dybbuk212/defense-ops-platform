@@ -15,7 +15,7 @@ Délais cibles : accusé de réception sous 72 h, première analyse sous 7 jours
 | Domaine | Mesure en place | Vérifié par |
 |---|---|---|
 | secrets | aucun secret versionné, `.gitignore` strict | `security-scan.yml` |
-| dépendances | `npm audit` : 0 avis sur backend, frontend et 3 workers ; gate CI + Dependabot (`infra/github/dependabot.yml`) | `security-scan.yml`, `docs/SECURITE-DEPENDANCES.md` |
+| dépendances | `npm audit` : 0 avis sur l'arbre unique (workspaces : backend, frontend, 3 workers) ; gate CI + Dependabot (`.github/dependabot.yml`) | `security-scan.yml`, `docs/SECURITE-DEPENDANCES.md` |
 | binaires tiers | empreintes SHA-256 épinglées | `tools/verify-configs.mjs` |
 | chaîne d'audit | HMAC-SHA256 + `prev_hash`, append-only en base | test d'intégration |
 | authentification | JWT court + refresh haché, MFA TOTP pour les actions sensibles | test d'intégration |
@@ -25,7 +25,7 @@ Délais cibles : accusé de réception sous 72 h, première analyse sous 7 jours
 | en-têtes HTTP | helmet + CSP restrictive + nginx | manuel |
 | CSRF | pas de cookie de session pour l'authentification (JWT `Bearer`) ; refresh `SameSite=Strict` ; `Origin` vérifié sur les méthodes mutantes → 403 `CSRF_ORIGIN` | `tests/unit/guards.test.ts`, test d'intégration |
 | limitation de débit | limiteur global 600/min + budget par routeur (30 à 120/min), compteurs cloisonnés | `docs/CODE-SCANNING.md` §3 |
-| analyse statique | CodeQL `security-extended`, une exclusion motivée (CSRF), motif versionné | `infra/github/codeql/` |
+| analyse statique | CodeQL `security-extended`, une exclusion motivée (CSRF), motif versionné | `.github/codeql/codeql-config.yml` |
 
 ## 3. Limites connues (à connaître avant déploiement)
 

@@ -9,7 +9,8 @@ import { authenticate } from './middleware/auth.js';
 import { authRouter } from './middleware/auth.routes.js';
 import { auditTrail, requestId } from './middleware/audit.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
-import { rateLimit } from './middleware/rateLimit.js';
+import rateLimit from 'express-rate-limit';
+import { rateLimitHandler, rateLimitDefaults } from './middleware/rateLimit.js';
 import { authorize } from './middleware/rbac.js';
 import { auditRouter } from './modules/audit/audit.routes.js';
 import { adRouter } from './modules/ad/ad.routes.js';
@@ -67,7 +68,7 @@ export function createApp(): Express {
   app.use(express.json({ limit: '2mb' }));
   app.use(cookieParser());
   app.use(requestId);
-  app.use('/api', rateLimit({ windowMs: 60_000, max: 600 }));
+  app.use('/api', rateLimit({ ...rateLimitDefaults, windowMs: 60_000, limit: 600, handler: rateLimitHandler }));
   app.use('/api', auditTrail);
   // Anti-CSRF : origine vérifiée avant tout traitement des méthodes mutantes.
   app.use('/api', requireSameOrigin);
@@ -79,7 +80,7 @@ export function createApp(): Express {
     const safety = productionSafetyIssues();
     res.status(db.ok && chain.valid && safety.length === 0 ? 200 : 503).json({
       status: db.ok && chain.valid && safety.length === 0 ? 'ok' : 'degraded',
-      version: '2.0.4',
+      version: '2.0.5',
       uptimeSeconds: Math.round(process.uptime()),
       database: db,
       auditChain: { valid: chain.valid, count: chain.count, mode: chain.mode },

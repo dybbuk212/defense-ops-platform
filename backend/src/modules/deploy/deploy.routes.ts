@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { rateLimit } from '../../middleware/rateLimit.js';
+import rateLimit from 'express-rate-limit';
+import { rateLimitHandler, rateLimitDefaults } from '../../middleware/rateLimit.js';
 import { authorize } from '../../middleware/rbac.js';
 import { asyncH } from '../../middleware/errorHandler.js';
 import { validate } from '../../middleware/validate.js';
@@ -8,7 +9,7 @@ import * as ctrl from './deploy.controller.js';
 export const deployRouter = Router();
 
 // Budget propre au module (voir docs/SECURITE-DEPENDANCES.md §Limitation de débit).
-deployRouter.use(rateLimit({ name: 'deploy', windowMs: 60_000, max: 30 }));
+deployRouter.use(rateLimit({ ...rateLimitDefaults, windowMs: 60_000, limit: 30, handler: rateLimitHandler }));
 
 deployRouter.get('/profiles', authorize('deploy:execute'), asyncH(ctrl.getProfiles));
 // Construit la ligne de commande exacte sans rien exécuter : c'est une lecture

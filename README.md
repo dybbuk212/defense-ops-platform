@@ -6,7 +6,7 @@ isolation réseau réversible, distribution OTA signée, DNS interne, assistant 
 encadré et rapports auditables.
 
 ```
-Version 2.0.2 · 2026-12-25 · MIT (voir LICENSE pour les composants tiers)
+Version 2.0.5 · 2026-12-28 · MIT (voir LICENSE pour les composants tiers)
 ```
 
 ![Tableau de bord](docs/screenshots/dashboard.png)
@@ -18,7 +18,7 @@ Version 2.0.2 · 2026-12-25 · MIT (voir LICENSE pour les composants tiers)
 | Couche | Contenu | État |
 |---|---|---|
 | **Script d'audit** | `scripts/meraglim/MeraglimFSO_v4.3-DEFENSE.ps1` — 3089 lignes, 44 contrôles, 6 familles CMMC | `PARSE OK` vérifié, exécuté en mode Audit |
-| **Backend** | Node 20 + Express 4.22 + TypeScript strict, 11 modules métier, PostgreSQL | typecheck 0 erreur, 52 tests unitaires + 11 tests d'intégration passés, `npm audit` : 0 |
+| **Backend** | Node 22 + Express 4.22 + TypeScript strict, 11 modules métier, PostgreSQL | typecheck 0 erreur, 53 tests unitaires + 11 tests d'intégration passés, `npm audit` : 0 (arbre unique workspaces) |
 | **Frontend** | React 18 + Vite 6 + Tailwind, 9 modules d'écran, mode démo lecture seule | `vite build` OK, captures sur données réelles, `npm audit` : 0 |
 | **Cloudflare** | 3 workers (IA, proxy Wazuh, distribution OTA signée) | `tsc --noEmit` OK, `npm audit` : 0 — **non déployés** |
 | **Infrastructure** | 4 workflows CI, pile Docker, Terraform, gabarits pfSense | fichiers fournis — **ni `apply` ni `compose up` exécutés** |
@@ -63,20 +63,24 @@ Le détail est repris dans [CHANGELOG.md](CHANGELOG.md) et
 ```bash
 git clone <ce-dépôt> defensecompliance && cd defensecompliance
 
+# Monorepo npm workspaces (backend + frontend + 3 workers) : un seul
+# `npm ci` à la racine installe tout, un seul package-lock.json.
+# Prérequis : Node >= 22.19 (voir .nvmrc).
+npm ci
+
 # 1. Base + API
 createdb defense
-cd backend && npm ci
 export DATABASE_URL=postgres://defense:defense@localhost:5432/defense
 export AUDIT_HMAC_KEY="$(openssl rand -hex 32)"
 export JWT_SECRET="$(openssl rand -hex 32)"
 npm run migrate && npm run seed
-npm run dev            # http://localhost:4000
+npm run dev:api        # http://localhost:4000
 
-# 2. Interface
-cd ../frontend && npm ci && npm run dev     # http://localhost:5173
+# 2. Interface (terminal séparé)
+npm run dev:web        # http://localhost:5173
 
 # 3. Sans backend (démonstration en lecture seule, données réelles capturées)
-VITE_DEMO=1 npm run dev
+VITE_DEMO=1 npm run dev:web
 ```
 
 Premier compte : `ADMIN_EMAIL` / `ADMIN_PASSWORD` passés à `npm run seed`
@@ -89,7 +93,7 @@ puis `POST /api/auth/mfa/verify` — sans elle, les actions d'écriture renvoien
 ```bash
 cp .env.example .env      # remplir POSTGRES_PASSWORD, JWT_SECRET, AUDIT_HMAC_KEY
 docker compose -f infra/docker/docker-compose.yml up -d --build
-docker compose -f infra/docker/docker-compose.yml exec api node dist/database/migrate.js up
+docker compose -f infra/docker/docker-compose.yml exec api node backend/dist/database/migrate.js up
 ```
 
 Détails : [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
@@ -108,7 +112,8 @@ Détails : [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 ├── backend/                 API Express + TS (src/{config,middleware,services,modules,database})
 ├── frontend/                React + Vite (src/modules/{dashboard,incidents,admin-ai,…})
 ├── cloudflare/              workers/{ai-gateway,wazuh-proxy,ota-distributor}, D1, Access
-├── infra/                   github/workflows, docker, terraform, pfsense
+├── .github/                 workflows CI/CodeQL, dependabot.yml, codeql/codeql-config.yml
+├── infra/                   docker, terraform, pfsense
 ├── docs/                    ARCHITECTURE, DEPLOYMENT, SSP, POAM, C3PAO, RUNBOOKS, diagrams
 ├── examples/                artefacts réels d'exécution (derived/*.json, checklist auditeur)
 └── tools/verify-configs.mjs vérification JSON/XML/empreintes sans dépendance

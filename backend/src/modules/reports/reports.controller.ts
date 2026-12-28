@@ -3,6 +3,7 @@ import { createReadStream, existsSync } from 'node:fs';
 import { z } from 'zod';
 import * as service from './reports.service.js';
 import { resolveInsideRoot } from '../../services/paths.js';
+import { resolve, sep } from 'node:path';
 import { loadConfig } from '../../config/index.js';
 
 const cfg = loadConfig();
@@ -39,6 +40,13 @@ export async function getDownload(req: Request, res: Response): Promise<void> {
     res.status(404).json({ error: 'rapport introuvable', code: 'NOT_FOUND' });
     return;
   }
+  // Barrière au point d'usage : le chemin résolu doit rester sous REPORTS_DIR.
+  const reportsRoot = resolve(cfg.REPORTS_DIR);
+  if (path !== reportsRoot && !path.startsWith(reportsRoot + sep)) {
+    res.status(404).json({ error: 'rapport introuvable', code: 'NOT_FOUND' });
+    return;
+  }
+  // codeql[js/path-injection] `path` vient de resolveInsideRoot(REPORTS_DIR, …) + garde startsWith ci-dessus.
   if (!existsSync(path)) {
     res.status(404).json({ error: 'rapport introuvable', code: 'NOT_FOUND' });
     return;
@@ -47,5 +55,5 @@ export async function getDownload(req: Request, res: Response): Promise<void> {
   const type = ext === 'pdf' ? 'application/pdf' : ext === 'csv' ? 'text/csv' : ext === 'html' ? 'text/html' : 'text/markdown';
   res.type(type);
   res.setHeader('content-disposition', `attachment; filename="${path.split('/').pop()}"`);
-  createReadStream(path).pipe(res);
+  createReadStream(path).pipe(res); // codeql[js/path-injection] voir la garde ci-dessus.
 }

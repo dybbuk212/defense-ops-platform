@@ -11,7 +11,8 @@ import { loadConfig } from '../config/index.js';
 import { query } from '../config/database.js';
 import { append } from '../services/audit-chain.service.js';
 import { generateTotpSecret, otpauthUrl, verifyTotp } from '../services/crypto.service.js';
-import { rateLimit } from './rateLimit.js';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import { rateLimitHandler, rateLimitDefaults } from './rateLimit.js';
 import { validate } from './validate.js';
 import { asyncH } from './errorHandler.js';
 import {
@@ -50,11 +51,18 @@ function toAuthUser(u: UserRow): AuthUser {
 }
 
 // Budget global du routeur (le /login garde en plus son quota anti-bourrinage ci-dessous).
-authRouter.use(rateLimit({ name: 'auth', windowMs: 60_000, max: 60 }));
+authRouter.use(rateLimit({ ...rateLimitDefaults, windowMs: 60_000, limit: 60, handler: rateLimitHandler }));
 
 authRouter.post(
   '/login',
-  rateLimit({ name: 'auth-login', windowMs: 15 * 60_000, max: 10, key: (req) => `login:${req.ip ?? ''}:${String((req.body as { email?: string })?.email ?? '')}` }),
+  rateLimit({
+    ...rateLimitDefaults,
+    windowMs: 15 * 60_000,
+    limit: 10,
+    handler: rateLimitHandler,
+    // Anti-bourrinage par IP **et** par compte visé (borne la longueur du corps lu).
+    keyGenerator: (req) => `${ipKeyGenerator(req.ip ?? '')}:${String((req.body as { email?: string })?.email ?? '').slice(0, 200)}`,
+  }),
   validate(loginSchema),
   asyncH(async (req, res) => {
     const body = req.body as z.infer<typeof loginSchema>;

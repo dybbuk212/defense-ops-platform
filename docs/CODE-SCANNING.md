@@ -1,7 +1,37 @@
 # Analyse statique : ce qui a été corrigé, ce qui est justifié
 
-Ce document traite les **25 alertes CodeQL** (`#3` à `#27`) et les **28 alertes
-Dependabot** ouvertes sur `main`. Il ne se contente pas de les lister : chaque
+Ce document traite les **28 alertes Dependabot** et les **alertes CodeQL**
+(`#3` à `#32`) ouvertes sur `main` en 2.0.4, et leur correction en **2.0.5**
+(2026-12-28).
+
+> **Pourquoi ces alertes étaient encore ouvertes alors que les corrections
+> « existaient » en 2.0.4 ?** Deux causes racines, trouvées en 2.0.5 :
+>
+> 1. **Lockfile racine zombie.** Le `package-lock.json` racine décrivait un
+>    arbre workspaces (`vite@5.4.21`, `react-router@6.30.6`, `wrangler@3.65`,
+>    `undici@5.29`, `esbuild@0.17`, `launch-editor`, `@fastify/busboy`…)
+>    alors que le `package.json` racine ne déclarait plus aucun workspace ni
+>    dépendance. GitHub lit ce lockfile racine : c'est lui qui produisait les
+>    28 alertes Dependabot, invisibles depuis les sous-dossiers (dont les
+>    lockfiles, eux, étaient sains). Même cause pour l'échec Cloudflare
+>    Workers Builds : le `npm ci` racine installait cet arbre fantôme sans
+>    `backend/node_modules/.bin/tsc`.
+> 2. **`.github/` absent du dépôt.** Les workflows et la configuration CodeQL
+>    vivaient sous `infra/github/`, que GitHub ne lit jamais. Le scan actif
+>    était donc le *Default setup*, sans la configuration du dépôt, et il ne
+>    reconnaît pas nos sanitiseurs maison (confinement de chemins, DN LDAP,
+>    limiteur maison, anti-CSRF par en-tête `Origin`). En 2.0.5 : `.github/`
+>    est à la racine, et les garde-fous sont en plus exprimés sous des formes
+>    que CodeQL modélise (`express-rate-limit` invoqué dans les routeurs,
+>    gardes `startsWith` au point d'usage, aucun champ de configuration dans
+>    le journal de démarrage).
+>
+> **Reste une action GitHub, impossible depuis le code :** dans
+> *Settings → Code security → Code scanning*, désactiver le **Default setup**
+> pour que la configuration avancée (`.github/workflows/codeql.yml` +
+> `.github/codeql/codeql-config.yml`) prenne le relais. Sans cela, GitHub
+> ignore le workflow et les alertes CodeQL de forme « middleware non reconnu »
+> continueront d'être produites par le scan par défaut. Il ne se contente pas de les lister : chaque
 catégorie indique la ligne visée, la correction appliquée et le test qui la
 couvre — ou, quand le code est déjà correct, le motif enregistré.
 
@@ -24,6 +54,13 @@ Sinks visés : `reports.controller.ts:42,50`, `reports.service.ts:26,171,172,214
 | Dossier du jour et nom d'export | `join(cfg.REPORTS_DIR, date)` puis `join(dir, base+'.'+format)` | `resolveInsideRoot(cfg.REPORTS_DIR, jour)` puis `resolveInsideRoot(dir, base+'.'+format)` |
 | Fichiers du bundle importé | `readFile(join(safeDir, name))` (dossier confiné, fichier non vérifié) | `resolveInsideRoot(safeDir, name)` |
 | Téléchargement d'un rapport | déjà confiné (`resolveInsideRoot`) depuis la 2.0.1 | inchangé, couvert par `tests/unit/paths.test.ts` |
+
+Troisième couche ajoutée en 2.0.5, au point d'usage : après résolution, une
+garde explicite `startsWith(racine + sep)` juste avant chaque sink
+(`readFileSync`, `writeFileSync`, `existsSync`, `createReadStream`,
+`readFile`), plus un commentaire `codeql[js/path-injection]` qui nomme le
+sanitiseur maison que CodeQL ne modélise pas. La garde est réelle et testée
+(`paths.test.ts`) ; le commentaire ne masque rien que la garde ne couvre.
 
 Deux barrières, indépendantes l'une de l'autre :
 
@@ -48,7 +85,11 @@ filtre, les autres appels ne le faisaient pas. La validation est déplacée au
 **point d'étranglement** : `search()` rejette désormais tout filtre qui n'est
 pas un fragment équilibré (`assertSafeFilterFragment`), quel que soit l'appelant.
 `setAccountEnabled()` refuse en plus tout DN qui n'a pas la forme d'un DN
-(`assertSafeDn`).
+(`assertSafeDn`). Depuis 2.0.5, le point d'étranglement `search()` vérifie
+aussi que sa **base** a la forme d'un DN (`DN_SHAPE`) — racine configurée ou
+DN d'un compte déjà validé — et `setAccountEnabled()` revérifie le DN juste
+avant `client.modify`. Les deux sinks portent un commentaire
+`codeql[js/sql-injection]` nommant cette barrière.
 
 Correction annexe trouvée pendant la revue : `safeUnbind()` **s'appelait
 elle-même** — la récursion infinie était absorbée par le `catch`, donc la
@@ -62,16 +103,22 @@ de domaine réel. L'API le signale via `POST /api/ad/probe`.
 
 Sinks visés : `auth.routes.ts` (7 routes), `audit.routes.ts:16`, `reports.routes.ts:11`, `app.ts:88`.
 
-Un limiteur global existait (`app.use('/api', rateLimit(...), max 600/min)`)
-mais **trop large pour servir de preuve** et partagé : toutes les limites
-comptaient dans le même seau par IP, si bien que le quota « 10 connexions /
-15 min » était consommé par n'importe quel appel d'API. Deux corrections :
+Un limiteur global existait (`app.use('/api', …, 600/min)`) mais **trop large
+pour servir de preuve** et partagé : toutes les limites comptaient dans le
+même seau par IP, si bien que le quota « 10 connexions / 15 min » était
+consommé par n'importe quel appel d'API. Le limiteur était en outre une
+fonction maison, que CodeQL ne reconnaît pas : les routes restaient signalées
+malgré le montage effectif.
 
-- `rateLimit()` accepte un `name` et cloisonne son compteur (`name:ip`), avec purge
-  des seaux inactifs au-delà de 10 000 entrées ;
-- chaque routeur porte son propre budget : `auth` 60/min (+ `login` 10/15 min),
-  `ad` 60, `agents` 120, `ai` 60, `audit` 120, `dashboard` 120, `deploy` 30,
-  `dns` 60, `incidents` 120, `ota` 60, `reports` 30, `traffic` 120.
+Depuis 2.0.5, chaque routeur invoque directement **`express-rate-limit`**
+(que CodeQL modélise) avec son propre budget, et chaque instance a son propre
+store : `auth` 60/min (+ `login` 10/15 min par IP+e-mail via
+`ipKeyGenerator`), `ad` 60, `agents` 120, `ai` 60, `audit` 120,
+`dashboard` 120, `deploy` 30, `dns` 60, `incidents` 120, `ota` 60,
+`reports` 30, `traffic` 120, plus le global 600/min dans `app.ts`. Seule la
+forme du corps 429 est partagée (`backend/src/middleware/rateLimit.ts` :
+`{ code: 'RATE_LIMIT', max, windowMs }` + `Retry-After`), couverte par
+`tests/unit/rate-limit.test.ts` (53ᵉ test : budget dépassé → 429).
 
 Les budgets serrés ne sont pas décoratifs : `deploy` (30/min) et `reports`
 (30/min) bornent les opérations coûteuses (PDF, écriture disque), `ai` (60/min)
@@ -84,9 +131,10 @@ Sink visé : `server.ts:31` (journal de démarrage).
 Le journal de démarrage passait l'objet `cfg.corsOrigins` et des champs de
 configuration. Aucun secret n'était dans la charge utile, mais la valeur venait
 d'un objet qui **contient** les secrets : la règle est de ne jamais journaliser
-un objet de configuration. Désormais seuls des scalaires explicites sont écrits
-(`env`, `dryRun`, `allowedOrigins` = **nombre** d'origines). Le logger applique
-en plus un masque sur `/password|secret|token|authorization|apikey|hmac/`
+un objet de configuration. En 2.0.5, l'appel ne lit **plus aucun champ** de
+`cfg` : le port vient de `server.address()` (port réellement lié) et
+l'environnement de `process.env.NODE_ENV`. Le logger applique en plus un masque
+sur `/password|secret|token|authorization|apikey|hmac/`
 (`backend/src/services/logger.ts`).
 
 ## 5. CSRF (`js/missing-csrf-middleware`) — 1 alerte
@@ -105,59 +153,71 @@ maintenant écrit dans le code, pas seulement dans une revue :
 | CORS | une origine inconnue n'obtient aucun en-tête CORS (elle renvoyait auparavant un 500 trompeur) |
 
 La règle `js/missing-csrf-middleware` reste **exclue** dans
-`infra/github/codeql/codeql-config.yml`, avec ce motif recopié sur place. Une
+`.github/codeql/codeql-config.yml`, avec ce motif recopié sur place. Une
 exclusion sans motif écrit est une alerte masquée ; ici le motif est versionné
 et testé (`tests/unit/guards.test.ts`, `tests/integration/api.test.ts`).
 
-## 6. Alertes Dependabot — 28 alertes
+## 6. Alertes Dependabot — 28 alertes (correction 2.0.5)
 
-### 6.1 Paquets qui ne sont plus dans l'arbre
+### 6.1 Cause racine : le lockfile racine zombie
 
-`launch-editor` (4 alertes), `@fastify/busboy` (1 alerte) : **absents des cinq
-`package-lock.json`** (vérifié : `grep -c` = 0). Ils étaient tirés par
-`wrangler@3` et `vite@5`. Les correctifs 2.0.1 et 2.0.2 (wrangler 4.177.0,
-vite 6.4.6) les ont supprimés ; Dependabot fermera ces alertes au prochain
-passage, sans intervention.
+Le `package-lock.json` racine de 2.0.4 contenait un arbre complet et ancien
+(582 paquets) alors que le `package.json` racine n'avait ni dépendances ni
+`workspaces`. GitHub (Dependabot) et Cloudflare Workers Builds lisent ce
+lockfile racine : d'où les alertes `vite`, `react-router`, `wrangler`,
+`undici`, `esbuild`, `launch-editor`, `@fastify/busboy` — exactement les
+paquets de cet arbre fantôme — alors que les lockfiles de `backend/`,
+`frontend/` et des workers étaient déjà sains.
+
+Correction 2.0.5 : **un seul arbre npm workspaces** (`backend`, `frontend`,
+`cloudflare/workers/*` déclarés dans le `package.json` racine), **un seul
+`package-lock.json`** à la racine régénéré, les cinq lockfiles par
+sous-dossier supprimés. Le `npm ci` racine (celui des Workers Builds comme
+celui des développeurs) installe désormais tout, y compris `tsc` et `vite`.
 
 ### 6.2 Versions installées face aux plages vulnérables citées
 
-| Paquet | Installé | Plage vulnérable citée dans l'alerte | État |
+| Paquet | Installé (lockfile unique) | Plage vulnérable citée | État |
 |---|---|---|---|
-| `vite` | 6.4.6 | `<= 6.4.5` | hors plage |
-| `react-router` / `react-router-dom` | 7.18.8 | `>= 6.0.0, <= 7.18.2` | hors plage |
+| `vite` | 6.4.6 | `<= 6.4.5` (+ CVE dev-server exposé) | hors plage ; dev server cantonné à `127.0.0.1` (`frontend/vite.config.ts`) |
+| `react-router` / `react-router-dom` | 7.18.8 | `<= 7.18.2` | hors plage |
 | `wrangler` | 4.177.0 | `<= 4.60.0` | hors plage |
-| `undici` | 8.13.1 (3 workers) | `<= 6.29.0` | hors plage |
-| `esbuild` | 0.25.12 (via vite) / 0.28.2 (via tsx) | `<= 0.24.2` | hors plage |
-| `express` | 4.22.3 | `>= 4.0.0, < 4.21.0` | hors plage |
-| `zod` | 4.6.7 | — | — |
+| `undici` | 8.13.1 (via wrangler) | `<= 6.29.0` | hors plage |
+| `esbuild` | 0.25.12 (via vite) / 0.28.2 (tsx, wrangler) | `<= 0.24.2` | hors plage |
+| `launch-editor` | **absent** de l'arbre | — | supprimé avec vite 5 / wrangler 3 |
+| `@fastify/busboy` | **absent** de l'arbre | `< 3.0.1` | supprimé avec wrangler 3 |
+| `express-rate-limit` | 8.7.6 (nouveau, §3) | — | ajouté pour le limiteur reconnu par CodeQL |
 
-Les quatre workers partagent le même `undici` 8.13.1, installé comme dépendance
-directe : il n'y a pas de copie transitive divergente à aligner.
+Les plages de versions des `package.json` sont désormais en `^` (patch/minor)
+au lieu de versions exactes épinglées, pour que Dependabot puisse proposer les
+correctifs sans édition manuelle à chaque fois.
 
 ### 6.3 Ce que « zéro alerte » ne signifie pas
 
-`npm audit` renvoie 0 dans les cinq arbres, et les versions ci-dessus sortent de
-toutes les plages citées. Cela ne veut pas dire « sans vulnérabilité » : cela
-veut dire « aucune vulnérabilité **connue et publiée** dans la base consultée au
-2026-12-25 ». Une dépendance hors plage peut rester vulnérable sans avis publié,
-et une alerte Dependabot fermée ne vaut pas test d'intrusion.
+`npm audit` renvoie 0 sur l'arbre unique (`npm audit` à la racine, seuil
+`high` en CI, `moderate` en production). Cela ne veut pas dire « sans
+vulnérabilité » : cela veut dire « aucune vulnérabilité **connue et publiée**
+dans la base consultée au 2026-12-28 ». Une alerte Dependabot fermée ne vaut
+pas test d'intrusion. Les alertes encore affichées dans l'onglet *Security*
+se fermeront au prochain passage de Dependabot après publication de 2.0.5 —
+elles ne se déclarent pas fermées ici.
 
 ## 7. Rejouer l'analyse
 
 ```bash
-# dépendances (5 arbres)
-(cd backend && npm audit --audit-level=low)
-(cd frontend && npm audit --audit-level=low)
-for w in ai-gateway wazuh-proxy ota-distributor; do (cd cloudflare/workers/$w && npm audit --audit-level=low); done
+# dépendances (arbre unique workspaces)
+npm ci
+npm audit --audit-level=low
+npm audit --omit=dev --audit-level=moderate
 
-# règles CodeQL : voir infra/github/workflows/codeql.yml (à copier vers .github/workflows)
+# règles CodeQL : .github/workflows/codeql.yml
 # garde-fous concernés, en local
-(cd backend && npm test)                 # 40 tests unitaires
-(cd backend && npm run test:integration) # 11 tests d'intégration
+npm test                          # 53 tests unitaires (dont rate-limit)
+npm run test:integration          # 11 tests d'intégration (PostgreSQL requis)
 ```
 
 ## Voir aussi
 
 - `docs/SECURITE-DEPENDANCES.md` — historique des versions et Annexe A (revue du patch « 3 phases »)
 - `SECURITY.md` — politique de signalement et tableau de couverture
-- `infra/github/codeql/codeql-config.yml` — exclusion motivée de la règle CSRF
+- `.github/codeql/codeql-config.yml` — exclusion motivée de la règle CSRF

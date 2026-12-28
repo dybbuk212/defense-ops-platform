@@ -1,6 +1,7 @@
 /** Routes du module audit — préfixe /api/audit. */
 import { Router } from 'express';
-import { rateLimit } from '../../middleware/rateLimit.js';
+import rateLimit from 'express-rate-limit';
+import { rateLimitHandler, rateLimitDefaults } from '../../middleware/rateLimit.js';
 import { authorize } from '../../middleware/rbac.js';
 import { asyncH } from '../../middleware/errorHandler.js';
 import { validate } from '../../middleware/validate.js';
@@ -9,7 +10,7 @@ import * as ctrl from './audit.controller.js';
 export const auditRouter = Router();
 
 // Budget propre au module (voir docs/SECURITE-DEPENDANCES.md §Limitation de débit).
-auditRouter.use(rateLimit({ name: 'audit', windowMs: 60_000, max: 120 }));
+auditRouter.use(rateLimit({ ...rateLimitDefaults, windowMs: 60_000, limit: 120, handler: rateLimitHandler }));
 
 auditRouter.get('/overview', authorize('audit:read'), asyncH(ctrl.getOverview));
 auditRouter.get('/controls', authorize('audit:read'), asyncH(ctrl.getControls));

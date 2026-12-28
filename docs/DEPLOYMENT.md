@@ -31,16 +31,13 @@ Le premier `/api/health` doit renvoyer `"status": "ok"`. S'il renvoie
 
 ```bash
 createdb defense
-cd backend
-npm ci
+npm ci               # racine du dépôt : workspaces backend + frontend + workers (Node >= 22.19)
 export DATABASE_URL=postgres://defense:defense@localhost:5432/defense
 npm run migrate
 npm run seed         # crée l'admin si ADMIN_EMAIL/ADMIN_PASSWORD sont définis
-npm run build && npm start
+npm run build:api && npm run start -w @defensecompliance/backend
 
-cd ../frontend
-npm ci
-npm run build        # VITE_API_TARGET non nécessaire en production (nginx proxifie /api)
+npm run build:web    # VITE_API_TARGET non nécessaire en production (nginx proxifie /api)
 # `dist/` contient aussi `ops-console.html` (console d'exploitation statique,
 # voir docs/OPS-CONSOLE.md) : servie à https://<hôte>/ops-console.html
 ```
@@ -60,7 +57,8 @@ npm run build        # VITE_API_TARGET non nécessaire en production (nginx prox
 ## 5. Cloudflare
 
 ```bash
-cd cloudflare/workers/ai-gateway && npm ci && npx wrangler login
+npm ci               # à la racine (workspaces) — ou dans le dossier du worker, npm résout la racine
+cd cloudflare/workers/ai-gateway && npx wrangler login
 wrangler kv namespace create RATE_LIMIT          # reporter l'id dans wrangler.toml
 wrangler secret put CF_SERVICE_TOKEN
 wrangler deploy
@@ -68,6 +66,9 @@ wrangler deploy
 ```
 
 Renseigner ensuite `CF_*_URL` et `CF_SERVICE_TOKEN` dans `.env` du backend.
+
+Pour les projets **Workers Builds** connectés à ce dépôt (réglages exacts
+build/deploy et racine par Worker), voir [`CLOUDFLARE-BUILDS.md`](CLOUDFLARE-BUILDS.md).
 
 ## 6. D1 (périphérie)
 

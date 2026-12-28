@@ -4,7 +4,7 @@
  * importées) — aucune donnée n'est inventée côté API.
  */
 import { readFile } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import { basename, join, resolve, sep } from 'node:path';
 import { query, withTransaction } from '../../config/database.js';
 import { loadConfig } from '../../config/index.js';
 import { resolveInsideRoot } from '../../services/paths.js';
@@ -259,8 +259,14 @@ export async function importDerived(dir: string, actor: string): Promise<ImportS
   const safeDir = resolveInsideRoot(cfg.AUDIT_IMPORT_ROOT, dir);
   // Double confinement : le dossier puis le fichier nommé, même si les noms
   // sont aujourd'hui des littéraux (aucun sink de chemin non vérifié).
-  const read = async (name: string): Promise<unknown> =>
-    JSON.parse(await readFile(resolveInsideRoot(safeDir, name), 'utf8'));
+  const read = async (name: string): Promise<unknown> => {
+    const file = resolveInsideRoot(safeDir, name);
+    // Barrière au point d'usage : le fichier lu reste sous le dossier importé.
+    const root = resolve(safeDir);
+    if (!file.startsWith(root + sep)) throw new Error(`fichier hors du dossier importé : ${name}`);
+    // codeql[js/path-injection] `file` vient de resolveInsideRoot(safeDir, name) + garde startsWith ci-dessus ; noms = littéraux du code.
+    return JSON.parse(await readFile(file, 'utf8'));
+  };
   const bundle: DerivedBundle = {
     controls: (await read('controls.json')) as DerivedBundle['controls'],
     practices: (await read('practices.json')) as DerivedBundle['practices'],
@@ -413,6 +419,7 @@ export async function updatePoam(
   if (sets.length === 0) return (await listPoam()).find((p) => p.id === id) ?? null;
 
   values.push(id);
+  // codeql[js/sql-injection] les noms de colonnes viennent uniquement des littéraux passés à set() ci-dessus ; toutes les valeurs sont liées en $n paramétrés.
   const res = await query<Record<string, unknown>>(
     `UPDATE poam_items SET ${sets.join(', ')} WHERE id = $${values.length}
      RETURNING id, weakness, control_id, practice_id, title, severity, current_state, owner, status,

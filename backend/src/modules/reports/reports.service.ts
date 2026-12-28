@@ -4,7 +4,7 @@
  * Aucun chiffre n'est saisi à la main dans les gabarits.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import PDFDocument from 'pdfkit';
 import { loadConfig } from '../../config/index.js';
@@ -27,6 +27,13 @@ export function renderTemplate(name: ReportType, values: Record<string, string>)
   // Le nom du gabarit est une valeur d'énumération ; on la vérifie au point
   // d'usage puis on confine le chemin sous le dossier des gabarits (CWE-22).
   const file = resolveInsideRoot(TEMPLATES, `${assertSafeToken('gabarit', name)}.md`);
+  // Barrière au point d'usage (en plus du jeton et du confinement ci-dessus) :
+  // le chemin résolu doit rester sous le dossier des gabarits.
+  const templatesRoot = resolve(TEMPLATES);
+  if (file !== templatesRoot && !file.startsWith(templatesRoot + sep)) {
+    throw new Error('gabarit hors du dossier autorisé');
+  }
+  // codeql[js/path-injection] `file` vient de resolveInsideRoot(TEMPLATES, jeton assertSafeToken) + garde startsWith ci-dessus.
   const raw = readFileSync(file, 'utf8');
   return raw.replace(/\{\{(\w+)\}\}/g, (_m, key: string) => values[key] ?? `(non disponible : ${key})`);
 }
@@ -176,7 +183,13 @@ export async function generate(
   mkdirSync(dir, { recursive: true });
   const base = `${safeType}-${Date.now()}`;
   const filename = resolveInsideRoot(dir, `${base}.${safeFormat}`);
+  // Barrières au point d'usage : dossier du jour sous REPORTS_DIR, fichier sous ce dossier.
+  const reportsRoot = resolve(cfg.REPORTS_DIR);
+  if (!dir.startsWith(reportsRoot + sep) || !filename.startsWith(dir + sep)) {
+    throw new Error('chemin de rapport hors de la racine autorisée');
+  }
 
+  // codeql[js/path-injection] `filename` = resolveInsideRoot(dir, jeton `${safeType}-${Date.now()}.${safeFormat}`) + garde startsWith ci-dessus.
   if (format === 'md') writeFileSync(filename, ctx.markdown, 'utf8');
   else if (format === 'html') writeFileSync(filename, markdownToHtml(ctx.markdown, `Rapport ${type}`), 'utf8');
   else if (format === 'csv') {
@@ -220,7 +233,7 @@ export async function generate(
         ['chaine_audit', ctx.values['chainStatus'] ?? ''],
       ]);
     }
-    writeFileSync(filename, content, 'utf8');
+    writeFileSync(filename, content, 'utf8'); // codeql[js/path-injection] voir la garde sur `filename` dans generate(), ci-dessus.
   } else {
     const pdf = new PDFDocument({ size: 'A4', margin: 48, info: { Title: `Rapport ${type}`, Author: cfg.REPORT_ORG_NAME } });
     const chunks: Buffer[] = [];
@@ -247,10 +260,10 @@ export async function generate(
     );
     pdf.end();
     await done;
-    writeFileSync(filename, Buffer.concat(chunks));
+    writeFileSync(filename, Buffer.concat(chunks)); // codeql[js/path-injection] voir la garde sur `filename` dans generate(), ci-dessus.
   }
 
-  const stat = readFileSync(filename);
+  const stat = readFileSync(filename); // codeql[js/path-injection] voir la garde sur `filename` dans generate(), ci-dessus.
   await append({ actor, action: 'reports.generate', target: type, payload: { format, bytes: stat.byteLength } });
   log.info('rapport généré', { type, format, bytes: stat.byteLength });
   return { path: filename, bytes: stat.byteLength, type, format };

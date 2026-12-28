@@ -8,7 +8,7 @@
  * « /var/reports » et passerait le test. La comparaison correcte se fait avec
  * `path.relative`, qui rend « .. » dès que la cible sort de la racine.
  */
-import { isAbsolute, relative, resolve } from 'node:path';
+import { isAbsolute, relative, resolve, sep } from 'node:path';
 
 export class PathOutsideRootError extends Error {
   readonly code = 'PATH_OUTSIDE_ROOT';
@@ -27,7 +27,7 @@ export function isInsideRoot(root: string, candidate: string): boolean {
   const base = resolve(root);
   const target = isAbsolute(candidate) ? resolve(candidate) : resolve(base, candidate);
   const rel = relative(base, target);
-  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
+  return rel === '' || (rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
 }
 
 /** Résout `candidate` sous `root` ou lève `PathOutsideRootError`. */

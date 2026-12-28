@@ -1,27 +1,36 @@
 {
   "name": "defensecompliance",
-  "version": "2.0.4",
+  "version": "2.0.5",
   "private": true,
   "description": "Plateforme de conformité défense — CMMC 2.0 niveau 2 : audit, agents, incidents, IA, trafic, OTA, DNS, rapports",
   "license": "MIT",
+  "workspaces": [
+    "backend",
+    "frontend",
+    "cloudflare/workers/*"
+  ],
   "engines": {
-    "node": ">=20.11"
+    "node": ">=22.19.0"
   },
   "scripts": {
-    "install:all": "npm --prefix backend ci && npm --prefix frontend ci",
-    "dev:api": "npm --prefix backend run dev",
-    "dev:web": "npm --prefix frontend run dev",
-    "build": "npm --prefix backend run build && npm --prefix frontend run build",
-    "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck",
-    "test": "npm --prefix backend test",
-    "test:integration": "npm --prefix backend run test:integration",
-    "migrate": "npm --prefix backend run migrate",
-    "seed": "npm --prefix backend run seed",
-    "audit:all": "npm --prefix backend audit --audit-level=high && npm --prefix frontend audit --audit-level=high",
+    "install:all": "npm ci",
+    "dev:api": "npm run dev -w @defensecompliance/backend",
+    "dev:web": "npm run dev -w @defensecompliance/frontend",
+    "build": "npm run build -w @defensecompliance/backend && npm run build -w @defensecompliance/frontend",
+    "build:api": "npm run build -w @defensecompliance/backend",
+    "build:web": "npm run build -w @defensecompliance/frontend",
+    "typecheck": "npm run typecheck -w @defensecompliance/backend && npm run typecheck -w @defensecompliance/frontend && npm run typecheck -w @defensecompliance/worker-ai-gateway && npm run typecheck -w @defensecompliance/worker-wazuh-proxy && npm run typecheck -w @defensecompliance/worker-ota-distributor",
+    "test": "npm test -w @defensecompliance/backend",
+    "test:integration": "npm run test:integration -w @defensecompliance/backend",
+    "migrate": "npm run migrate -w @defensecompliance/backend",
+    "seed": "npm run seed -w @defensecompliance/backend",
+    "audit:all": "npm audit --audit-level=high",
     "check": "npm run typecheck && npm test",
     "verify:binaries": "sha256sum -c scripts/BINARIES.sha256",
     "verify:configs": "node tools/verify-configs.mjs",
     "verify:powershell": "pwsh -NoProfile -Command \"foreach ($f in Get-ChildItem scripts -Recurse -Filter *.ps1) { $e=$null; $t=$null; [System.Management.Automation.Language.Parser]::ParseFile($f.FullName,[ref]$t,[ref]$e) | Out-Null; if ($e.Count) { Write-Host \\\"ECHEC $($f.Name)\\\"; exit 1 } else { Write-Host \\\"OK $($f.Name) $($t.Count) jetons\\\" } }\""
   },
-  "enginesNote": "backend/frontend : Node >= 20.11 · cloudflare/workers : Node >= 22.19 (wrangler >= 4.87)"
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
 }

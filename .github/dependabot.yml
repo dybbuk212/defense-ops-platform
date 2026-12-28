@@ -1,0 +1,26 @@
+# Dependabot — un seul arbre npm (workspaces) : une entrée à la racine couvre
+# backend, frontend et les 3 workers Cloudflare via l'unique package-lock.json.
+# (Les anciens lockfiles par sous-dossier et le lockfile racine zombie
+# divergents étaient la source des alertes 2.0.4 : ils ont été supprimés.)
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly, day: monday, time: "05:00" }
+    open-pull-requests-limit: 10
+    groups:
+      production:
+        dependency-type: production
+      development:
+        dependency-type: development
+    labels: [dependencies, npm]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    labels: [dependencies, ci]
+
+  - package-ecosystem: docker
+    directory: /infra/docker
+    schedule: { interval: monthly }
+    labels: [dependencies, docker]

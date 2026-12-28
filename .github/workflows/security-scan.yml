@@ -14,32 +14,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-      - name: npm audit (backend)
-        working-directory: backend
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      # Un seul arbre npm (workspaces) : cet audit couvre backend, frontend
+      # et les 3 workers Cloudflare (wrangler/undici inclus).
+      - name: npm audit (tout l'arbre, seuil high)
         run: npm audit --audit-level=high
-      - name: npm audit (frontend)
-        working-directory: frontend
-        run: npm audit --audit-level=high
-      # Les workers Cloudflare sont des paquets séparés : sans cette matrice,
-      # une vulnérabilité dans wrangler/undici passerait inaperçue.
-      - name: npm audit (workers Cloudflare)
-        run: |
-          set -e
-          for w in cloudflare/workers/*/; do
-            echo "── $w"
-            (cd "$w" && npm audit --audit-level=high)
-          done
-      - name: Aucune dépendance de production vulnérable
-        run: |
-          set -e
-          (cd backend && npm audit --omit=dev --audit-level=moderate)
-          (cd frontend && npm audit --omit=dev --audit-level=moderate)
-      - name: Le lockfile est à jour (npm ci reproductible)
-        run: |
-          set -e
-          (cd backend && npm ci --dry-run --no-audit)
-          (cd frontend && npm ci --dry-run --no-audit)
+      - name: npm audit (production uniquement, seuil moderate)
+        run: npm audit --omit=dev --audit-level=moderate
       - name: Recherche de secrets versionnés
         run: |
           set -e

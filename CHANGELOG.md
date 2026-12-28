@@ -3,6 +3,58 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ·
 Versionnage sémantique.
 
+## [2.0.5] — 2026-12-28
+
+Nettoyage sécurité et build : les 28 alertes Dependabot et les alertes CodeQL
+encore ouvertes en 2.0.4 tenaient à deux causes racines d'infrastructure, pas
+au code métier. Détail complet dans `docs/CODE-SCANNING.md`.
+
+### Corrigé
+
+* **Lockfile racine zombie supprimé.** Le `package-lock.json` racine décrivait
+  un arbre workspaces disparu du `package.json` (`vite@5.4.21`,
+  `react-router@6.30.6`, `wrangler@3.65.1`, `undici@5.29.0`, `esbuild@0.17.19`,
+  `launch-editor`, `@fastify/busboy`…) : c'est lui que lisaient Dependabot et
+  Cloudflare Workers Builds. Le dépôt est maintenant un monorepo
+  **npm workspaces** (`backend`, `frontend`, `cloudflare/workers/*`) avec **un
+  seul lockfile** à la racine, régénéré : `vite@6.4.6`, `react-router@7.18.8`,
+  `wrangler@4.177.0`, `undici@8.13.1`, `esbuild@0.25.12/0.28.2`, ni
+  `launch-editor` ni `@fastify/busboy`. `npm audit` : **0** sur tout l'arbre.
+  Les cinq lockfiles par sous-dossier sont supprimés ; les plages de versions
+  passent en `^` pour laisser Dependabot proposer les correctifs.
+* **Build Cloudflare réparé à la racine.** `npm ci` (étape automatique des
+  Workers Builds) installe désormais tout l'arbre via les workspaces, donc
+  `npm run build` trouve `tsc` et `vite`. Vérifié en Node 22.24 : `npm ci`
+  propre + `npm run build` + typecheck complet. Voir
+  `docs/CLOUDFLARE-BUILDS.md` pour les réglages exacts par Worker.
+* **`.github/` restauré à la racine.** Workflows CI/CodeQL, `dependabot.yml`
+  et `codeql/codeql-config.yml` vivaient sous `infra/github/`, jamais lus par
+  GitHub : le scan actif était le Default setup, sans notre configuration.
+  Ils sont déplacés sous `.github/` (contenu adapté aux workspaces, Node 22).
+  Reste à désactiver le Default setup dans les paramètres du dépôt.
+* **Limiteur de débit reconnu par CodeQL.** Le limiteur maison est remplacé,
+  dans chaque routeur, par `express-rate-limit` invoqué directement (mêmes
+  budgets, même corps 429). Test ajouté (`tests/unit/rate-limit.test.ts`) :
+  **53 tests unitaires**.
+* **Journal de démarrage sans objet de configuration** (`server.ts`) : port lu
+  sur `server.address()`, aucun champ `cfg` journalisé.
+* **Gardes au point d'usage** sur les sinks signalés : base LDAP vérifiée
+  contre `DN_SHAPE` dans `search()` et DN revérifié avant `client.modify` ;
+  garde `startsWith(racine + sep)` avant chaque lecture/écriture de rapport
+  et d'import. Commentaires `codeql[...]` nommant les sanitiseurs maison.
+* **Serveur de dev Vite cantonné à `127.0.0.1`** (scripts sans `--host`,
+  `fs.strict` + `deny` explicite) : fini le serveur exposé au réseau.
+* **Docker** : images Node 22, contextes de build à la racine du dépôt
+  (`npm ci -w …` sur manifests seuls, vérifié), `docker-compose.yml` aligné.
+* Node unifié **22.19+** partout (`.nvmrc`, `engines`, CI, Docker) ;
+  TypeScript **5.9.3** unique ; version unique **2.0.5**.
+
+### Non vérifié ici
+
+Fermeture effective des alertes dans l'onglet *Security* de GitHub (après
+push + passage Dependabot/CodeQL), tests d'intégration (PostgreSQL requis,
+couverts par la CI), déploiements Cloudflare/Docker réels.
+
 ## [2.0.4] — 2026-12-25
 
 Intégration du script v4.3-DEFENSE dans l'interface : assistant de déploiement

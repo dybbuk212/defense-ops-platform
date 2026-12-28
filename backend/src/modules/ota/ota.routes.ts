@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { rateLimit } from '../../middleware/rateLimit.js';
+import rateLimit from 'express-rate-limit';
+import { rateLimitHandler, rateLimitDefaults } from '../../middleware/rateLimit.js';
 import { authorize } from '../../middleware/rbac.js';
 import { asyncH } from '../../middleware/errorHandler.js';
 import { validate } from '../../middleware/validate.js';
@@ -8,7 +9,7 @@ import * as ctrl from './ota.controller.js';
 export const otaRouter = Router();
 
 // Budget propre au module (voir docs/SECURITE-DEPENDANCES.md §Limitation de débit).
-otaRouter.use(rateLimit({ name: 'ota', windowMs: 60_000, max: 60 }));
+otaRouter.use(rateLimit({ ...rateLimitDefaults, windowMs: 60_000, limit: 60, handler: rateLimitHandler }));
 
 otaRouter.get('/packages', authorize('ota:read'), asyncH(ctrl.getPackages));
 otaRouter.get('/rollouts', authorize('ota:read'), asyncH(ctrl.getRollouts));

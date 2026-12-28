@@ -345,7 +345,7 @@ déployés.
 | `ssh -o StrictHostKeyChecking=no` dans le job de déploiement | supprime la protection contre l'homme du milieu sur le canal de déploiement |
 | commentaire `// CodeQL: CSRF is not applicable…` | un commentaire ne supprime **aucune** alerte : la mise en quarantaine se fait dans l'interface GitHub, avec un motif enregistré |
 
-Ce dépôt garde ses workflows dans `infra/github/workflows/` avec des empreintes
+Ce dépôt garde ses workflows dans `./.github/workflows/` avec des empreintes
 réelles (Sysmon `b77c0b98…`, Wazuh `d3a9f3a4…`) vérifiées par la CI et par
 `tools/verify-configs.mjs`.
 

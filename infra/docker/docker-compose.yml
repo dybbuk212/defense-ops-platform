@@ -20,19 +20,19 @@ services:
 
   api:
     build:
-      context: ../backend
-      dockerfile: ../infra/docker/backend.Dockerfile
+      context: ../..
+      dockerfile: infra/docker/backend.Dockerfile
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
-    env_file: [../.env]
+    env_file: [../../.env]
     environment:
       NODE_ENV: production
       DATABASE_URL: postgres://${POSTGRES_USER:-defense}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-defense}
     volumes:
       - reports:/app/var/reports
-      - ../keys:/app/keys:ro
+      - ../../keys:/app/keys:ro
     healthcheck:
       test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:4000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
@@ -42,8 +42,8 @@ services:
 
   web:
     build:
-      context: ../frontend
-      dockerfile: ../infra/docker/frontend.Dockerfile
+      context: ../..
+      dockerfile: infra/docker/frontend.Dockerfile
     restart: unless-stopped
     depends_on: [api]
     ports:
