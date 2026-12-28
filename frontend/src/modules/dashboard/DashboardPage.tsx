@@ -10,6 +10,7 @@ import { RiskOverview } from './RiskOverview';
 import { AgentStatus } from './AgentStatus';
 import { RecentIncidents } from './RecentIncidents';
 import { AttestationCrosswalkPanel } from '../audit/AttestationCrosswalkPanel';
+import { PoamFourEyesPanel } from '../audit/PoamFourEyesPanel';
 import type { Health, Overview } from '../../lib/types';
 
 export function DashboardPage() {
@@ -65,6 +66,8 @@ export function DashboardPage() {
       )}
 
       <AttestationCrosswalkPanel />
+
+      <PoamFourEyesPanel />
     </>
   );
 }

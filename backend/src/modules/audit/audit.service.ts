@@ -490,7 +490,8 @@ export async function importDerived(dir: string, actor: string): Promise<ImportS
 export async function listPoam(status?: PoamStatus): Promise<PoamItem[]> {
   const res = await query<Record<string, unknown>>(
     `SELECT id, weakness, control_id, practice_id, title, severity, current_state, owner, status,
-            opened_at, due_date, closed_at, milestone_pct, notes
+            opened_at, due_date, closed_at, milestone_pct, notes,
+            proposed_by, proposed_at, proposed_justification, remediation_flag
        FROM poam_items ${status ? 'WHERE status = $1' : ''} ORDER BY due_date NULLS LAST, id`,
     status ? [status] : [],
   );
@@ -514,6 +515,10 @@ function mapPoam(r: Record<string, unknown>): PoamItem {
     closedAt: iso(r['closed_at']),
     milestonePct: Number(r['milestone_pct'] ?? 0),
     notes: String(r['notes'] ?? ''),
+    proposedBy: (r['proposed_by'] as string) ?? null,
+    proposedAt: r['proposed_at'] ? new Date(r['proposed_at'] as string).toISOString() : null,
+    proposedJustification: (r['proposed_justification'] as string) ?? null,
+    remediationFlag: (r['remediation_flag'] as string) ?? null,
   };
 }
 
@@ -557,7 +562,8 @@ export async function updatePoam(
   const res = await query<Record<string, unknown>>( // codeql[js/sql-injection]
     `UPDATE poam_items SET ${sets.join(', ')} WHERE id = $${values.length}
      RETURNING id, weakness, control_id, practice_id, title, severity, current_state, owner, status,
-               opened_at, due_date, closed_at, milestone_pct, notes`,
+               opened_at, due_date, closed_at, milestone_pct, notes,
+               proposed_by, proposed_at, proposed_justification, remediation_flag`,
     values,
   );
   const row = res.rows[0];

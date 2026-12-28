@@ -20,6 +20,14 @@ auditRouter.patch('/poam/:id', authorize('audit:write'), validate(ctrl.schemas.p
 auditRouter.post('/attestations', authorize('audit:write'), validate(ctrl.schemas.attestationCreate), asyncH(ctrl.postAttestation));
 auditRouter.get('/attestations', authorize('audit:read'), asyncH(ctrl.getAttestations));
 auditRouter.post('/attestations/:id/revoke', authorize('audit:write'), validate(ctrl.schemas.revokeAttestation), asyncH(ctrl.postRevokeAttestation));
+// Four-eyes (2.9.0) : proposition + approbation par deux opérateurs distincts.
+auditRouter.post('/poam/:id/propose-acceptance', authorize('audit:write'), validate(ctrl.schemas.proposeAcceptance), asyncH(ctrl.postProposeAcceptance));
+auditRouter.post('/poam/:id/approve-acceptance', authorize('audit:write'), validate(ctrl.schemas.approveAcceptance), asyncH(ctrl.postApproveAcceptance));
+auditRouter.post('/poam/:id/reject-acceptance', authorize('audit:write'), validate(ctrl.schemas.rejectAcceptance), asyncH(ctrl.postRejectAcceptance));
+auditRouter.post('/poam/:id/remediation-plan', authorize('audit:write'), asyncH(ctrl.postPoamRemediationPlan));
+auditRouter.post('/attestations/:id/approve', authorize('audit:write'), validate(ctrl.schemas.approveAttestation), asyncH(ctrl.postApproveAttestation));
+auditRouter.post('/attestations/:id/reject', authorize('audit:write'), validate(ctrl.schemas.rejectAttestation), asyncH(ctrl.postRejectAttestation));
+auditRouter.post('/vulns/import', authorize('audit:write'), validate(ctrl.schemas.vulnImport), asyncH(ctrl.postVulnImport));
 auditRouter.get('/readiness', authorize('audit:read'), asyncH(ctrl.getReadiness));
 auditRouter.get('/crosswalk', authorize('audit:read'), asyncH(ctrl.getCrosswalk));
 auditRouter.post('/import', authorize('audit:write'), validate(ctrl.schemas.importBody), asyncH(ctrl.postImport));

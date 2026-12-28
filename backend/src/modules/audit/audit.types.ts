@@ -93,6 +93,12 @@ export interface PoamItem {
   closedAt: string | null;
   milestonePct: number;
   notes: string;
+  /** Proposition d'acceptation de risque en attente (four-eyes, migration 009) ; null si aucune. */
+  proposedBy: string | null;
+  proposedAt: string | null;
+  proposedJustification: string | null;
+  /** Flag MeraglimFSO annoté pour le plan de remédiation (validation au pont). */
+  remediationFlag: string | null;
 }
 
 export interface ImportSummary {

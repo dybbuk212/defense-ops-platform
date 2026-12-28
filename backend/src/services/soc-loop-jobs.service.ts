@@ -24,6 +24,7 @@
 import { query } from '../config/database.js';
 import { append } from './audit-chain.service.js';
 import { publish } from './notification.service.js';
+import { dispatchEnclaveAlert } from './critical-alerter.service.js';
 import { childLogger } from './logger.js';
 import { isVelociraptorConfigured } from './velociraptor.client.js';
 import { refreshForensicFlowStatus } from '../modules/traffic/telemetry-ingestion.service.js';
@@ -66,6 +67,17 @@ export async function checkExpiredQuarantineAlerts(): Promise<number> {
         `${r.incident_id} (« ${r.incident_title} ») est toujours ${r.incident_status} : ` +
         `l'hôte est de nouveau joignable sur le réseau CUI. Confirmez la contention ou ré-isolez.`,
       target: r.incident_id,
+    });
+    // Sortie vers l'on-call SOC (webhook signé / relais SMTP) : la
+    // notification interne ci-dessus ne réveille personne hors horaires.
+    await dispatchEnclaveAlert({
+      level: 'critical',
+      code: 'isolation.rollback_unrecovered_host',
+      title: `Hôte réintégré après rollback d'isolation : ${r.ip}`,
+      summary:
+        `L'isolation ${r.id} de ${r.ip} a pris fin alors que l'incident ${r.incident_id} ` +
+        `(« ${r.incident_title} ») est toujours ${r.incident_status}. Confirmez la contention ou ré-isolez.`,
+      payload: { host: r.ip, token: r.id, incidentId: r.incident_id, incidentStatus: r.incident_status },
     });
     log.warn('hôte réintégré après rollback, incident toujours ouvert', {
       token: r.id,

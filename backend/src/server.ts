@@ -9,6 +9,9 @@ import { expireDueIsolations } from './modules/traffic/traffic.service.js';
 import { createEveCollector, pollWazuhAlertsOnce } from './modules/webhooks/collectors.js';
 import { sweepStaleAuditEvidence } from './modules/audit/audit-governance.service.js';
 import { checkExpiredQuarantineAlerts, pollVelociraptorFlows } from './services/soc-loop-jobs.service.js';
+import { dispatchEnclaveAlert } from './services/critical-alerter.service.js';
+import { verifyLatestBackup } from './services/backup-verifier.service.js';
+import { sweepExpiringAttestations } from './modules/audit/attestation.service.js';
 
 const cfg = loadConfig();
 const log = logger;
@@ -21,11 +24,35 @@ async function main(): Promise<void> {
   const chain = await verify(0).catch((err: Error) => ({ valid: false, count: 0, issues: [err.message] }));
   if (!chain.valid) {
     log.error('chaîne d’audit invalide au démarrage', { issues: chain.issues });
+    await dispatchEnclaveAlert({
+      level: 'critical',
+      code: 'audit.chain_invalid_at_startup',
+      title: 'Chaîne d’audit invalide au démarrage',
+      summary:
+        'La vérification de la chaîne d’audit HMAC a échoué au démarrage : la preuve ' +
+        'CA.L2-3.12.3 ne peut pas être garantie. Investiguer avant tout autre traitement.',
+      payload: { issues: chain.issues.slice(0, 10) },
+    });
   } else {
     log.info('chaîne d’audit vérifiée', { count: chain.count });
   }
 
-  scheduler.registerJob('audit.anchor', 6 * 3600_000, () => anchor());
+  scheduler.registerJob('audit.anchor', 6 * 3600_000, async () => {
+    try {
+      return await anchor();
+    } catch (err) {
+      await dispatchEnclaveAlert({
+        level: 'critical',
+        code: 'audit.chain_anchor_failed',
+        title: 'Échec de l’ancre de chaîne d’audit',
+        summary:
+          'L’ancrage périodique (6 h) de la chaîne d’audit a échoué : soit la base est ' +
+          'injoignable, soit la chaîne est rompue. À investiguer immédiatement.',
+        payload: { error: err instanceof Error ? err.message : 'erreur inconnue' },
+      });
+      throw err;
+    }
+  });
   scheduler.registerJob('traffic.expire-isolations', 60_000, () => expireDueIsolations());
   // Collecteurs « pull » (mêmes ingestions que les webhooks) — opt-in par env.
   // ⚠️ Alertes CodeQL js/clear-text-logging (#50, #51) : ne jamais passer un
@@ -45,6 +72,11 @@ async function main(): Promise<void> {
   scheduler.registerJob('audit.staleness-sweep', 24 * 3600_000, () => sweepStaleAuditEvidence());
   scheduler.registerJob('soc.quarantine-rollback-guard', 60_000, () => checkExpiredQuarantineAlerts());
   scheduler.registerJob('soc.velociraptor-poller', 30_000, () => pollVelociraptorFlows());
+  // Alerting sortant + preuve de sauvegarde (quotidien) : expiration des
+  // attestations sous 30 jours (une alerte par attestation) et vérification
+  // SHA-256 de la dernière archive de BACKUP_DIR (si configuré).
+  scheduler.registerJob('alerts.attestation-expiry', 24 * 3600_000, () => sweepExpiringAttestations());
+  scheduler.registerJob('backup.verify', 24 * 3600_000, () => verifyLatestBackup());
   scheduler.start();
 
   const app = createApp();

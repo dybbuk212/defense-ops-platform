@@ -5,6 +5,9 @@ import { anchor, verify } from '../../services/audit-chain.service.js';
 import * as service from './audit.service.js';
 import * as governance from './audit-governance.service.js';
 import * as attestations from './attestation.service.js';
+import * as fourEyes from './four-eyes.service.js';
+import * as vuln from './vuln-importer.service.js';
+import * as remediation from './poam-remediation.service.js';
 import { resetConfigCache } from '../../config/index.js';
 
 const poamPatch = z.object({
@@ -69,6 +72,24 @@ const attestationCreate = z.object({
 
 const revokeAttestation = z.object({
   reason: z.string().min(15).max(1000),
+});
+
+// Four-eyes (2.9.0) : proposition/approbation/rejet par deux opérateurs.
+const proposeAcceptance = z.object({
+  justification: z.string().trim().min(20).max(1000),
+  remediationFlag: z.string().trim().max(65).optional(),
+});
+const approveAcceptance = z.object({ notes: z.string().trim().max(1000).optional() });
+const rejectAcceptance = z.object({ reason: z.string().trim().min(15).max(1000) });
+const approveAttestation = z.object({ notes: z.string().trim().max(1000).optional() });
+const rejectAttestation = z.object({ reason: z.string().trim().min(15).max(1000) });
+
+// Import scanner : findings normalisés, payload OpenVAS brut, ou JSONL Nuclei.
+const vulnImport = z.object({
+  scanner: z.enum(['openvas', 'nuclei', 'wazuh-vuln']),
+  findings: z.array(z.record(z.string(), z.unknown())).max(500).optional(),
+  payload: z.unknown().optional(),
+  text: z.string().max(2_000_000).optional(),
 });
 
 export async function getOverview(_req: Request, res: Response): Promise<void> {
@@ -153,6 +174,86 @@ export async function postRevokeAttestation(req: Request, res: Response): Promis
   res.json({ ok: true, ...out });
 }
 
+/** POST /api/audit/poam/:id/propose-acceptance — proposition d'acceptation de risque (premier opérateur). */
+export async function postProposeAcceptance(req: Request, res: Response): Promise<void> {
+  const body = req.body as z.infer<typeof proposeAcceptance>;
+  const out = await fourEyes.proposePoamRiskAcceptance({
+    poamId: req.params['id'] as string,
+    proposerEmail: req.user?.email ?? 'system',
+    justification: body.justification,
+    remediationFlag: body.remediationFlag,
+  });
+  res.status(201).json(out);
+}
+
+/** POST /api/audit/poam/:id/approve-acceptance — approbation par un SECOND opérateur (délègue au gate de clôture). */
+export async function postApproveAcceptance(req: Request, res: Response): Promise<void> {
+  const out = await fourEyes.approvePoamRiskAcceptance({
+    poamId: req.params['id'] as string,
+    approverEmail: req.user?.email ?? 'system',
+  });
+  res.json(out);
+}
+
+/** POST /api/audit/poam/:id/reject-acceptance — rejet motivé de la proposition (second opérateur). */
+export async function postRejectAcceptance(req: Request, res: Response): Promise<void> {
+  const body = req.body as z.infer<typeof rejectAcceptance>;
+  const out = await fourEyes.rejectPoamRiskAcceptance({
+    poamId: req.params['id'] as string,
+    actorEmail: req.user?.email ?? 'system',
+    reason: body.reason,
+  });
+  res.json(out);
+}
+
+/** POST /api/audit/poam/:id/remediation-plan — aperçu dry-run validé contre les paramètres réels du script. */
+export async function postPoamRemediationPlan(req: Request, res: Response): Promise<void> {
+  const out = await remediation.buildPoamRemediationPlan(req.params['id'] as string, req.user?.email ?? 'system');
+  res.json(out);
+}
+
+/** POST /api/audit/attestations/:id/approve — approbation four-eyes d'une attestation (second opérateur). */
+export async function postApproveAttestation(req: Request, res: Response): Promise<void> {
+  const body = req.body as z.infer<typeof approveAttestation>;
+  const out = await fourEyes.approvePracticeAttestation({
+    attestationId: req.params['id'] as string,
+    approverEmail: req.user?.email ?? 'system',
+    notes: body.notes,
+  });
+  res.json(out);
+}
+
+/** POST /api/audit/attestations/:id/reject — rejet motivé d'une attestation (second opérateur). */
+export async function postRejectAttestation(req: Request, res: Response): Promise<void> {
+  const body = req.body as z.infer<typeof rejectAttestation>;
+  const out = await fourEyes.rejectPracticeAttestation({
+    attestationId: req.params['id'] as string,
+    actorEmail: req.user?.email ?? 'system',
+    reason: body.reason,
+  });
+  res.json(out);
+}
+
+/** POST /api/audit/vulns/import — findings scanner → vulnerability_findings (+ POA&M auto). */
+export async function postVulnImport(req: Request, res: Response): Promise<void> {
+  const body = req.body as z.infer<typeof vulnImport>;
+  let findings: vuln.CveFinding[];
+  if (body.scanner === 'nuclei') {
+    if (!body.text) {
+      throw Object.assign(new Error('scanner nuclei : champ text (JSONL) requis'), { statusCode: 422 });
+    }
+    findings = vuln.parseNucleiFindings(body.text);
+  } else if (body.payload !== undefined) {
+    findings = vuln.parseOpenVasFindings(body.payload, body.scanner);
+  } else if (body.findings) {
+    findings = vuln.parseOpenVasFindings({ findings: body.findings }, body.scanner);
+  } else {
+    throw Object.assign(new Error('findings[] ou payload requis'), { statusCode: 422 });
+  }
+  const out = await vuln.importScanFindings(findings, req.user?.email ?? 'system');
+  res.status(201).json(out);
+}
+
 /** GET /api/audit/readiness — couverture attestée + score technique effectif (fraîcheur) + expirations proches. */
 export async function getReadiness(_req: Request, res: Response): Promise<void> {
   res.json(await attestations.getUnifiedReadiness());
@@ -192,4 +293,16 @@ export function reloadConfig(): void {
   resetConfigCache();
 }
 
-export const schemas = { poamPatch, importBody, importBundleBody, attestationCreate, revokeAttestation };
+export const schemas = {
+  poamPatch,
+  importBody,
+  importBundleBody,
+  attestationCreate,
+  revokeAttestation,
+  proposeAcceptance,
+  approveAcceptance,
+  rejectAcceptance,
+  approveAttestation,
+  rejectAttestation,
+  vulnImport,
+};

@@ -15,6 +15,7 @@ import { query } from '../../config/database.js';
 import { append } from '../../services/audit-chain.service.js';
 import { sha256Hex } from '../../services/crypto.service.js';
 import { computeEffectiveCompliance } from './audit-governance.service.js';
+import { dispatchEnclaveAlert } from '../../services/critical-alerter.service.js';
 
 export const ATTESTATION_TYPES = [
   'policy_sop',
@@ -94,12 +95,12 @@ export function normalizeAttestationInput(input: AttestationInput, nowMs: number
 
 export async function recordPracticeAttestation(
   input: AttestationInput & { attestedBy: string },
-): Promise<{ id: string; practiceId: string; artifactSha256: string; expiresAt: string }> {
+): Promise<{ id: string; practiceId: string; artifactSha256: string; expiresAt: string; approvalStatus: 'pending_approval' }> {
   const norm = normalizeAttestationInput(input);
   const res = await query<{ id: string }>(
     `INSERT INTO practice_attestations
-       (practice_id, artifact_title, artifact_type, artifact_sha256, storage_ref, review_notes, attested_by, expires_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+       (practice_id, artifact_title, artifact_type, artifact_sha256, storage_ref, review_notes, attested_by, expires_at, approval_status)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'pending_approval')
      RETURNING id`,
     [
       norm.practiceId,
@@ -124,7 +125,7 @@ export async function recordPracticeAttestation(
       notesSha: sha256Hex(norm.reviewNotes).slice(0, 16),
     },
   });
-  return { id, practiceId: norm.practiceId, artifactSha256: norm.artifactSha256, expiresAt: norm.expiresAt };
+  return { id, practiceId: norm.practiceId, artifactSha256: norm.artifactSha256, expiresAt: norm.expiresAt, approvalStatus: 'pending_approval' as const };
 }
 
 export interface AttestationRow {
@@ -138,13 +139,18 @@ export interface AttestationRow {
   attestedAt: string;
   expiresAt: string;
   revokedAt: string | null;
+  /** 'pending_approval' | 'approved' | 'rejected' (migration 009). */
+  approvalStatus: string;
+  approvedBy: string | null;
+  approvedAt: string | null;
   active: boolean;
 }
 
 export async function listPracticeAttestations(practiceId?: string): Promise<AttestationRow[]> {
   const res = await query<Record<string, unknown>>(
     `SELECT id, practice_id, artifact_title, artifact_type, artifact_sha256, storage_ref,
-            attested_by, attested_at, expires_at, revoked_at
+            attested_by, attested_at, expires_at, revoked_at,
+            approval_status, approved_by, approved_at
        FROM practice_attestations
       ${practiceId ? 'WHERE practice_id = $1' : ''}
       ORDER BY attested_at DESC
@@ -166,7 +172,12 @@ export async function listPracticeAttestations(practiceId?: string): Promise<Att
       attestedAt: new Date(r['attested_at'] as string).toISOString(),
       expiresAt,
       revokedAt,
-      active: !revokedAt && Date.parse(expiresAt) > now,
+      approvalStatus: String(r['approval_status'] ?? 'approved'),
+      approvedBy: (r['approved_by'] as string) ?? null,
+      approvedAt: r['approved_at'] ? new Date(r['approved_at'] as string).toISOString() : null,
+      // « active » = porteuse de couverture : non révoquée, non expirée ET
+      // approuvée par un second opérateur (four-eyes, migration 009).
+      active: !revokedAt && Date.parse(expiresAt) > now && String(r['approval_status'] ?? 'approved') === 'approved',
     };
   });
 }
@@ -232,7 +243,7 @@ export async function getUnifiedReadiness() {
     query<{ count: number }>(`SELECT COUNT(*)::int AS count FROM practices`),
     query<{ count: number }>(
       `SELECT COUNT(DISTINCT practice_id)::int AS count FROM practice_attestations
-        WHERE revoked_at IS NULL AND expires_at > NOW()`,
+        WHERE revoked_at IS NULL AND expires_at > NOW() AND approval_status = 'approved'`,
     ),
     query<{ practice_id: string; artifact_title: string; expires_at: string }>(
       `SELECT practice_id, artifact_title, expires_at FROM practice_attestations
@@ -258,4 +269,44 @@ export async function getUnifiedReadiness() {
         'Identifiants DNSSI provisoires (revue externe) — à valider contre le référentiel officiel DGSSI avant homologation.',
     },
   };
+}
+
+
+/**
+ * Alerte les attestations approuvées qui expirent sous 30 jours, une seule
+ * fois chacune (`expiry_alerted_at`, migration 009) : dispatcher externe
+ * (webhook/SMTP, voir critical-alerter) + trace dans le registre
+ * `outbound_alerts`. Job quotidien `alerts.attestation-expiry`.
+ */
+export async function sweepExpiringAttestations(): Promise<number> {
+  const res = await query<{
+    id: string;
+    practice_id: string;
+    artifact_title: string;
+    expires_at: string;
+  }>(
+    `SELECT id, practice_id, artifact_title, expires_at
+       FROM practice_attestations
+      WHERE revoked_at IS NULL
+        AND approval_status = 'approved'
+        AND expiry_alerted_at IS NULL
+        AND expires_at > NOW()
+        AND expires_at <= NOW() + INTERVAL '30 days'
+      ORDER BY expires_at ASC
+      LIMIT 50`,
+  );
+  for (const r of res.rows) {
+    const expiresAt = new Date(r.expires_at).toISOString();
+    await dispatchEnclaveAlert({
+      level: 'warning',
+      code: 'attestation.expiring',
+      title: `Attestation proche de l'expiration : ${r.practice_id}`,
+      summary:
+        `L'attestation « ${r.artifact_title} » (${r.practice_id}) expire le ${expiresAt} ` +
+        `(moins de 30 jours). Prévoyez la revue annuelle et une nouvelle preuve hashée.`,
+      payload: { attestationId: r.id, practiceId: r.practice_id, artifactTitle: r.artifact_title, expiresAt },
+    });
+    await query(`UPDATE practice_attestations SET expiry_alerted_at = NOW() WHERE id = $1`, [r.id]);
+  }
+  return res.rows.length;
 }

@@ -100,6 +100,24 @@ const Env = z.object({
   IRIS_API_URL: z.string().default(''),
   IRIS_API_KEY: z.string().default(''),
   SHUFFLE_WEBHOOK_URL: z.string().default(''),
+  // Alerting sortant critique (webhook signé HMAC et/ou SMTP, 2.9.0) :
+  // vides = canal désactivé, chaque tentative est journalisée en base
+  // (outbound_alerts) avec le canal réellement utilisé — jamais de faux
+  // « envoyé ». SMTP via relais interne de l'enclave uniquement.
+  ALERT_WEBHOOK_URL: z.string().default(''),
+  ALERT_WEBHOOK_SECRET: z.string().default(''),
+  SMTP_HOST: z.string().default(''),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+  SMTP_USER: z.string().default(''),
+  SMTP_PASS: z.string().default(''),
+  SMTP_FROM: z.string().default(''),
+  ALERT_EMAIL_TO: z.string().default(''),
+
+  // Sauvegardes : répertoire (monté depuis l'hôte, hors instance) des
+  // archives pg_dump à vérifier quotidiennement (job backup.verify).
+  // Vide = vérification désactivée. La création/chiffrement des archives
+  // reste un cron HÔTE documenté (docs/OPERATIONS-GOVERNANCE.md).
+  BACKUP_DIR: z.string().default(''),
 
   // Velociraptor : déclenchement de collectes forensiques (MFA + dry-run,
   // justification ≥ 15 caractères — voir telemetry-ingestion.service).
@@ -234,6 +252,15 @@ export function productionSafetyIssues(
   if (cfg.SHUFFLE_WEBHOOK_URL && !isInternalServiceUrl(cfg.SHUFFLE_WEBHOOK_URL)) {
     issues.push('SHUFFLE_WEBHOOK_URL doit pointer vers un hôte interne à l’enclave en production');
   }
+  if (
+    cfg.ALERT_WEBHOOK_URL &&
+    !isInternalServiceUrl(cfg.ALERT_WEBHOOK_URL) &&
+    !cfg.ALERT_WEBHOOK_URL.startsWith('https://')
+  ) {
+    issues.push('ALERT_WEBHOOK_URL doit pointer vers un hôte interne à l’enclave, ou être en HTTPS, en production');
+  }
+  if (cfg.ALERT_WEBHOOK_SECRET) check('ALERT_WEBHOOK_SECRET', cfg.ALERT_WEBHOOK_SECRET);
+  if (cfg.SMTP_HOST && cfg.SMTP_PASS) check('SMTP_PASS', cfg.SMTP_PASS);
   if (cfg.AI_PROVIDER === 'ollama' && !isInternalServiceUrl(cfg.OLLAMA_BASE_URL)) {
     issues.push('OLLAMA_BASE_URL doit pointer vers un hôte interne à l\'enclave en production (aucun contexte IA vers un endpoint public)');
   }

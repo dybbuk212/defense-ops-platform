@@ -303,3 +303,38 @@ Deux bugs réels du script PowerShell ont été trouvés et corrigés pendant
 cette passe grâce au test runtime : collision avec la variable automatique
 `$PID` et conversion `List[object]` → `ToArray()` ; plus la préservation du
 `GeneratedAt` brut (ConvertFrom-Json convertit les dates ISO en DateTime).
+
+
+## Addendum 2.9.0 (2026-12-28) — four-eyes, CVE, alerting, backup
+
+Exécuté dans l'environnement de build (Node 22.24.0) :
+
+| Vérification | Résultat |
+|---|---|
+| `npm run typecheck` (5 workspaces) | **0 erreur** |
+| `npm test` (unitaire) | **140 pass / 0 fail** (+22 : politique four-eyes ×7, parseurs OpenVAS/Nuclei ×8, alerting + backup ×7 dont dispatch webhook réel vers serveur HTTP local éphémère avec vérification HMAC sur le corps reçu) |
+| `node tools/verify-configs.mjs` | JSON 46 · XML 5 · YAML 10 · binaires 2 |
+| `npm audit` | **0 vulnérabilité** (nodemailer 11.x ajouté pour le relais SMTP) |
+| `npm run build:api` | OK (dist en 2.9.0) |
+| `npm run build:full -w @defensecompliance/frontend` | OK — 1 151,24 kB (gzip 348,92 kB), contient le panneau four-eyes |
+| Smoke API (port 4100, copie autonome du backend faute de RAM pour un install complet) | health `2.9.0` dégradé (sans base) ; les 5 nouveaux endpoints POST → **401** sans jeton ; jobs `alerts.attestation-expiry` et `backup.verify` enregistrés ; l'alerte de démarrage « chaîne invalide » est dispatchée (`channel: disabled`, aucun canal configuré) |
+
+Incident d'environnement documenté : à mi-campagne, un install workspaces
+complet puis le build vite ont été tués (OOM) — `/tmp` est un tmpfs de
+992 Mo saturé par les copies de travail, et un vieux serveur vite de
+session consommait ~250 Mo. Après nettoyage du tmpfs et arrêt du serveur
+résiduel, le bundle a été reconstruit depuis une copie autonome du
+frontend (install + `build:full` hors workspaces, sur disque JuiceFS) et
+le smoke API depuis une copie autonome du backend : artefacts identiques
+à une construction dans l'arbre, seuls les processus diffèrent.
+
+Non exécuté (inchangé, cible requise) : l'application des migrations
+006–009 sur PostgreSQL réel — donc les chemins SQL de bout en bout du
+four-eyes (proposition→approbation→clôture), de l'import CVE et du
+registre de sauvegarde restent couverts par les tests unitaires/purs et
+le smoke 401, pas par une base vivante ; l'envoi SMTP réel (le chemin
+webhook est testé localement, le transport SMTP ne l'est pas contre un
+serveur) ; le cron pg_dump hôte, la rotation des archives et le test de
+restauration ; les intégrations live et les preuves Docker/Windows
+déjà listées aux addenda précédents ; les classements CodeQL #44/#45
+côté GitHub (runbook §8.3 inchangé).

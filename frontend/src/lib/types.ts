@@ -60,6 +60,12 @@ export interface PoamItem {
   status: 'Open' | 'InProgress' | 'Mitigated' | 'Accepted' | 'Closed';
   dueDate: string | null;
   milestonePct: number;
+  practiceId?: string | null;
+  /** Proposition d'acceptation de risque en attente (four-eyes) ; null si aucune. */
+  proposedBy: string | null;
+  proposedAt: string | null;
+  proposedJustification: string | null;
+  remediationFlag: string | null;
 }
 
 export interface Agent {

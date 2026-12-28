@@ -6,7 +6,7 @@ isolation réseau réversible, distribution OTA signée, DNS interne, assistant 
 encadré et rapports auditables.
 
 ```
-Version 2.8.0 · 2026-12-28 · MIT (voir LICENSE pour les composants tiers)
+Version 2.9.0 · 2026-12-28 · MIT (voir LICENSE pour les composants tiers)
 ```
 
 ![Tableau de bord](docs/screenshots/dashboard.png)
@@ -18,7 +18,7 @@ Version 2.8.0 · 2026-12-28 · MIT (voir LICENSE pour les composants tiers)
 | Couche | Contenu | État |
 |---|---|---|
 | **Script d'audit** | `scripts/meraglim/MeraglimFSO_v4.3-DEFENSE.ps1` — 3089 lignes, 44 contrôles, 6 familles CMMC | `PARSE OK` vérifié, exécuté en mode Audit |
-| **Backend** | Node 22 + Express 4.22 + TypeScript strict, 11 modules métier, PostgreSQL | typecheck 0 erreur, 118 tests unitaires + 11 tests d'intégration (baseline PostgreSQL mainteneur, §9), `npm audit` : 0 (arbre unique workspaces) |
+| **Backend** | Node 22 + Express 4.22 + TypeScript strict, 11 modules métier, PostgreSQL | typecheck 0 erreur, 140 tests unitaires + 11 tests d'intégration (baseline PostgreSQL mainteneur, §9), `npm audit` : 0 (arbre unique workspaces) |
 | **Frontend** | React 18 + Vite 6 + Tailwind — console SOC redesign (3 dashboards, Alarms/Cases/Searches, dock LOGS/TASKS) + modules plateforme (conformité, incidents, agents, trafic/webShark, déploiement, DNS, OTA, IA), mode démo lecture seule | `vite build` OK, captures sur données réelles, `npm audit` : 0 |
 | **Cloudflare** | 3 workers (IA, proxy Wazuh, distribution OTA signée) | `tsc --noEmit` OK, `npm audit` : 0 — **non déployés** |
 | **Infrastructure** | 4 workflows CI, pile Docker, Terraform, gabarits pfSense | fichiers fournis (dont pile enclave `docker-compose.enclave.yml` + scripts bootstrap/vérification) — **ni `apply` ni `compose up` exécutés ici** |
@@ -226,6 +226,7 @@ connecté il est remplacé par l'état de santé de l'API.
 * [docs/VERIFICATION.md](docs/VERIFICATION.md) — journal de vérification (commandes + résultats réels)
 * [docs/C3PAO-READINESS-SUMMARY.md](docs/C3PAO-READINESS-SUMMARY.md) — synthèse de préparation C3PAO (comptabilité des 110 pratiques, bundle d'artefacts)
 * [docs/DGSSI-HOMOLOGATION-COVER-SHEET.md](docs/DGSSI-HOMOLOGATION-COVER-SHEET.md) — fiche de synthèse homologation SSI (Loi 05-20 / DNSSI, correspondance provisoire assumée)
+* [docs/OPERATIONS-GOVERNANCE.md](docs/OPERATIONS-GOVERNANCE.md) — four-eyes POA&M/attestations, import CVE→POA&M, alerting webhook/SMTP, preuve de sauvegarde quotidienne
 * [docs/SECURITE-DEPENDANCES.md](docs/SECURITE-DEPENDANCES.md) — audit des dépendances et revue d'un patch externe
 * [docs/SECRETS.md](docs/SECRETS.md) — gestion et rotation des secrets (backend, workers, postes)
 * [docs/CODE-SCANNING.md](docs/CODE-SCANNING.md) — traitement des alertes CodeQL et Dependabot (corrections, motifs enregistrés)
@@ -249,13 +250,13 @@ npm run build:full                             # export mono-fichier (frontend/d
 npm run verify:powershell                      # nécessite PowerShell 7 (parse des scripts .ps1)
 ```
 
-Résultats mesurés le 2026-12-28 (v2.8.0, environnement de build, Node 22.24.0) :
+Résultats mesurés le 2026-12-28 (v2.9.0, environnement de build, Node 22.24.0) :
 
 ```
 JSON valides : 46 · XML équilibrés : 5 · YAML sans tabulation : 10 · Binaires conformes : 2
 typecheck : 0 erreur (backend, frontend, 3 workers)
-tests unitaires : 118 pass / 0 fail
-export mono-fichier : 1 141,38 kB (gzip 346,89 kB)
+tests unitaires : 140 pass / 0 fail
+export mono-fichier : 1 151,24 kB (gzip 348,92 kB)
 npm audit : 0 vulnérabilité
 ```
 

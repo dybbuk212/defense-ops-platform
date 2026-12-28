@@ -9,6 +9,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiGet, apiPost, ApiError } from '../../lib/api';
+import { useAuth } from '../../hooks/useAuth';
 import { fmtDate } from '../../lib/format';
 import { Card } from '../../components/ui/Card';
 
@@ -39,6 +40,8 @@ interface AttestationRow {
   attestedAt: string;
   expiresAt: string;
   revokedAt: string | null;
+  approvalStatus: string;
+  approvedBy: string | null;
   active: boolean;
 }
 
@@ -64,6 +67,7 @@ async function hashLocalFile(file: File): Promise<string> {
 
 export function AttestationCrosswalkPanel() {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
   const [practiceId, setPracticeId] = useState('PE.L2-3.10.1');
   const [title, setTitle] = useState('');
   const [type, setType] = useState<(typeof TYPES)[number]>('policy_sop');
@@ -74,6 +78,8 @@ export function AttestationCrosswalkPanel() {
   const [filter, setFilter] = useState('');
   const [revokeId, setRevokeId] = useState<string | null>(null);
   const [revokeReason, setRevokeReason] = useState('');
+  const [rejectAttId, setRejectAttId] = useState<string | null>(null);
+  const [rejectAttReason, setRejectAttReason] = useState('');
   const [done, setDone] = useState<string | null>(null);
 
   const readiness = useQuery({ queryKey: ['attestations-readiness'], queryFn: () => apiGet<Readiness>('/audit/readiness') });
@@ -97,7 +103,7 @@ export function AttestationCrosswalkPanel() {
         validDays,
       }),
     onSuccess: () => {
-      setDone(`Attestation enregistrée pour ${practiceId.trim().toUpperCase()} (valide ${validDays} jours).`);
+      setDone(`Attestation enregistrée pour ${practiceId.trim().toUpperCase()} (valide ${validDays} jours) — en attente d'approbation par un second opérateur (four-eyes).`);
       setSha256('');
       setNotes('');
       invalidate();
@@ -110,6 +116,24 @@ export function AttestationCrosswalkPanel() {
       setRevokeId(null);
       setRevokeReason('');
       setDone('Attestation révoquée.');
+      invalidate();
+    },
+  });
+
+  const approve = useMutation({
+    mutationFn: (id: string) => apiPost(`/audit/attestations/${id}/approve`, {}),
+    onSuccess: () => {
+      setDone('Attestation approuvée par un second opérateur (four-eyes) : elle compte désormais dans la couverture.');
+      invalidate();
+    },
+  });
+
+  const rejectAtt = useMutation({
+    mutationFn: (id: string) => apiPost(`/audit/attestations/${id}/reject`, { reason: rejectAttReason.trim() }),
+    onSuccess: () => {
+      setRejectAttId(null);
+      setRejectAttReason('');
+      setDone('Attestation rejetée : elle ne compte pas dans la couverture.');
       invalidate();
     },
   });
@@ -198,9 +222,24 @@ export function AttestationCrosswalkPanel() {
                   <span className="font-mono text-steel-100">{a.practiceId}</span> — {a.artifactTitle}
                   <span className="block text-steel-500">
                     expire le {fmtDate(a.expiresAt)} · par {a.attestedBy} ·{' '}
-                    {a.revokedAt ? <span className="text-rose-300">révoquée</span> : a.active ? <span className="text-emerald-300">active</span> : <span className="text-amber-300">expirée</span>}
+                    {a.revokedAt ? <span className="text-rose-300">révoquée</span> : a.approvalStatus === 'pending_approval' ? <span className="text-amber-300">en attente d'approbation</span> : a.approvalStatus === 'rejected' ? <span className="text-rose-300">rejetée</span> : a.active ? <span className="text-emerald-300">active</span> : <span className="text-amber-300">expirée</span>}
                   </span>
                 </span>
+                {a.approvalStatus === 'pending_approval' && !a.revokedAt && (
+                  user?.email?.toLowerCase() === a.attestedBy.toLowerCase() ? (
+                    <span className="text-steel-500">second approbateur requis</span>
+                  ) : rejectAttId !== a.id ? (
+                    <span className="flex items-center gap-2">
+                      <button type="button" className="text-emerald-300 hover:underline disabled:opacity-40" disabled={approve.isPending} onClick={() => approve.mutate(a.id)}>Approuver</button>
+                      <button type="button" className="text-rose-300 hover:underline" onClick={() => setRejectAttId(a.id)}>Rejeter</button>
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-1">
+                      <input className="w-44 rounded border border-night-600 bg-night-800 px-2 py-1" placeholder="Motif du rejet (≥ 15 car.)" value={rejectAttReason} onChange={(e) => setRejectAttReason(e.target.value)} aria-label="Motif du rejet" />
+                      <button type="button" className="text-rose-300 hover:underline disabled:opacity-40" disabled={rejectAttReason.trim().length < 15 || rejectAtt.isPending} onClick={() => rejectAtt.mutate(a.id)}>Confirmer le rejet</button>
+                    </span>
+                  )
+                )}
                 {a.active && revokeId !== a.id && (
                   <button type="button" className="text-rose-300 hover:underline" onClick={() => setRevokeId(a.id)}>Révoquer</button>
                 )}
@@ -221,6 +260,8 @@ export function AttestationCrosswalkPanel() {
             ))}
           </ul>
           {revoke.isError && <p className="mt-2 text-xs text-rose-300">{errText(revoke.error)}</p>}
+          {approve.isError && <p className="mt-2 text-xs text-rose-300">{errText(approve.error)}</p>}
+          {rejectAtt.isError && <p className="mt-2 text-xs text-rose-300">{errText(rejectAtt.error)}</p>}
         </div>
       </Card>
 

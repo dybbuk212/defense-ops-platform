@@ -23,6 +23,7 @@ import { loadConfig } from '../../config/index.js';
 import { append } from '../../services/audit-chain.service.js';
 import { sha256Hex } from '../../services/crypto.service.js';
 import { childLogger } from '../../services/logger.js';
+import { normalizeActor, SEPARATION_CODE, PROPOSAL_REQUIRED_CODE } from './four-eyes.policy.js';
 
 const log = childLogger('audit-governance');
 
@@ -169,7 +170,13 @@ export async function closePoamWithVerification(input: ClosePoamInput): Promise<
     control_id: string | null;
     status: string;
     opened_at: string;
-  }>(`SELECT id, control_id, status, opened_at FROM poam_items WHERE id = $1`, [input.poamId]);
+    proposed_by: string | null;
+    proposed_justification: string | null;
+  }>(
+    `SELECT id, control_id, status, opened_at, proposed_by, proposed_justification
+       FROM poam_items WHERE id = $1`,
+    [input.poamId],
+  );
   const poam = poamRes.rows[0];
   if (!poam) {
     throw Object.assign(new Error(`POA&M introuvable : ${input.poamId}`), {
@@ -230,6 +237,49 @@ export async function closePoamWithVerification(input: ClosePoamInput): Promise<
     );
   }
 
+  // Four-eyes (2.9.0, AC.L2-3.1.4) : une acceptation de risque n'est plus
+  // une décision solitaire. Elle exige une proposition préalable
+  // (POST /poam/:id/propose-acceptance) approuvée par un SECOND opérateur ;
+  // la justification retenue est celle du proposant. La voie technique
+  // (PASS frais) reste ouverte à un seul opérateur : preuve automatisée,
+  // pas jugement humain.
+  let effectiveJustification = justification;
+  if (decision.closureType === 'risk_acceptance') {
+    if (!poam.proposed_by) {
+      await append({
+        actor: input.actorEmail,
+        action: 'poam.close.rejected',
+        target: poam.id,
+        payload: { controlId: poam.control_id, reason: PROPOSAL_REQUIRED_CODE },
+      }).catch(() => undefined);
+      throw Object.assign(
+        new Error(
+          `Acceptation de risque refusée pour ${poam.id} : aucune proposition enregistrée. ` +
+            `Un opérateur propose d'abord l'acceptation (POST /api/audit/poam/${poam.id}/propose-acceptance, ` +
+            `justification ≥ 20 caractères), un second opérateur distinct l'approuve ` +
+            `(POST /api/audit/poam/${poam.id}/approve-acceptance) — séparation des tâches AC.L2-3.1.4.`,
+        ),
+        { statusCode: 409, code: PROPOSAL_REQUIRED_CODE },
+      );
+    }
+    if (normalizeActor(poam.proposed_by) === normalizeActor(input.actorEmail)) {
+      await append({
+        actor: input.actorEmail,
+        action: 'poam.risk_acceptance.self_approval_blocked',
+        target: poam.id,
+        payload: { controlId: poam.control_id, proposedBy: poam.proposed_by },
+      }).catch(() => undefined);
+      throw Object.assign(
+        new Error(
+          `Violation de la séparation des tâches (AC.L2-3.1.4) : ${poam.proposed_by} a proposé ` +
+            `cette acceptation de risque et ne peut pas l'approuver. Un second opérateur doit intervenir.`,
+        ),
+        { statusCode: 403, code: SEPARATION_CODE },
+      );
+    }
+    effectiveJustification = (poam.proposed_justification ?? '').trim();
+  }
+
   const closedAt = new Date().toISOString();
   const updated = await query<{ id: string }>(
     `UPDATE poam_items
@@ -247,7 +297,7 @@ export async function closePoamWithVerification(input: ClosePoamInput): Promise<
       closedAt.slice(0, 10),
       decision.verifiedByResultId,
       decision.closureType,
-      justification ||
+      effectiveJustification ||
         `Vérifié automatiquement par résultat d'audit PASS (assessment_result ${decision.verifiedByResultId})`,
       input.actorEmail,
       closedAt,
@@ -267,8 +317,9 @@ export async function closePoamWithVerification(input: ClosePoamInput): Promise<
     payload: {
       controlId: poam.control_id,
       closureType: decision.closureType,
+      proposedBy: poam.proposed_by,
       verifiedByResultId: decision.verifiedByResultId,
-      justificationSha256: justification ? sha256Hex(justification).slice(0, 16) : null,
+      justificationSha256: effectiveJustification ? sha256Hex(effectiveJustification).slice(0, 16) : null,
     },
   });
 
