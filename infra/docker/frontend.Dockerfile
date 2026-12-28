@@ -12,7 +12,7 @@ RUN npm ci -w @defensecompliance/frontend
 COPY frontend ./frontend
 RUN npm run build -w @defensecompliance/frontend
 
-FROM nginx:1.27-alpine
+FROM nginx:1.31-alpine
 COPY --from=build /app/frontend/dist /usr/share/nginx/html
 COPY infra/docker/nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 8080
