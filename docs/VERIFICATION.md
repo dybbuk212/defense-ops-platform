@@ -274,3 +274,32 @@ cet environnement (migrate jest de syntaxe via le runner habituel uniquement) �
 à appliquer sur l'enclave cible (`npm run migrate`) avant usage des nouveaux
 endpoints. Les identifiants DNSSI du seed 007 sont provisoires (revue
 externe, non vérifiés contre le référentiel DGSSI officiel).
+
+
+## Addendum 2.8.0 (2026-12-28) — enclave complète & import JSON direct
+
+Exécuté dans l'environnement de build (Node 22.24.0) :
+
+| Vérification | Résultat |
+|---|---|
+| `npm run typecheck` (5 workspaces) | **0 erreur** |
+| `npm test` (unitaire) | **118 pass / 0 fail** (+4 `audit-import-bundle` : normalisation FAIL→FAILED, validation pure, schéma HTTP) |
+| `node tools/verify-configs.mjs` | JSON 46 · XML 5 · **YAML 10** (compose enclave ajouté) · binaires 2 |
+| Parse YAML `docker-compose.enclave.yml` | OK (7 services) |
+| `bash -n tools/bootstrap-enclave.sh tools/verify-live-enclave.sh` | OK |
+| Parse PowerShell 7.4.6 (téléchargé pour l'occasion ; le `verify:powershell` npm casse son quoting sous `sh`, parse direct utilisé) | **5/5 scripts PARSE OK**, dont le nouveau `Invoke-LiveAuditSmokeTest.ps1` (1 972 jetons) |
+| Conversion smoke test (pwsh, preuve synthétique, `-SkipImport`) | OK — dernier enregistrement par contrôle gagnant, `FAIL→FAILED`, `GeneratedAt` brut préservé, POA&M préfixés du runId ; bundle produit **validé par le schéma zod et `validateDerivedBundle`** côté backend |
+| `npm run build:full -w @defensecompliance/frontend` | OK — 1 141,38 kB (gzip 346,89 kB) |
+| Smoke API (port 4100) | health `2.8.0` dégradé (sans base, comme avant) ; `POST /api/audit/import-bundle` sans jeton → 401 ; les 3 jobs 2.7.0 présents au démarrage |
+| Identifiants CodeQL revérifiés (codeql.github.com) | `js/http-to-file-access` ✅ 200 (corrige §8.2), `js/file-access-to-http` ✅, `js/sql-injection` ✅, `js/missing-token-validation` ✅ ; `js/ldap-injection` ❌ 404, `js/missing-csrf-middleware` ❌ 404 |
+
+Non exécuté (inchangé, cible requise) : `docker compose up` de la pile
+enclave et le bootstrap complet (ni Docker ni PostgreSQL dans cet
+environnement — les migrations 006/007/008 restent à appliquer sur la
+cible), l'exécution MeraglimFSO sur Windows (`-Mode Audit`) et l'import
+live de sa preuve, les intégrations Wazuh/pfSense/AD/WinRM/Velociraptor,
+et les classements d'alertes CodeQL #44–#59 côté GitHub (runbook §8.3).
+Deux bugs réels du script PowerShell ont été trouvés et corrigés pendant
+cette passe grâce au test runtime : collision avec la variable automatique
+`$PID` et conversion `List[object]` → `ToArray()` ; plus la préservation du
+`GeneratedAt` brut (ConvertFrom-Json convertit les dates ISO en DateTime).

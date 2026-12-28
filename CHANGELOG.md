@@ -3,6 +3,15 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ·
 Versionnage sémantique.
 
+## [2.8.0] — 2026-12-28
+### Enclave complète : déploiement, vérification live, dernier CodeQL
+- **Pile enclave mono-instance** : `infra/docker/docker-compose.enclave.yml` (PostgreSQL 17, API, UI, Ollama en réseau interne, Suricata + shipper eve HMAC sur l'image dédiée tshark, Velociraptor ; API/UI en loopback uniquement), `tools/bootstrap-enclave.sh` (secrets 32 octets, `.env` chmod 600, migrations + seed avant le premier démarrage, pull du modèle ; identifiants d'intégration laissés vides = non configurés plutôt qu'inventés) et `tools/verify-live-enclave.sh` (santé/chaîne, HMAC Suricata sur JSON canonique, Ollama, OSCAL 1.1.3, readiness CMMC↔DNSSI, bloc Markdown horodaté). **Non exécutés dans l'environnement de build** (ni Docker ni PostgreSQL) — preuves live à produire sur la cible.
+- **Import d'audit JSON direct** : nouveau `POST /api/audit/import-bundle` (même transaction et mêmes idempotences que l'import par dossier, garde MFA `audit:write`) ; validation pure `validateDerivedBundle` exportée, normalisation MeraglimFSO `FAIL → FAILED`. Le script `scripts/deploy/Invoke-LiveAuditSmokeTest.ps1` lance MeraglimFSO en mode Audit (processus séparé), convertit le `evidence-<ts>.json` en bundle dérivé et le POSTe à l'API — testé hors Windows (pwsh Linux : parse des 5 scripts .ps1 OK, conversion + validation backend d'un bundle synthétique OK). L'import par dossier (`POST /api/audit/import {dir}`) est inchangé.
+- **CodeQL** : `js/http-to-file-access` confirmé (200 sur codeql.github.com, corrige la §8.2) ; exclusions ajoutées pour #47 et #59 dans `codeql-config.yml` ; `js/sql-injection` volontairement **non exclue** (les alertes LDAP #44/#45 se classent dans l'UI, runbook §8.3 de `docs/CODE-SCANNING.md`). Les classements GitHub restent une action du mainteneur.
+- **Documents d'assesseur** : `docs/C3PAO-READINESS-SUMMARY.md` (comptabilité honnête des 110 pratiques : technique ∪ organisationnel, restantes explicites) et `docs/DGSSI-HOMOLOGATION-COVER-SHEET.md` (fiche Loi 05-20/DNSSI, correspondance provisoire assumée, équivalence crypto `partial`).
+- **README** : compteurs synchronisés (118 tests unitaires, YAML 10, bundle 1 141,38 kB), liens vers les deux documents.
+- Tests : suite `audit-import-bundle` (+4) → 118/118 ; typecheck 5 workspaces à 0 ; `verify:configs` cohérent ; smoke API health `2.8.0` (mode dégradé sans base, comme précédemment).
+
 ## [2.7.0] — 2026-12-28
 ### Gouvernance métier en boucle fermée
 - **Gate de re-test POA&M** (migration 006) : `Closed` refusé (409 `POAM_RETEST_REQUIRED`, journalisé) sans PASS technique frais postérieur à l'ouverture ou acceptation de risque justifiée ≥ 20 car. ; garde aussi dans le patch générique. Preuve rattachée (`verified_by_assessment_result_id`, `closure_type`, `closed_by`).

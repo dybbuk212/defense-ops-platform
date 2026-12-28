@@ -23,5 +23,6 @@ auditRouter.post('/attestations/:id/revoke', authorize('audit:write'), validate(
 auditRouter.get('/readiness', authorize('audit:read'), asyncH(ctrl.getReadiness));
 auditRouter.get('/crosswalk', authorize('audit:read'), asyncH(ctrl.getCrosswalk));
 auditRouter.post('/import', authorize('audit:write'), validate(ctrl.schemas.importBody), asyncH(ctrl.postImport));
+auditRouter.post('/import-bundle', authorize('audit:write'), validate(ctrl.schemas.importBundleBody), asyncH(ctrl.postImportBundle));
 auditRouter.get('/chain', authorize('audit:read'), asyncH(ctrl.getChain));
 auditRouter.post('/chain/anchor', authorize('audit:write'), asyncH(ctrl.postAnchor));

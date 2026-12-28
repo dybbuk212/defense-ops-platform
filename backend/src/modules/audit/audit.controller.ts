@@ -21,6 +21,42 @@ const importBody = z.object({
   dir: z.string().min(1).max(500).default('./examples/derived'),
 });
 
+// Bundle dérivé posté en JSON (poste Windows sans accès au système de
+// fichiers de l'API — voir scripts/deploy/Invoke-LiveAuditSmokeTest.ps1 qui
+// convertit le evidence-<ts>.json de MeraglimFSO). Mêmes bornes que la
+// validation pure du service (validateDerivedBundle) ; le corps reste sous
+// la limite express.json (2 Mo) de app.ts.
+const derivedRecord = z.record(z.string(), z.unknown());
+const importBundleBody = z.object({
+  controls: z.object({
+    runId: z.string().min(1).max(64),
+    host: z.string().min(1).max(255),
+    controls: z.array(derivedRecord).min(1).max(500),
+  }),
+  practices: z
+    .object({ practices: z.array(derivedRecord).max(200) })
+    .default({ practices: [] }),
+  runs: z.object({
+    runs: z
+      .array(
+        z.object({
+          runId: z.string().min(1).max(64),
+          host: z.string().min(1).max(255),
+          mode: z.string().min(1).max(32),
+          profile: z.string().min(1).max(64),
+          scriptVersion: z.string().max(64).optional(),
+          generatedAt: z.string().min(1).max(64),
+          score: z.unknown().optional(),
+        }),
+      )
+      .min(1)
+      .max(10),
+  }),
+  poam: z
+    .object({ items: z.array(derivedRecord).max(500) })
+    .default({ items: [] }),
+});
+
 const attestationCreate = z.object({
   practiceId: z.string().min(1).max(32),
   artifactTitle: z.string().min(1).max(255),
@@ -135,6 +171,13 @@ export async function postImport(req: Request, res: Response): Promise<void> {
   res.status(201).json({ imported: summaries.length, summaries });
 }
 
+/** POST /api/audit/import-bundle — bundle JSON direct (MFA via audit:write). */
+export async function postImportBundle(req: Request, res: Response): Promise<void> {
+  const bundle = req.body as unknown as service.DerivedBundle;
+  const summaries = await service.importDerivedBundle(bundle, req.user?.email ?? 'system');
+  res.status(201).json({ imported: summaries.length, summaries });
+}
+
 export async function getChain(_req: Request, res: Response): Promise<void> {
   const limit = Number(_req.query['limit'] ?? 0);
   res.json(await verify(Number.isFinite(limit) ? limit : 0));
@@ -149,4 +192,4 @@ export function reloadConfig(): void {
   resetConfigCache();
 }
 
-export const schemas = { poamPatch, importBody, attestationCreate, revokeAttestation };
+export const schemas = { poamPatch, importBody, importBundleBody, attestationCreate, revokeAttestation };

@@ -249,43 +249,118 @@ export interface DerivedBundle {
   poam: { items: Array<Record<string, unknown>> };
 }
 
-/**
- * Importe un bundle `examples/derived/*.json` (sortie du pipeline existant).
- * Rejoue les mêmes vérifications qu'un auditeur : hash des fichiers,
- * idempotence, refus des résultats inconnus.
+/*
+ * Import de bundles dérivés : mêmes vérifications qu'un auditeur (validation,
+ * hash des preuves, idempotence par runId, refus des résultats inconnus),
+ * que le bundle vienne d'un dossier confiné ou d'un POST JSON.
  */
-export async function importDerived(dir: string, actor: string): Promise<ImportSummary[]> {
-  // `dir` vient du corps de la requête : il est confiné à la racine d'import.
-  const safeDir = resolveInsideRoot(cfg.AUDIT_IMPORT_ROOT, dir);
-  // Double confinement : le dossier puis le fichier nommé, même si les noms
-  // sont aujourd'hui des littéraux (aucun sink de chemin non vérifié).
-  const read = async (name: string): Promise<unknown> => {
-    const file = resolveInsideRoot(safeDir, name);
-    // Barrière au point d'usage : le fichier lu reste sous le dossier importé.
-    const root = resolve(safeDir);
-    if (!file.startsWith(root + sep)) throw new Error(`fichier hors du dossier importé : ${name}`);
-    // `file` vient de resolveInsideRoot(safeDir, name) + garde startsWith ci-dessus ; noms = littéraux du code.
-    // codeql[js/path-injection]
-    return JSON.parse(await readFile(file, 'utf8')); // codeql[js/path-injection]
-  };
-  const bundle: DerivedBundle = {
-    controls: (await read('controls.json')) as DerivedBundle['controls'],
-    practices: (await read('practices.json')) as DerivedBundle['practices'],
-    runs: (await read('runs.json')) as DerivedBundle['runs'],
-    poam: (await read('poam.json')) as DerivedBundle['poam'],
-  };
-  const summaries: ImportSummary[] = [];
+const DERIVED_RESULTS = ['PASS', 'WOULD_CHANGE', 'APPLIED', 'FAILED', 'SKIPPED'] as const;
 
-  for (const control of bundle.controls.controls as Array<Record<string, unknown>>) {
-    if (!control['ControlId']) throw new Error('contrôle sans ControlId — import refusé');
+/**
+ * Normalise un résultat de contrôle : MeraglimFSO émet « FAIL », le schéma
+ * stocke « FAILED » (CHECK de migration 002). Fonction pure, testée.
+ */
+export function normalizeDerivedResult(raw: unknown): string {
+  const result = String(raw ?? '').trim().toUpperCase();
+  return result === 'FAIL' ? 'FAILED' : result;
+}
+
+function requiredText(value: unknown): string {
+  return value === null || value === undefined ? '' : String(value).trim();
+}
+
+/**
+ * Validation pure d'un bundle dérivé (contrôles + pratiques + exécutions +
+ * POA&M), avant toute écriture : ControlId présent, résultat connu après
+ * normalisation, exécution datée et complète. Utilisée par l'import par
+ * dossier (fichiers) comme par l'import JSON direct (postes Windows).
+ */
+export function validateDerivedBundle(bundle: DerivedBundle): void {
+  const controls = bundle?.controls?.controls;
+  if (!Array.isArray(controls) || controls.length === 0 || controls.length > 500) {
+    throw new Error('bundle invalide : controls.controls doit contenir 1 à 500 contrôles');
   }
+  for (const control of controls) {
+    if (!requiredText(control['ControlId'])) {
+      throw new Error('contrôle sans ControlId — import refusé');
+    }
+    const result = normalizeDerivedResult(control['Result']);
+    if (!(DERIVED_RESULTS as readonly string[]).includes(result)) {
+      throw new Error(`résultat inconnu « ${String(control['Result'])} » pour ${requiredText(control['ControlId'])}`);
+    }
+  }
+  const runs = bundle?.runs?.runs;
+  if (!Array.isArray(runs) || runs.length === 0 || runs.length > 10) {
+    throw new Error('bundle invalide : runs.runs doit contenir 1 à 10 exécutions');
+  }
+  for (const run of runs) {
+    for (const field of ['runId', 'host', 'mode', 'profile', 'generatedAt'] as const) {
+      if (!requiredText(run[field])) {
+        throw new Error(`exécution sans ${field} — import refusé`);
+      }
+    }
+    if (Number.isNaN(Date.parse(requiredText(run['generatedAt'])))) {
+      throw new Error(`generatedAt invalide pour l’exécution ${requiredText(run['runId'])}`);
+    }
+  }
+  const practices = bundle?.practices?.practices;
+  if (!Array.isArray(practices) || practices.length > 200) {
+    throw new Error('bundle invalide : practices.practices doit être un tableau (0 à 200 entrées)');
+  }
+  for (const practice of practices) {
+    if (!requiredText(practice['CmmcPractice']) || !requiredText(practice['Requirement'])) {
+      throw new Error('pratique sans CmmcPractice/Requirement — import refusé');
+    }
+  }
+  const items = bundle?.poam?.items;
+  if (!Array.isArray(items) || items.length > 500) {
+    throw new Error('bundle invalide : poam.items doit être un tableau (0 à 500 entrées)');
+  }
+  for (const item of items) {
+    if (!requiredText(item['id']) || !requiredText(item['weakness'])) {
+      throw new Error('élément POA&M sans id/weakness — import refusé');
+    }
+    if (item['dueDays'] !== undefined) {
+      const dueDays = Number(item['dueDays']);
+      if (!Number.isFinite(dueDays) || dueDays < 1 || dueDays > 3650) {
+        throw new Error(`dueDays invalide pour l’élément POA&M ${requiredText(item['id'])}`);
+      }
+    }
+  }
+}
+
+interface DerivedImportOrigin {
+  /** Libellé porté par la réponse, le journal d'audit et les logs. */
+  label: string;
+  /** Valeur stockée dans assessments.source_file. */
+  assessmentSourceFile: string;
+  /** Nom de fichier enregistré dans evidence_files. */
+  evidenceFilename: string;
+  /** sourceFile des résumés « exécution déjà importée ». */
+  duplicateSourceFile: string;
+}
+
+/**
+ * Cœur d'import d'un bundle dérivé, partagé par les deux portes d'entrée :
+ * dossier confiné sous AUDIT_IMPORT_ROOT (import historique, inchangé) et
+ * JSON direct posté par le poste Windows (script de smoke). Mêmes
+ * vérifications qu'un auditeur : validation, hash des preuves, idempotence
+ * par runId, refus des résultats inconnus — transaction unique.
+ */
+async function insertDerivedBundle(
+  bundle: DerivedBundle,
+  actor: string,
+  origin: DerivedImportOrigin,
+): Promise<ImportSummary[]> {
+  validateDerivedBundle(bundle);
+  const summaries: ImportSummary[] = [];
 
   await withTransaction(async (client) => {
     for (const run of bundle.runs.runs as Array<Record<string, unknown>>) {
       const runId = String(run['runId']);
       const duplicate = await client.query('SELECT 1 FROM assessments WHERE run_id = $1', [runId]);
       if (duplicate.rowCount && duplicate.rowCount > 0) {
-        summaries.push({ runId, controls: 0, practices: 0, poam: 0, duplicates: 1, sourceFile: 'runs.json' });
+        summaries.push({ runId, controls: 0, practices: 0, poam: 0, duplicates: 1, sourceFile: origin.duplicateSourceFile });
         continue;
       }
       await client.query(
@@ -300,21 +375,18 @@ export async function importDerived(dir: string, actor: string): Promise<ImportS
           String(run['generatedAt']),
           actor,
           JSON.stringify(run['score'] ?? {}),
-          resolveInsideRoot(safeDir, 'runs.json'),
+          origin.assessmentSourceFile,
         ],
       );
 
       let inserted = 0;
       for (const c of bundle.controls.controls as Array<Record<string, unknown>>) {
-        const result = String(c['Result']);
-        if (!['PASS', 'WOULD_CHANGE', 'APPLIED', 'FAILED', 'SKIPPED'].includes(result)) {
-          throw new Error(`résultat inconnu « ${result} » pour ${String(c['ControlId'])}`);
-        }
+        const result = normalizeDerivedResult(c['Result']);
         await client.query(
           `INSERT INTO controls (control_id, phase, title, severity, cis, nist, nist_800_171, cmmc)
            VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
            ON CONFLICT (control_id) DO UPDATE SET title = EXCLUDED.title, cmmc = EXCLUDED.cmmc`,
-          [c['ControlId'], c['Phase'], c['Title'], c['Severity'], c['Cis'] ?? null, c['Nist'] ?? null, c['Nist800171'] ?? null, c['Cmmc'] ?? ''],
+          [c['ControlId'], c['Phase'], c['Title'], c['Severity'] ?? 'Medium', c['Cis'] ?? null, c['Nist'] ?? null, c['Nist800171'] ?? null, c['Cmmc'] ?? ''],
         );
         await client.query(
           `INSERT INTO assessment_results (run_id, control_id, result, previous, current, detail, severity)
@@ -351,21 +423,68 @@ export async function importDerived(dir: string, actor: string): Promise<ImportS
       await client.query(
         `INSERT INTO evidence_files (run_id, filename, sha256, bytes, kind, collected_at)
          VALUES ($1,$2,$3,$4,'evidence',now()) ON CONFLICT (sha256, filename) DO NOTHING`,
-        [runId, basename(dir), hash, Buffer.byteLength(JSON.stringify(bundle))],
+        [runId, origin.evidenceFilename, hash, Buffer.byteLength(JSON.stringify(bundle))],
       );
 
-      summaries.push({ runId, controls: inserted, practices: practiceCount, poam: poamCount, duplicates: 0, sourceFile: dir });
+      summaries.push({ runId, controls: inserted, practices: practiceCount, poam: poamCount, duplicates: 0, sourceFile: origin.label });
     }
   });
 
-  await append({ actor, action: 'audit.import', payload: { dir, summaries } });
+  await append({ actor, action: 'audit.import', payload: { dir: origin.label, summaries } });
   await publish({
     severity: 'info',
     title: `Import d’audit terminé (${summaries.length} exécution(s))`,
     body: summaries.map((s) => `${s.runId}: ${s.controls} contrôles, ${s.poam} POA&M`).join(' | '),
   });
-  log.info('import terminé', { dir, summaries });
+  log.info('import terminé', { dir: origin.label, summaries });
   return summaries;
+}
+
+/**
+ * Importe un bundle dérivé posté en JSON (poste Windows : le script de smoke
+ * convertit le `evidence-<ts>.json` de MeraglimFSO en bundle puis le POSTe
+ * ici — le poste n'a pas accès au système de fichiers de l'API). Même
+ * transaction, mêmes idempotences que l'import par dossier.
+ */
+export async function importDerivedBundle(bundle: DerivedBundle, actor: string): Promise<ImportSummary[]> {
+  return insertDerivedBundle(bundle, actor, {
+    label: 'import-bundle',
+    assessmentSourceFile: 'import-bundle',
+    evidenceFilename: 'audit-import-bundle.json',
+    duplicateSourceFile: 'import-bundle',
+  });
+}
+
+/**
+ * Importe un bundle `examples/derived/*.json` (sortie du pipeline existant)
+ * depuis un dossier confiné sous AUDIT_IMPORT_ROOT.
+ */
+export async function importDerived(dir: string, actor: string): Promise<ImportSummary[]> {
+  // `dir` vient du corps de la requête : il est confiné à la racine d'import.
+  const safeDir = resolveInsideRoot(cfg.AUDIT_IMPORT_ROOT, dir);
+  // Double confinement : le dossier puis le fichier nommé, même si les noms
+  // sont aujourd'hui des littéraux (aucun sink de chemin non vérifié).
+  const read = async (name: string): Promise<unknown> => {
+    const file = resolveInsideRoot(safeDir, name);
+    // Barrière au point d'usage : le fichier lu reste sous le dossier importé.
+    const root = resolve(safeDir);
+    if (!file.startsWith(root + sep)) throw new Error(`fichier hors du dossier importé : ${name}`);
+    // `file` vient de resolveInsideRoot(safeDir, name) + garde startsWith ci-dessus ; noms = littéraux du code.
+    // codeql[js/path-injection]
+    return JSON.parse(await readFile(file, 'utf8')); // codeql[js/path-injection]
+  };
+  const bundle: DerivedBundle = {
+    controls: (await read('controls.json')) as DerivedBundle['controls'],
+    practices: (await read('practices.json')) as DerivedBundle['practices'],
+    runs: (await read('runs.json')) as DerivedBundle['runs'],
+    poam: (await read('poam.json')) as DerivedBundle['poam'],
+  };
+  return insertDerivedBundle(bundle, actor, {
+    label: dir,
+    assessmentSourceFile: resolveInsideRoot(safeDir, 'runs.json'),
+    evidenceFilename: basename(dir),
+    duplicateSourceFile: 'runs.json',
+  });
 }
 
 export async function listPoam(status?: PoamStatus): Promise<PoamItem[]> {

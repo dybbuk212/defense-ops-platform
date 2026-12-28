@@ -333,3 +333,57 @@ Reste, pour solder #56/#58/#59 côté GitHub : le scan doit honorer les
 suppressions (pack `AlertSuppression.ql` du workflow avancé) et les
 `query-filters` — autrement dit la désactivation du **Default setup** déjà
 signalée en §8.1. Les corrections de code, elles, sont en place et testées.
+
+
+### 8.3 Addendum 2.8.0 — `js/http-to-file-access` confirmé, reste #44/#45/#47/#59
+
+État rapporté par le mainteneur après la 2.7.0 : **#56 fermée**, restent
+ouvertes **#44, #45, #47, #59** (onglet *Security*). Les identifiants ont été
+re-vérifiés un par un sur codeql.github.com le 2026-12-28, y compris le
+candidat écarté en §8.2 pour #47 :
+
+| Identifiant | Existe ? | Conséquence |
+|---|---|---|
+| `js/http-to-file-access` | ✅ 200 | **C'est la requête derrière #47** (« HTTP data written to a file »). La ligne « aucun candidat confirmé » de la §8.2 est corrigée : les guesses testés alors (`js-network-to-file`, etc.) n'étaient pas le bon nom. |
+| `js/file-access-to-http` | ✅ 200 | Requête de #59 (sinks `http.ts`), déjà documentée. |
+| `js/sql-injection` | ✅ 200 | Requête qui porte les alertes LDAP #44/#45. **Volontairement non exclue** : l'exclure aveuglerait les vraies injections SQL du reste du dépôt. |
+| `js/missing-token-validation` | ✅ 200 | #56 (fermée côté GitHub), exclusion déjà corrigée en 2.7.0. |
+
+Dispositions 2.8.0, dans `.github/codeql/codeql-config.yml` (motifs en place) :
+
+- **#47 (`js/http-to-file-access`) et #59 (`js/file-access-to-http`) : exclusions
+  ajoutées.** Sinks assumés de l'architecture : `http.ts` ne parle qu'à des
+  URLs configurées côté serveur (protocoles http/https en liste fermée,
+  jamais d'URL de requête entrante) et les écritures portent du contenu
+  généré côté serveur sous chemins confinés (rapports) ou des paquets OTA
+  signés Ed25519. Les suppressions locales restent en place ; l'exclusion
+  rend le motif déterministe sous scan avancé.
+- **#44/#45 (LDAP, `js/sql-injection`) : pas d'exclusion globale.** Les sinks
+  sont supprimés localement avec justification (`DN_SHAPE`,
+  `assertSafeDn`, `assertSafeFilterFragment`, échappement RFC 4515) ; si le
+  scan actif ne les honore toujours pas, le classement se fait dans l'UI
+  (runbook ci-dessous), ce qui préserve la détection SQLi partout ailleurs.
+
+**Runbook de classement UI (action mainteneur — impossible depuis
+l'environnement de build, aucun accès à l'API GitHub)** : si le *Default
+setup* est toujours actif (*Settings → Code security → Code scanning*), il
+ignore `codeql-config.yml` : le désactiver pour laisser le workflow avancé
+appliquer exclusions et suppressions, **ou** classer chaque alerte résiduelle :
+
+1. *Security → Code scanning* (`is:open branch:main`), cocher les alertes.
+2. *Dismiss alerts → Won't fix*, avec le motif du groupe :
+
+   * **#44, #45** : « False positive / mitigated at sink: assertSafeDn +
+     DN_SHAPE + assertSafeFilterFragment enforce RFC 4515 / CWE-90 validation
+     on both base/dn and filter; escapeLdapFilterValue escapes filter values
+     (backslash first). »
+   * **#47, #59** (si encore ouvertes après le prochain scan avancé) :
+     « Intentional architecture: http.ts only calls enclave-configured service
+     URLs (http/https protocol allowlist); report writes contain server-generated
+     content under resolveSafeReportPath(REPORTS_DIR) confinement; OTA writes
+     carry Ed25519-signed packages. »
+
+3. Consigner ici la date et l'auteur du classement, puis vérifier
+   *Open → 0* dans l'onglet après le scan suivant.
+
+Classement effectué le ____ par ____ (à compléter par le mainteneur).

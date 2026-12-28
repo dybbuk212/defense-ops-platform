@@ -1,0 +1,170 @@
+# Pile enclave mono-instance — une instance = une enclave CUI/DGSSI.
+#
+# Périmètre (voir README « Périmètre : appliance mono-enclave ») : cette
+# pile sert UNE enclave, avec son .env, ses secrets et ses volumes propres.
+# Elle complète infra/docker/docker-compose.yml (pile de base + profils
+# optionnels) en la rendant démarrable d'un bloc sur l'hôte cible :
+#
+#   bash tools/bootstrap-enclave.sh      # .env (secrets) + migrate/seed + up
+#   bash tools/verify-live-enclave.sh    # preuves live -> docs/VERIFICATION.md
+#
+# Frontières réseau :
+#  - api (127.0.0.1:4000) et web (127.0.0.1:8080) publiés en loopback
+#    uniquement : l'accès opérateur passe par le reverse-proxy de l'enclave
+#    ou un tunnel, jamais par Internet ;
+#  - ollama et le gRPC Velociraptor ne sont qu'exposés dans enclave_net ;
+#  - la GUI Velociraptor (agents Windows en mTLS) est liée à 127.0.0.1.
+#
+# Réserves assumées (documentées dans docs/TELEMETRY-INGESTION.md) :
+#  - FIPS : REQUIRE_FIPS_CRYPTO=true exige un Node dont OpenSSL est en mode
+#    FIPS validé sur l'hôte (--enable-fips / OPENSSL_CONF). Sinon laisser
+#    false : /api/health expose cryptoFips:false honnêtement.
+#  - Velociraptor : l'API native est gRPC/mTLS (8001), pas du HTTP JSON.
+#    Notre client attend la passerelle HTTP interne de l'enclave
+#    (POST /api/v1/CollectArtifact, GET /api/v1/FlowStatus). Sans
+#    VELOCIRAPTOR_API_URL/TOKEN configurés, la collecte réelle répond 503
+#    et le dry-run reste pleinement fonctionnel — jamais de faux succès.
+#  - Suricata tourne en network_mode host (il doit voir le trafic de
+#    l'hôte) : SURICATA_INTERFACE (.env) choisit la sonde. Monter votre
+#    suricata.yaml sur /etc/suricata/suricata.yaml:ro si vous le durcissez
+#    (commentaire dans le compose principal, profil `sensor`).
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: defense
+      POSTGRES_USER: defense
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD requis (voir .env, généré par tools/bootstrap-enclave.sh)}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U defense -d defense"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - enclave_net
+
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama_models:/root/.ollama
+    # Jamais publié sur l'hôte : joignable uniquement par le réseau enclave.
+    expose:
+      - "11434"
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks:
+      - enclave_net
+
+  velociraptor:
+    image: velociraptor/velociraptor:latest # épingler une version précise (>= 0.73) en production
+    restart: unless-stopped
+    command: ["frontend", "-v"]
+    volumes:
+      - vr_data:/velociraptor
+    ports:
+      - "127.0.0.1:8000:8000" # GUI + agents Windows (mTLS) — loopback uniquement
+    expose:
+      - "8001" # gRPC natif ; passerelle HTTP interne requise côté API (voir en-tête)
+    networks:
+      - enclave_net
+
+  suricata:
+    image: ghcr.io/jasonish/suricata:latest # épingler une version précise en production
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_NICE
+    network_mode: host
+    command: ["-c", "/etc/suricata/suricata.yaml", "-i", "${SURICATA_INTERFACE:-eth0}"]
+    volumes:
+      - suricata_logs:/var/log/suricata
+      # - /chemin/hote/suricata.yaml:/etc/suricata/suricata.yaml:ro
+
+  eve_shipper:
+    # Image dédiée du dépôt (python + tshark) : capture .pcap scopée 15 s,
+    # SHA-256 au vault, signature HMAC sur JSON canonique vers l'API.
+    build:
+      context: ../suricata
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    environment:
+      SURICATA_EVE_PATH: /var/log/suricata/eve.json
+      DEFENSE_WEBHOOK_URL: http://api:4000/api/traffic/webhooks/suricata
+      DEFENSE_WEBHOOK_SECRET: ${WEBHOOK_SECRET:?WEBHOOK_SECRET requis (voir .env)}
+      TSHARK_INTERFACE: ${SURICATA_INTERFACE:-eth0}
+      PCAP_VAULT_DIR: /var/lib/defensecompliance/pcap-vault
+    volumes:
+      - suricata_logs:/var/log/suricata:ro
+      - pcap_vault:/var/lib/defensecompliance/pcap-vault
+    networks:
+      - enclave_net
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infra/docker/backend.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - ../../.env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://defense:${POSTGRES_PASSWORD}@postgres:5432/defense
+      AI_PROVIDER: ollama
+      OLLAMA_BASE_URL: http://ollama:11434
+      WEBHOOKS_ENABLED: "true"
+      REPORTS_DIR: /app/var/reports
+      AUDIT_IMPORT_ROOT: /app/examples/derived
+    volumes:
+      - report_exports:/app/var/reports
+      # Bundle d'exemple pour POST /api/audit/import (dossier) ; l'import
+      # JSON direct (POST /api/audit/import-bundle) n'en a pas besoin.
+      - ../../examples/derived:/app/examples/derived:ro
+    ports:
+      - "127.0.0.1:4000:4000"
+    # Pas de healthcheck compose : celui de backend.Dockerfile
+    # (GET /api/health : base + chaîne d'audit valides) fait foi.
+    networks:
+      - enclave_net
+
+  web:
+    build:
+      context: ../..
+      dockerfile: infra/docker/frontend.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080" # nginx :8080 dans l'image (infra/docker/nginx.conf)
+    networks:
+      - enclave_net
+
+volumes:
+  pg_data:
+  ollama_models:
+  vr_data:
+  suricata_logs:
+  pcap_vault:
+  report_exports:
+
+networks:
+  enclave_net:
+    driver: bridge

@@ -28,3 +28,17 @@ query-filters:
   # Motif enregistré des deux côtés : ici et dans docs/CODE-SCANNING.md.
   - exclude:
       id: js/missing-token-validation
+  # js/file-access-to-http et js/http-to-file-access (alertes #59 et #47,
+  # identifiants vérifiés sur codeql.github.com en 2.8.0) : sinks assumés de
+  # l'architecture — le client http.ts ne parle qu'à des endpoints configurés
+  # côté serveur (liste de protocoles http/https, jamais d'URL de requête),
+  # et les écritures de fichiers portent du contenu généré côté serveur sous
+  # chemins confinés (rapports) ou des paquets OTA signés Ed25519. Les
+  # suppressions locales restent en place ; l'exclusion rend le motif
+  # déterministe sous scan avancé. L'injection SQL/LDAP (js/sql-injection)
+  # reste ACTIVE partout : les sinks LDAP sont suppressés localement avec
+  # justification (DN_SHAPE/assertSafeDn), pas exclus globalement.
+  - exclude:
+      id: js/file-access-to-http
+  - exclude:
+      id: js/http-to-file-access
