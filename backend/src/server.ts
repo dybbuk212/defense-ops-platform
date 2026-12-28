@@ -6,6 +6,7 @@ import { logger } from './services/logger.js';
 import * as scheduler from './services/scheduler.service.js';
 import { anchor, verify } from './services/audit-chain.service.js';
 import { expireDueIsolations } from './modules/traffic/traffic.service.js';
+import { createEveCollector, pollWazuhAlertsOnce } from './modules/webhooks/collectors.js';
 
 const cfg = loadConfig();
 const log = logger;
@@ -24,6 +25,16 @@ async function main(): Promise<void> {
 
   scheduler.registerJob('audit.anchor', 6 * 3600_000, () => anchor());
   scheduler.registerJob('traffic.expire-isolations', 60_000, () => expireDueIsolations());
+  // Collecteurs « pull » (mêmes ingestions que les webhooks) — opt-in par env.
+  if (cfg.SURICATA_EVE_PATH) {
+    const eveCollector = createEveCollector(cfg.SURICATA_EVE_PATH);
+    scheduler.registerJob('suricata.eve-collector', cfg.SURICATA_EVE_POLL_MS, () => eveCollector.pollOnce());
+    log.info('collecteur eve.json activé', { path: cfg.SURICATA_EVE_PATH });
+  }
+  if (cfg.WAZUH_ALERTS_POLL_ENABLED) {
+    scheduler.registerJob('wazuh.alerts-poll', cfg.WAZUH_ALERTS_POLL_MS, () => pollWazuhAlertsOnce());
+    log.info('polling alertes Wazuh activé', { everyMs: cfg.WAZUH_ALERTS_POLL_MS });
+  }
   scheduler.start();
 
   const app = createApp();

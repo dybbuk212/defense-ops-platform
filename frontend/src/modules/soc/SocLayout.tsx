@@ -19,7 +19,7 @@ import {
 } from "./data/socData";
 import { useAuth } from "../../hooks/useAuth";
 import { apiGet } from "../../lib/api";
-import type { Health } from "../../lib/types";
+import type { Health, Incident, SocSummary } from "../../lib/types";
 
 type MainTab = "Dashboards" | "Alarms" | "Detections" | "Cases" | "Searches" | "Reports";
 
@@ -93,6 +93,8 @@ interface SocContextValue {
   addEvidence: (evidence: string) => void;
   notify: (msg: string) => void;
   searchQuery: string;
+  /** Agrégats SOC temps réel (mode API) ; null en démo / avant chargement. */
+  socSummary: SocSummary | null;
 }
 
 const SocCtx = createContext<SocContextValue | null>(null);
@@ -102,6 +104,46 @@ export function useSoc(): SocContextValue {
   const ctx = useContext(SocCtx);
   if (!ctx) throw new Error("useSoc doit être utilisé sous <SocLayout>");
   return ctx;
+}
+
+/** Incident API réel → alerte du workbench SOC (mode réel uniquement). */
+function mapIncidentToAlert(i: Incident): AlertItem {
+  const severity =
+    i.severity === 'critical' ? 'Critical' : i.severity === 'high' ? 'High' : i.severity === 'medium' ? 'Medium' : 'Low';
+  const status: AlertStatus =
+    i.status === 'open' ? 'Open'
+    : i.status === 'investigating' ? 'In Progress'
+    : i.status === 'contained' ? 'Escalated'
+    : 'Closed';
+  const detected = new Date(i.detectedAt);
+  return {
+    id: i.id,
+    name: i.title,
+    severity,
+    status,
+    category: 'Incident API',
+    classification: i.mitre[0] ?? 'Incident',
+    srcHost: i.host ?? '—',
+    dstHost: i.host ?? '—',
+    user: i.owner ?? '—',
+    srcIp: '—',
+    countryOrigin: '—',
+    countryImpacted: '—',
+    technique: i.mitre[0] ?? '—',
+    tactic: '—',
+    tenant: 'SOC',
+    tech: 'API',
+    logSource: 'API Express',
+    application: 'Incident',
+    time: Number.isNaN(detected.getTime()) ? '--:--' : detected.toTimeString().slice(0, 5),
+    minutesAgo: Math.max(0, Math.round((Date.now() - detected.getTime()) / 60000)),
+    riskScore: severity === 'Critical' ? 95 : severity === 'High' ? 75 : severity === 'Medium' ? 50 : 25,
+    assignee: i.owner ?? '',
+    indicator: i.host ?? '—',
+    description: i.summary ?? i.title,
+    mitreId: i.mitre[0] ?? '—',
+    commandLine: '',
+  };
 }
 
 function BrandLogo() {
@@ -146,6 +188,25 @@ export function SocLayout() {
     refetchInterval: 60_000,
     retry: false,
   });
+
+  // Données réelles (mode API) : les incidents alimentent le workbench
+  // Alarmes ; /soc/summary est exposé au contexte pour les vues.
+  // En démo, le jeu du redesign est conservé tel quel.
+  const [socSummary, setSocSummary] = useState<SocSummary | null>(null);
+  useEffect(() => {
+    if (demo) return;
+    let cancelled = false;
+    apiGet<{ items: Incident[] }>("/incidents?limit=100")
+      .then((res) => {
+        if (cancelled || !res.items?.length) return;
+        setAlerts(res.items.map(mapIncidentToAlert));
+      })
+      .catch(() => undefined);
+    apiGet<SocSummary>("/soc/summary")
+      .then((res) => { if (!cancelled) setSocSummary(res); })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [demo]);
   const dashParam = searchParams.get("dash");
   const activeDash: ExportDashKey =
     dashParam === "lr" || dashParam === "sp" || dashParam === "td"
@@ -408,6 +469,7 @@ export function SocLayout() {
     addEvidence,
     notify,
     searchQuery,
+    socSummary,
   };
 
   return (

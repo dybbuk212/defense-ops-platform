@@ -3,6 +3,29 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ·
 Versionnage sémantique.
 
+## [2.4.0] — 2026-12-28
+
+* **Câblage données réelles** (mode d'emploi : `docs/WIRING-REAL-DATA.md`) :
+  - **Collecteurs « pull »** : tailer incrémental Suricata `eve.json`
+    (`SURICATA_EVE_PATH`, rotation gérée, lignes partielles relues) et
+    polling des alertes Wazuh dans l'indexer (`WAZUH_ALERTS_POLL_*`),
+    planifiés dans l'ordonnanceur existant — mêmes ingestions/déduplication
+    que les webhooks, zéro changement capteur requis.
+  - **Agrégation SOC** `GET /api/soc/summary` : totaux, alarmes par jour
+    (30 j), top alarmes/classifications/MITRE/hôtes/utilisateurs/sources/
+    entités/risque POA&M calculés depuis incidents, `traffic_events`,
+    agents et POA&M — payload au format des widgets des dashboards.
+  - **Synchronisation sortante** à la création d'incident : cas miroir
+    **DFIR-IRIS** (`IRIS_API_URL`/`IRIS_API_KEY`) et webhook **Shuffle**
+    (`SHUFFLE_WEBHOOK_URL`), best-effort et journalisés dans la chaîne
+    (`iris.sync`, `shuffle.webhook`), jamais bloquants.
+  - **Frontend (mode API réel)** : les incidents réels alimentent le
+    workbench Alarmes (mapping automatique) et `/soc/summary` est exposé
+    au contexte SOC ; en démo, le jeu du redesign est conservé tel quel.
+* Tests : +6 tests unitaires (parse eve + collecteur incrémental sur
+  fichier temporaire, bucketisation/comptage SOC, charge utile IRIS,
+  mapping Wazuh) — **68/68** au total.
+
 ## [2.3.0] — 2026-12-28
 
 * **Connecteurs de la pile 100 % auto-hébergée** (voir

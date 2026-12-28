@@ -72,6 +72,21 @@ const Env = z.object({
   WEBHOOKS_ENABLED: bool(false),
   WEBHOOK_SECRET: z.string().default('change-me-webhook-secret'),
 
+  // Collecteurs « pull » (alternatives aux webhooks, mêmes ingestions) :
+  // Suricata eve.json lu en local (fichier partagé depuis le capteur),
+  // alertes Wazuh interrogées dans l'indexer. Désactivés par défaut.
+  SURICATA_EVE_PATH: z.string().default(''),
+  SURICATA_EVE_POLL_MS: z.coerce.number().int().min(1000).default(10_000),
+  WAZUH_ALERTS_POLL_ENABLED: bool(false),
+  WAZUH_ALERTS_POLL_MS: z.coerce.number().int().min(5000).default(60_000),
+  WAZUH_ALERTS_MIN_LEVEL: z.coerce.number().int().min(0).max(15).default(8),
+
+  // Synchronisation sortante : cas DFIR-IRIS + webhook Shuffle (workflow).
+  // Vides = désactivés. L'échec n'est jamais bloquant (journal d'audit).
+  IRIS_API_URL: z.string().default(''),
+  IRIS_API_KEY: z.string().default(''),
+  SHUFFLE_WEBHOOK_URL: z.string().default(''),
+
   CF_AI_GATEWAY_URL: z.string().default('https://ai-gateway.example.workers.dev'),
   CF_WAZUH_PROXY_URL: z.string().default('https://wazuh-proxy.example.workers.dev'),
   CF_OTA_URL: z.string().default('https://ota-distributor.example.workers.dev'),

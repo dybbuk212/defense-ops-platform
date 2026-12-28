@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { query, withTransaction } from '../../config/database.js';
 import { append } from '../../services/audit-chain.service.js';
 import { publish } from '../../services/notification.service.js';
+import { syncIncidentOutbound } from '../webhooks/sync.service.js';
 import { ALLOWED_TRANSITIONS, canTransition, type Incident, type IncidentEvent, type IncidentPhase, type IncidentSeverity, type IncidentStatus, type Playbook } from './incidents.types.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -120,7 +121,11 @@ export async function create(input: {
       target: id,
     });
   }
-  return map(created);
+  const incident = map(created);
+  // Synchro sortante DFIR-IRIS / Shuffle (best-effort, configurée par env) :
+  // ne bloque jamais la création ni ne fait échouer l'appelant.
+  syncIncidentOutbound(incident);
+  return incident;
 }
 
 export async function transition(

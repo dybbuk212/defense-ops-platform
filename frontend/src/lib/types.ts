@@ -86,6 +86,7 @@ export interface Incident {
   slaBreached?: boolean;
   playbookId: string | null;
   owner?: string;
+  summary?: string;
 }
 
 export interface TrafficSummary {
@@ -103,6 +104,33 @@ export interface AiAnswer {
   message: { content: string; blocked: boolean; blockReason: string | null; model: string };
   provider: 'cloudflare-workers-ai' | 'ollama' | 'local-rules';
   guardrailsApplied: string[];
+}
+
+export interface SocSummary {
+  generatedAt: string;
+  totals: {
+    incidentsOpen: number;
+    incidents24h: number;
+    trafficEvents24h: number;
+    suricataCritical24h: number;
+    agentsActive: number;
+    agentsDisconnected: number;
+    poamOpen: number;
+    poamOverdue: number;
+    conformityScore: number;
+  };
+  alarmsByDay: Array<{ date: string; incidents: number; traffic: number }>;
+  topAlarms: Array<{ name: string; value: number }>;
+  classification: Array<{ name: string; value: number }>;
+  mitreTechniques: Array<{ name: string; value: number }>;
+  originUsers: Array<{ name: string; value: number }>;
+  originHosts: Array<{ name: string; value: number }>;
+  impactedHosts: Array<{ name: string; value: number }>;
+  topApplications: Array<{ name: string; value: number }>;
+  logSources: Array<{ name: string; value: number }>;
+  entities: Array<{ name: string; value: number }>;
+  riskBySeverity: Array<{ name: string; value: number }>;
+  recentIncidents: Incident[];
 }
 
 export interface Health {
