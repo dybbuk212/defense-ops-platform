@@ -38,7 +38,7 @@ export function IncidentsPage() {
     <>
       <div className="flex items-end justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-steel-200">Incidents</h1>
+          <h1 className="text-[18px] font-semibold text-white">Incidents</h1>
           <p className="text-sm text-steel-400">Cycle de vie NIST SP 800-61 r2 · transitions contrôlées</p>
         </div>
         <Button variant="primary" onClick={() => setOpen(true)}>

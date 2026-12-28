@@ -85,6 +85,7 @@ export interface Incident {
   slaDueAt: string | null;
   slaBreached?: boolean;
   playbookId: string | null;
+  owner?: string;
 }
 
 export interface TrafficSummary {

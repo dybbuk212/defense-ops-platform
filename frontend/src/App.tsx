@@ -1,9 +1,10 @@
-/** Routage : /login public, le reste derrière AuthGuard. */
+/** Routage : /login public, le reste derrière AuthGuard, dans la console SOC (redesign). */
 import { Navigate, Route, Routes } from 'react-router-dom';
 import type { JSX } from 'react';
 import { useAuth } from './hooks/useAuth';
-import { AppLayout } from './components/layout/AppLayout';
 import { LoginPage } from './modules/auth/LoginPage';
+import { SocLayout } from './modules/soc/SocLayout';
+import { AlarmsRoute, CasesRoute, SearchesRoute } from './modules/soc/routes';
 import { DashboardPage } from './modules/dashboard/DashboardPage';
 import { IncidentsPage } from './modules/incidents/IncidentsPage';
 import { IncidentDetail } from './modules/incidents/IncidentDetail';
@@ -30,20 +31,27 @@ export function App() {
       <Route
         element={
           <AuthGuard>
-            <AppLayout />
+            <SocLayout />
           </AuthGuard>
         }
       >
-        <Route path="/" element={<DashboardPage />} />
-        <Route path="/incidents" element={<IncidentsPage />} />
-        <Route path="/incidents/:id" element={<IncidentDetail />} />
-        <Route path="/agents" element={<AgentsPage />} />
-        <Route path="/deploy" element={<DeployPage />} />
-        <Route path="/traffic" element={<TrafficPage />} />
-        <Route path="/dns" element={<DNSPage />} />
-        <Route path="/ota" element={<OTAPage />} />
-        <Route path="/reports" element={<ReportsPage />} />
-        <Route path="/admin-ai" element={<AdminAIPage />} />
+        {/* Console SOC (redesign) : les dashboards sont rendus par SocLayout. */}
+        <Route index element={null} />
+        <Route path="detections" element={null} />
+        <Route path="alarms" element={<AlarmsRoute />} />
+        <Route path="cases" element={<CasesRoute />} />
+        <Route path="searches" element={<SearchesRoute />} />
+        {/* Modules plateforme (API réelle) — liens dans la barre d'outils SOC. */}
+        <Route path="compliance" element={<DashboardPage />} />
+        <Route path="incidents" element={<IncidentsPage />} />
+        <Route path="incidents/:id" element={<IncidentDetail />} />
+        <Route path="agents" element={<AgentsPage />} />
+        <Route path="deploy" element={<DeployPage />} />
+        <Route path="traffic" element={<TrafficPage />} />
+        <Route path="dns" element={<DNSPage />} />
+        <Route path="ota" element={<OTAPage />} />
+        <Route path="reports" element={<ReportsPage />} />
+        <Route path="admin-ai" element={<AdminAIPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

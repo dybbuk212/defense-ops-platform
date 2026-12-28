@@ -122,7 +122,7 @@ export function DeployPage(): JSX.Element {
   return (
     <div className="space-y-4">
       <header>
-        <h1 className="text-xl font-semibold text-steel-100">Déploiement — MeraglimFSO v4.3-DEFENSE</h1>
+        <h1 className="text-[18px] font-semibold text-white">Déploiement — MeraglimFSO v4.3-DEFENSE</h1>
         <p className="mt-1 text-sm text-steel-400">
           Le plan ci-dessous est construit à partir du bloc <code className="text-steel-300">param()</code> du script réel : un
           drapeau qui n’existe pas est refusé ici, pas sur le poste.
@@ -264,7 +264,7 @@ export function DeployPage(): JSX.Element {
             </Badge>
           }
         >
-          <pre className="overflow-x-auto rounded-lg border border-night-600 bg-night-900 p-3 text-xs text-ok-400">{currentPlan.commandLine}</pre>
+          <pre className="overflow-x-auto rounded-[3px] border border-night-600 bg-night-900 p-3 text-xs text-ok-400">{currentPlan.commandLine}</pre>
 
           <div className="mt-3 flex flex-wrap gap-2 text-xs">
             <Badge>{currentPlan.paramCheck.verified.length} drapeaux vérifiés contre param()</Badge>
@@ -310,7 +310,7 @@ export function DeployPage(): JSX.Element {
           </div>
           <ol className="mt-3 space-y-2">
             {execute.data.steps.map((s) => (
-              <li key={s.no} className="rounded-lg border border-night-600 bg-night-900 p-3">
+              <li key={s.no} className="rounded-[3px] border border-night-600 bg-night-900 p-3">
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-sm text-steel-200">
                     {s.no}. {s.name}

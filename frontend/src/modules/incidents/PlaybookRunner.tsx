@@ -83,7 +83,7 @@ export function PlaybookRunner({ incidentId, currentPlaybook }: { incidentId: st
 
       {error !== null && <ErrorBox error={error} />}
       {result && (
-        <div className="mt-3 space-y-1 rounded-lg border border-night-600 bg-night-900 p-3 text-xs">
+        <div className="mt-3 space-y-1 rounded-[3px] border border-night-600 bg-night-900 p-3 text-xs">
           {result.steps.map((s) => (
             <p key={s.order} className="flex items-center gap-2">
               <Badge className={STATUS_STYLE[s.status] ?? ''}>{s.status}</Badge>

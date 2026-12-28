@@ -28,7 +28,7 @@ export function AgentsPage() {
   return (
     <>
       <div>
-        <h1 className="text-xl font-semibold text-steel-200">Agents supervisés</h1>
+        <h1 className="text-[18px] font-semibold text-white">Agents supervisés</h1>
         <p className="text-sm text-steel-400">
           Source d'inventaire : cache local de synchronisation Wazuh. Le détail du manager est affiché séparément —
           aucune fusion silencieuse.

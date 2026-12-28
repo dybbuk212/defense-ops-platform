@@ -1,4 +1,4 @@
-/** Tableau de bord : score, familles, POA&M, agents, incidents récents. */
+/** Page Conformité : posture CMMC 2.0 (le SOC redesign vit sur / et /detections). */
 import { useQuery } from '@tanstack/react-query';
 import { apiGet } from '../../lib/api';
 import { fmtDate, fmtPct } from '../../lib/format';
@@ -22,7 +22,7 @@ export function DashboardPage() {
   return (
     <>
       <div>
-        <h1 className="text-xl font-semibold text-steel-200">Posture de conformité</h1>
+        <h2 className="text-lg font-semibold text-steel-200">Posture de conformité</h2>
         <p className="text-sm text-steel-400">
           Exécution {ov.latestRun ?? '—'} · hôte {ov.host ?? '—'} · généré le {fmtDate(ov.generatedAt)} ·{' '}
           {ov.generatedBy}

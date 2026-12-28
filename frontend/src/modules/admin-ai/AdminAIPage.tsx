@@ -6,7 +6,7 @@ export function AdminAIPage() {
   return (
     <>
       <div>
-        <h1 className="text-xl font-semibold text-steel-200">Assistant IA</h1>
+        <h1 className="text-[18px] font-semibold text-white">Assistant IA</h1>
         <p className="text-sm text-steel-400">
           Le modèle ne déclenche jamais d'action : il lit des agrégats et propose. Les réponses sont filtrées en entrée
           et en sortie, et chaque échange est haché dans la chaîne d'audit.

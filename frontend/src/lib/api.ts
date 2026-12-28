@@ -10,7 +10,8 @@
  * Sélection du mode démo, dans l'ordre :
  *  1. VITE_DEMO=1 → démo forcée (développement, aperçu sandbox) ;
  *  2. VITE_DEMO=0 → démo désactivée, même sur workers.dev ;
- *  3. sinon, un hôte *.workers.dev bascule seul en démo : l'URL Workers
+ *  3. sinon, un fichier local (file://, HTML unique en double-clic) bascule en démo ;
+ *  4. sinon, un hôte *.workers.dev bascule seul en démo : l'URL Workers
  *     Builds sert l'UI sans aucun backend derrière /api (les POST y
  *     recevaient un HTTP 405 du worker assets). Ces URLs sont des aperçus
  *     en lecture seule — le domaine de production reste celui servi avec
@@ -20,10 +21,13 @@ function resolveDemo(): boolean {
   const flag = import.meta.env['VITE_DEMO'];
   if (flag === '1') return true;
   if (flag === '0') return false;
+  if (typeof window !== 'undefined' && window.location.protocol === 'file:') return true;
   return typeof window !== 'undefined' && window.location.hostname.endsWith('.workers.dev');
 }
 
 export const DEMO = resolveDemo();
+
+import { DEMO_DATA } from './demo-data';
 
 export class ApiError extends Error {
   constructor(
@@ -67,9 +71,33 @@ const DEMO_FILES: Record<string, string> = {
 async function demoGet<T>(path: string): Promise<T> {
   const key = Object.keys(DEMO_FILES).find((k) => path.startsWith(k));
   if (!key) throw new ApiError(404, 'DEMO_NO_DATA', `donnée de démonstration absente pour ${path}`);
-  const res = await fetch(`/demo/${DEMO_FILES[key]}.json`);
-  if (!res.ok) throw new ApiError(res.status, 'DEMO_FETCH', `fichier de démonstration introuvable : ${path}`);
-  return (await res.json()) as T;
+  try {
+    const res = await fetch(`/demo/${DEMO_FILES[key]}.json`);
+    if (res.ok) return (await res.json()) as T;
+  } catch {
+    // file:// (HTML unique en double-clic) : fetch y est bloqué par le
+    // navigateur — repli sur les captures embarquées dans le bundle.
+  }
+  const embedded = DEMO_DATA[DEMO_FILES[key]];
+  if (embedded !== undefined) {
+    // /agents/summary n'a pas de jeu dédié : il est calculé depuis /agents
+    // (sinon les compteurs s'affichaient vides en démo).
+    if (key === '/agents' && path.startsWith('/agents/summary')) {
+      const payload = embedded as { agents?: Array<{ status: string; sysmon: boolean }> };
+      const list = payload.agents ?? [];
+      return {
+        total: list.length,
+        active: list.filter((a) => a.status === 'active').length,
+        disconnected: list.filter((a) => a.status === 'disconnected').length,
+        outdated: 0,
+        sysmonMissing: list.filter((a) => !a.sysmon).length,
+        wazuhReachable: false,
+        detail: 'Mode démonstration : manager Wazuh non connecté — chiffres issus du jeu de démonstration.',
+      } as T;
+    }
+    return embedded as T;
+  }
+  throw new ApiError(404, 'DEMO_NO_DATA', `donnée de démonstration absente pour ${path}`);
 }
 
 async function refresh(): Promise<void> {

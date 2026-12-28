@@ -48,6 +48,20 @@ services:
     depends_on: [api]
     ports:
       - '${WEB_PORT:-8080}:8080'
+  # webShark (Wireshark navigateur 100 % WASM) — service SÉPARÉ, profil
+  # optionnel : docker compose --profile wireshark up -d webshark
+  # puis onglet Trafic de l'UI. Licence GPLv2 : le code n'est PAS intégré
+  # au dépôt, il tourne dans son conteneur (voir docs/WIRESHARK-WEBSHARK.md).
+  webshark:
+    image: ghcr.io/qxip/webshark:latest
+    profiles: ['wireshark']
+    restart: unless-stopped
+    environment:
+      CAPTURES_PATH: /captures/
+    volumes:
+      - ../../captures:/captures
+    ports:
+      - '${WEBSHARK_PORT:-8085}:8085'
 
 volumes:
   db-data:

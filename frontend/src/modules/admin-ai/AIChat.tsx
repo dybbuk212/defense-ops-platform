@@ -55,7 +55,7 @@ export function AIChat() {
         )}
         {messages.map((m, i) => (
           <div key={i} className={m.role === 'user' ? 'text-right' : ''}>
-            <div className={`inline-block max-w-[92%] rounded-lg px-3 py-2 text-sm ${m.role === 'user' ? 'bg-night-700 text-steel-200' : 'bg-night-900 text-steel-300'}`}>
+            <div className={`inline-block max-w-[92%] rounded-[3px] px-3 py-2 text-sm ${m.role === 'user' ? 'bg-night-700 text-steel-200' : 'bg-night-900 text-steel-300'}`}>
               {m.content}
             </div>
             {m.meta && (

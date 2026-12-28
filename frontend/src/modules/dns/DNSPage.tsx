@@ -37,7 +37,7 @@ export function DNSPage() {
   return (
     <>
       <div>
-        <h1 className="text-xl font-semibold text-steel-200">DNS interne</h1>
+        <h1 className="text-[18px] font-semibold text-white">DNS interne</h1>
         <p className="text-sm text-steel-400">
           Overrides Unbound répliqués depuis pfSense. Une entrée n'est enregistrée en base que si pfSense a confirmé le
           push (ou si le push est explicitement désactivé).

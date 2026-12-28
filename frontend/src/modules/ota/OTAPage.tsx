@@ -24,7 +24,7 @@ export function OTAPage() {
   return (
     <>
       <div>
-        <h1 className="text-xl font-semibold text-steel-200">Mises à jour OTA</h1>
+        <h1 className="text-[18px] font-semibold text-white">Mises à jour OTA</h1>
         <p className="text-sm text-steel-400">
           Chaque paquet est signé en Ed25519 et vérifié par le worker <span className="font-mono">ota-distributor</span> à
           chaque téléchargement.

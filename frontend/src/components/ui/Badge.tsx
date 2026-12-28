@@ -5,7 +5,7 @@ export function Badge({ children, className }: { children: ReactNode; className?
   return (
     <span
       className={clsx(
-        'inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium',
+        'inline-flex items-center rounded-[2px] border px-1.5 py-px text-[10.5px] font-semibold',
         className ?? 'border-night-600 bg-night-700 text-steel-300',
       )}
     >

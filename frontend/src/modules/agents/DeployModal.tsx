@@ -59,7 +59,7 @@ export function DeployModal({ hostname, onClose }: { hostname: string; onClose: 
       </div>
       {error !== null && <ErrorBox error={error} />}
       {result && (
-        <div className="space-y-1 rounded-lg border border-night-600 bg-night-900 p-3 text-xs">
+        <div className="space-y-1 rounded-[3px] border border-night-600 bg-night-900 p-3 text-xs">
           <p>
             Déploiement #{result.deploymentId} — <Badge>{result.mode}</Badge>{' '}
             <Badge className={result.status === 'success' ? 'border-ok-500/40 text-ok-400' : 'border-alert-500/40 text-alert-400'}>{result.status}</Badge>

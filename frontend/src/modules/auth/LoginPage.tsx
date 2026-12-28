@@ -1,7 +1,7 @@
 /** Connexion : mot de passe puis second facteur. Aucun jeton n'est stocké en clair. */
 import { useState, type FormEvent } from 'react';
-import { ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import logoUrl from '../../assets/logo.png';
 import { Button } from '../../components/ui/Button';
 
 export function LoginPage() {
@@ -28,10 +28,10 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-night-900 p-4">
-      <form onSubmit={(e) => void submit(e)} className="w-full max-w-sm space-y-4 rounded-xl border border-night-600 bg-night-800 p-6">
+    <div className="flex min-h-screen items-center justify-center bg-[#0d0f12] p-4">
+      <form onSubmit={(e) => void submit(e)} className="w-full max-w-sm space-y-4 rounded-[4px] border border-[#262c35] bg-[#15181d] p-6 shadow-2xl">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="text-ok-400" />
+          <div className="rounded-md bg-white p-1"><img src={logoUrl} alt="DefenseCompliance" className="h-10 w-auto" /></div>
           <div>
             <h1 className="font-semibold text-steel-200">DefenseCompliance</h1>
             <p className="text-xs uppercase tracking-wider text-steel-400">CMMC 2.0 — niveau 2</p>

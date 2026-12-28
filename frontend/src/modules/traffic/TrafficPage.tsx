@@ -1,7 +1,7 @@
 /** Trafic pfSense/Suricata + isolation de poste (opt-in, réversible). */
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiGet, apiPost } from '../../lib/api';
+import { apiGet, apiPost, DEMO } from '../../lib/api';
 import { fmtBytes, fmtDate } from '../../lib/format';
 import { Card } from '../../components/ui/Card';
 import { Stat } from '../../components/ui/Stat';
@@ -11,6 +11,8 @@ import { Table } from '../../components/ui/Table';
 import { ErrorBox, Loading } from '../../components/ui/Loading';
 import { TopTalkersChart } from '../../components/charts/TopTalkersChart';
 import type { TrafficSummary } from '../../lib/types';
+
+const WEBSHARK_URL = import.meta.env['VITE_WEBSHARK_URL'] ?? 'http://localhost:8085/webshark/?embed=1';
 
 export function TrafficPage() {
   const qc = useQueryClient();
@@ -39,7 +41,7 @@ export function TrafficPage() {
   return (
     <>
       <div>
-        <h1 className="text-xl font-semibold text-steel-200">Trafic et isolation</h1>
+        <h1 className="text-[18px] font-semibold text-white">Trafic et isolation</h1>
         <p className="text-sm text-steel-400">
           Source : API REST pfSense v2 et alertes Suricata. Toute isolation est bornée dans le temps et réversible.
         </p>
@@ -129,6 +131,44 @@ export function TrafficPage() {
           Volume maximal autorisé : 3600 s. Un rollback manuel se fait via <span className="font-mono">POST /api/traffic/isolate/undo</span>.
         </p>
         <p className="text-xs text-steel-400">Octets cumulés affichés : {summary.data ? fmtBytes(summary.data.topTalkers.reduce((a, t) => a + t.bytes, 0)) : '—'}</p>
+      </Card>
+
+      <Card title="Wireshark dans le navigateur — webShark (WASM)">
+        <p className="text-sm text-steel-400">
+          Dissection PCAP/PCAPNG 100 % navigateur (Wiregasm/Wireshark compilé en WASM) : ouvrez un fichier{' '}
+          <span className="font-mono">.pcapng</span> capturé sur un poste ou le pfSense — en mode statique, rien
+          n’est envoyé sur le réseau. En mode service (profil Docker <span className="font-mono">wireshark</span>
+          , port 8085), les captures du dossier <span className="font-mono">./captures</span> sont listées et les
+          fichiers en cours d’écriture (<span className="font-mono">tcpdump -w</span>) sont suivis en direct.
+          Voir <span className="font-mono">docs/WIRESHARK-WEBSHARK.md</span>.
+        </p>
+        <div className="mt-3 overflow-hidden rounded border border-night-600">
+          <iframe
+            title="webShark — Wireshark navigateur"
+            src={WEBSHARK_URL}
+            className="h-[560px] w-full bg-black"
+            allowFullScreen
+          />
+        </div>
+        {DEMO && (
+          <p className="mt-2 rounded border border-warn-500/40 bg-warn-500/10 p-2 text-xs text-warn-400">
+            Aperçu démo : le conteneur webShark n’est pas démarré ici — la fenêtre ci-dessus restera vide tant que{' '}
+            <span className="font-mono">:8085</span> ne répond pas. Activez-le avec{' '}
+            <span className="font-mono">docker compose --profile wireshark up -d webshark</span> (voir{' '}
+            <span className="font-mono">docs/WIRESHARK-WEBSHARK.md</span>).
+          </p>
+        )}
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-steel-400">
+          <a className="text-sky-400 hover:underline" href={WEBSHARK_URL} target="_blank" rel="noreferrer">
+            Ouvrir webShark en plein écran
+          </a>
+          <span>
+            URL configurable via <span className="font-mono">VITE_WEBSHARK_URL</span> (défaut : conteneur local{' '}
+            <span className="font-mono">:8085</span>, <span className="font-mono">?embed=1</span>). Astuce :
+            nommez les captures par poste (<span className="font-mono">captures/POSTE-DEMO.pcapng</span>) puis{' '}
+            <span className="font-mono">?capture=POSTE-DEMO.pcapng</span>.
+          </span>
+        </div>
       </Card>
     </>
   );

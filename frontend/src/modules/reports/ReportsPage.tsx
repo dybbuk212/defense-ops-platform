@@ -32,7 +32,7 @@ export function ReportsPage() {
   return (
     <>
       <div>
-        <h1 className="text-xl font-semibold text-steel-200">Rapports</h1>
+        <h1 className="text-[18px] font-semibold text-white">Rapports</h1>
         <p className="text-sm text-steel-400">
           Contenu généré exclusivement depuis les preuves importées. Les éléments non vérifiés sont déclarés dans le
           document, jamais omis.
@@ -109,7 +109,7 @@ function ReportPreview({ type }: { type: string }) {
       }
     >
       {error !== null && <ErrorBox error={error} />}
-      <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-lg bg-night-900 p-3 text-[11px] leading-relaxed text-steel-300">
+      <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-[3px] bg-night-900 p-3 text-[11px] leading-relaxed text-steel-300">
         {md ?? "Chargez l'aperçu pour voir le contenu exact du rapport avant génération."}
       </pre>
     </Card>

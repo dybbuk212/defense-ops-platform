@@ -44,7 +44,7 @@ export function IncidentDetail() {
     <>
       <div>
         <p className="font-mono text-xs text-steel-400">{incident.id}</p>
-        <h1 className="text-xl font-semibold text-steel-200">{incident.title}</h1>
+        <h1 className="text-[18px] font-semibold text-white">{incident.title}</h1>
         <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-steel-400">
           <Badge>{incident.severity}</Badge>
           <Badge>{incident.status}</Badge>

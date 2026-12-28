@@ -8,15 +8,212 @@
 }
 
 @layer components {
-  .card { @apply rounded-xl border border-night-600 bg-night-800 p-5 shadow-lg shadow-black/30; }
-  .card-title { @apply text-sm font-semibold uppercase tracking-wider text-steel-400; }
-  .btn { @apply inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
-  .btn-primary { @apply btn bg-ok-500 text-night-900 hover:bg-ok-400; }
-  .btn-ghost { @apply btn border border-night-600 text-steel-300 hover:bg-night-700; }
-  .btn-danger { @apply btn bg-alert-500 text-white hover:bg-alert-400; }
-  .input { @apply w-full rounded-lg border border-night-600 bg-night-900 px-3 py-2 text-sm text-steel-200 outline-none focus:border-ok-500; }
-  .label { @apply mb-1 block text-xs font-medium uppercase tracking-wide text-steel-400; }
-  .table { @apply w-full border-collapse text-sm; }
-  .table th { @apply border-b border-night-600 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider text-steel-400; }
-  .table td { @apply border-b border-night-700 px-3 py-2 align-top; }
+  .card { @apply rounded-[3px] border border-night-600 bg-night-800 p-4; }
+  .card-title { @apply text-[12px] font-semibold normal-case tracking-normal text-steel-100; }
+  .btn { @apply inline-flex items-center gap-1.5 rounded-[3px] px-2.5 py-1.5 text-[12px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-[#0284c7] text-white hover:bg-[#0ea5e9]; }
+  .btn-ghost { @apply btn border border-night-600 bg-[#121519] text-steel-300 hover:bg-night-700 hover:text-white; }
+  .btn-danger { @apply btn bg-[#b42318] text-white hover:bg-alert-500; }
+  .input { @apply w-full rounded-[3px] border border-night-600 bg-night-900 px-2.5 py-1.5 text-[12px] text-steel-200 outline-none focus:border-[#00a3ff]; }
+  .label { @apply mb-1 block text-[10.5px] font-semibold uppercase tracking-wider text-steel-400; }
+  .table { @apply w-full border-collapse text-[12px]; }
+  .table th { @apply border-b border-night-600 bg-night-700/40 px-2.5 py-1.5 text-left text-[10px] font-semibold uppercase tracking-wider text-steel-400; }
+  .table td { @apply border-b border-night-600/50 px-2.5 py-1.5 align-top text-steel-300; }
+}
+
+/* ===== Redesign Defense Ops (police, scrollbars, panels, dock) ===== */
+
+:root {
+  color-scheme: dark;
+  --dop-bg: #0d0f12;
+  --dop-panel: #15181d;
+  --dop-border: #262c35;
+  --dop-accent: #00a3ff;
+  --dop-text: #d5dbe3;
+  --dop-muted: #8a94a3;
+  --font-sans: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #0d0f12;
+  color: #d5dbe3;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.font-mono,
+.tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #12151a;
+}
+::-webkit-scrollbar-thumb {
+  background: #2d3540;
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3f4b5a;
+}
+::-webkit-scrollbar-corner {
+  background: #12151a;
+}
+
+/* Panel variants matching the 3 reference UX families */
+.dop-panel-lr {
+  background: rgba(21, 24, 29, 0.55);
+  border: 1px solid transparent;
+  border-radius: 2px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.dop-panel-lr:hover {
+  background: rgba(24, 28, 34, 0.85);
+  border-color: rgba(46, 56, 68, 0.65);
+}
+.dop-panel-lr.dop-panel-glow {
+  background: rgba(16, 22, 29, 0.92);
+  border: 1px solid #2bb7ff !important;
+  box-shadow: 0 0 0 1px rgba(43, 183, 255, 0.55), 0 0 22px rgba(24, 165, 255, 0.42), inset 0 0 14px rgba(24, 165, 255, 0.12);
+}
+.dop-panel-lr-head {
+  border-bottom: 1px solid #292f38;
+}
+
+.dop-panel-sp {
+  background: #232529;
+  border: 1px solid #2b2e33;
+  border-radius: 3px;
+}
+.dop-panel-sp.dop-panel-glow {
+  border-color: #9b59f5 !important;
+  box-shadow: 0 0 0 1px rgba(155, 89, 245, 0.5), 0 0 18px rgba(155, 89, 245, 0.28);
+}
+
+.dop-panel-td {
+  background: #292c33;
+  border: 1px solid #1f2228;
+  border-radius: 3px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.dop-panel-td.dop-panel-glow {
+  border-color: #5b9bd5 !important;
+  box-shadow: 0 0 0 1px rgba(91, 155, 213, 0.5), 0 0 16px rgba(91, 155, 213, 0.25);
+}
+
+/* LogRhythm chamfered bottom dock tabs */
+.dock-tab {
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  background: #2a2e35;
+  border-top: 1px solid #3d434d;
+  transition: background 0.15s ease;
+}
+.dock-tab:hover {
+  background: #363c46;
+}
+.dock-tab-active {
+  background: #434a55 !important;
+}
+
+.dock-tab-left {
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 24px) 100%, 0 100%);
+}
+
+/* Vertical rail labels */
+.rail-vertical {
+  writing-mode: vertical-rl;
+  letter-spacing: 0.14em;
+}
+.rail-vertical-flip {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  letter-spacing: 0.14em;
+}
+
+@keyframes dopPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.live-dot {
+  animation: dopPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes dashFlow {
+  to { stroke-dashoffset: -36; }
+}
+.arc-flow {
+  stroke-dasharray: 5 4;
+  animation: dashFlow 2.2s linear infinite;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.toast-in {
+  animation: toastIn 0.2s ease-out;
+}
+
+@keyframes spinOnce {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.spin-once {
+  animation: spinOnce 0.6s ease-in-out;
+}
+
+/* Heatmap table cells */
+.sp-heat-col {
+  background: #c4ccd4;
+  color: #15181c;
+}
+.sp-link {
+  color: #4ea3e8;
+}
+.sp-link:hover {
+  text-decoration: underline;
+}
+
+input[type="checkbox"] {
+  accent-color: #00a3ff;
+}
+
+select.dop-select {
+  background-color: #121519;
+  color: #c9d1dc;
+  border: 1px solid #2d343f;
+  outline: none;
+}
+select.dop-select:focus {
+  border-color: #00a3ff;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
 }

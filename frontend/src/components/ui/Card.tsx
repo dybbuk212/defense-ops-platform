@@ -24,7 +24,7 @@ export function Card({
   return (
     <section className={clsx('card', border, className)}>
       {(title || actions) && (
-        <header className="mb-4 flex items-center justify-between gap-3">
+        <header className="mb-3 flex items-center justify-between gap-3 border-b border-night-600/60 pb-2">
           {title && <h2 className="card-title">{title}</h2>}
           {actions}
         </header>

@@ -3,6 +3,94 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ·
 Versionnage sémantique.
 
+## [2.2.1] — 2026-12-28
+
+* **Même UX/UI redesign pour les pages plateforme** (Conformité, Incidents,
+  Agents, Déploiement, Trafic, DNS, OTA, Assistant IA, Rapports) : palette
+  `night/steel` alignée sur les tokens `#0d0f12/#15181d/#262c35/#00a3ff`,
+  composants partagés restylés dans le langage des panneaux redesign
+  (cartes à coins quasi droits avec en-tête séparé, KPI plats, badges
+  compacts, boutons/boutons primaires `#0284c7`, entrées et tableaux denses,
+  modale assortie), titres de page normalisés (18 px blanc).
+* **Options fusionnées par famille** dans la barre d'outils SOC : les liens
+  plateforme plats sont regroupés en menus **Conformité** (Posture CMMC,
+  Rapports & OSCAL), **Supervision** (Agents Wazuh, Trafic & webShark, DNS
+  Unbound), **Réponse** (Incidents, Déploiement DSC) et **Système** (OTA
+  signée, Assistant IA), avec surbrillance de la famille et de la page
+  courantes. Fil d'Ariane aux libellés courts conservé.
+* **Tout est câblé** : le bouton Rafraîchir invalide désormais les requêtes
+  React Query (rechargement réel des pages plateforme, pas seulement
+  l'animation) ; les actions des pages (isolation, déploiement dry-run,
+  déploiement d'agent, génération de rapports, conversation IA…) restent
+  celles de l'API et sont refusées explicitement en mode démo.
+
+## [2.2.0] — 2026-12-28
+
+* **Console SOC = redesign « Defense Ops Platform » adopté tel quel**
+  (fichiers fournis par l'exploitant, copie conforme dans
+  `frontend/src/modules/soc/`) : barre de navigation principale chamfreinée
+  (Dashboards / Alarms / Detections / Cases / Searches / Reports), barre
+  Live Data + sélecteur de dashboard, filtres croisés (*cross-filters*),
+  trois dashboards complets — Security: Analyst Dashboard (LogRhythm),
+  Risk Analysis (Enterprise Security) et My SOC – All Detections —
+  workbench Alarmes (triage, bulk, escalade), Cases & Investigations,
+  Threat Hunt (Searches), Inspector + Case Drawer, dock bas LOGS/TASKS,
+  toasts, mode Zen (plein écran) et Export HTML intégré (fenêtre
+  d'export du redesign, compatible fichier unique).
+* **Intégration sans régression** : le shell du redesign devient le layout
+  applicatif (routeur React : onglet ↔ route, `?dash=lr|sp|td`). Tous les
+  modules plateforme existants restent accessibles via la barre d'outils
+  (Conformité, Incidents, Agents, Déploiement, Trafic/webShark, DNS, OTA,
+  Assistant IA) et leurs pages réelles/API sont inchangées ; la posture de
+  conformité reste sur `/compliance`. Le badge santé API (version, chaîne
+  d'audit HMAC, dry-run) et la déconnexion/mot de passe+MFA sont repris
+  dans le menu profil. Cartographie écran → route → connecteur de la pile
+  cible : `docs/REDESIGN-SOC-INTEGRATION.md`.
+* **CSS** : fusion du CSS du redesign (panels `dop-panel-*`, onglets de
+  dock, animations, scrollbars fines) dans `index.css` (Tailwind 3
+  conservé — les classes arbitraires du redesign sont compatibles) ;
+  palette/polices `dop` ajoutées à `tailwind.config.js`. Dépendance
+  `tailwind-merge` ajoutée (utilitaire `cn` du redesign).
+* **Correctif démo** : `/agents/summary` est calculé depuis le jeu démo
+  `/agents` (compteurs vides corrigés en mode fichier unique / workers.dev).
+* L'ancien layout barre latérale + en-tête est supprimé (remplacé par le
+  shell SOC) ; le widget `SocDashboard` 2.1.0 reste dans le code mais
+  n'est plus monté (remplacé par les dashboards du redesign).
+
+## [2.1.1] — 2026-12-28
+
+* **Export HTML complet en UN fichier** (`npm run build:full`, config
+  `vite.export.config.ts` + `vite-plugin-singlefile`) : JS, CSS, logo et
+  captures démo inlinés, base `./`, démo forcée. Le fichier
+  `dist-full/index.html` s'ouvre en double-clic (`file://`) —
+  l'ancien export en dossier ne fonctionnait pas ainsi (chemins absolus
+  `/assets/…` et modules ES bloqués sous `file://` : page noire).
+  Mécanismes : HashRouter détecté sous `file://`, mode démo automatique
+  sous `file://`, repli `demoGet` sur `src/lib/demo-data.ts` (généré
+  depuis `public/demo/*.json`) quand `fetch` est bloqué, logo importé en
+  asset (data-URI au build export) et favicon data-URI.
+
+## [2.1.0] — 2026-12-28
+
+* **Dashboard Analyst SOC intégré à l'app** (migration de la maquette HTML
+  validée) : la page d'accueil devient une grille façon LogRhythm —
+  tendances d'alarmes, classification (donut), événements MITRE,
+  utilisateurs, hôtes origine/impactés, applications Suricata, sources,
+  entités — agrégée côté client depuis les endpoints existants (Incidents,
+  Agents, Trafic, POA&M) ; les pages sources restent accessibles (titre de
+  widget cliquable). Les pays/GeoIP affichent un état vide explicite en
+  attendant les captures. Barre Live Data (pause + refresh, poll 30 s hors
+  démo). La posture de conformité est conservée sous la grille.
+* **Logo du projet intégré** : plaque logo dans la barre latérale et sur la
+  page de connexion, favicon PNG (le bouclier sombre étant illisible sur
+  fond noir, il est présenté sur plaque claire).
+* **webShark (Wireshark navigateur WASM) intégré à la page Trafic** :
+  panneau avec iframe embarquée (`?embed=1`, URL vía `VITE_WEBSHARK_URL`),
+  service Docker séparé sous profil `wireshark` (image
+  `ghcr.io/qxip/webshark`, dossier `./captures:`) — GPLv2 : exécuté comme
+  conteneur indépendant, aucun code tiers vendorié. Voir
+  `docs/WIRESHARK-WEBSHARK.md`.
+
 ## [2.0.9] — 2026-12-28
 
 * **Connexion sur l'URL workers.dev réparée** : le déploiement Workers Builds

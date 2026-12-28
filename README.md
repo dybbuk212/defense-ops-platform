@@ -6,7 +6,7 @@ isolation réseau réversible, distribution OTA signée, DNS interne, assistant 
 encadré et rapports auditables.
 
 ```
-Version 2.0.9 · 2026-12-28 · MIT (voir LICENSE pour les composants tiers)
+Version 2.2.1 · 2026-12-28 · MIT (voir LICENSE pour les composants tiers)
 ```
 
 ![Tableau de bord](docs/screenshots/dashboard.png)
@@ -19,7 +19,7 @@ Version 2.0.9 · 2026-12-28 · MIT (voir LICENSE pour les composants tiers)
 |---|---|---|
 | **Script d'audit** | `scripts/meraglim/MeraglimFSO_v4.3-DEFENSE.ps1` — 3089 lignes, 44 contrôles, 6 familles CMMC | `PARSE OK` vérifié, exécuté en mode Audit |
 | **Backend** | Node 22 + Express 4.22 + TypeScript strict, 11 modules métier, PostgreSQL | typecheck 0 erreur, 53 tests unitaires + 11 tests d'intégration passés, `npm audit` : 0 (arbre unique workspaces) |
-| **Frontend** | React 18 + Vite 6 + Tailwind, 9 modules d'écran, mode démo lecture seule | `vite build` OK, captures sur données réelles, `npm audit` : 0 |
+| **Frontend** | React 18 + Vite 6 + Tailwind — console SOC redesign (3 dashboards, Alarms/Cases/Searches, dock LOGS/TASKS) + modules plateforme (conformité, incidents, agents, trafic/webShark, déploiement, DNS, OTA, IA), mode démo lecture seule | `vite build` OK, captures sur données réelles, `npm audit` : 0 |
 | **Cloudflare** | 3 workers (IA, proxy Wazuh, distribution OTA signée) | `tsc --noEmit` OK, `npm audit` : 0 — **non déployés** |
 | **Infrastructure** | 4 workflows CI, pile Docker, Terraform, gabarits pfSense | fichiers fournis — **ni `apply` ni `compose up` exécutés** |
 | **Binaires tiers** | Sysmon 15.x + agent Wazuh 4.7.3 | empreintes SHA-256 épinglées et vérifiées en CI |
