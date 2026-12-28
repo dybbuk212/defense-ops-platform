@@ -252,3 +252,13 @@ dispositions par alerte : `docs/CODE-SCANNING.md` §8. Les alertes résiduelles
 l'onglet *Security* (ou de la désactivation du *Default setup* CodeQL, voir
 l'avertissement en tête de `CODE-SCANNING.md`) — non vérifiable depuis cet
 environnement, sans jeton GitHub.
+
+
+## Addendum 2.6.2 (2026-12-28) — restes CodeQL #46/#47/#53–#58
+
+Typecheck 0 erreur (5 workspaces), tests backend **104/104** (inchangés,
+gardes de chemins simplifiées sans changement de comportement),
+`verify:configs` cohérent, smoke API health `2.6.2`. Détail et limite
+connue (Default setup CodeQL à désactiver côté GitHub pour que
+`paths-ignore`, exclusions et suppressions s'appliquent — non vérifiable
+depuis cet environnement) : `docs/CODE-SCANNING.md` §8.1.

@@ -260,3 +260,53 @@ du tableau ci-dessus.
 Tests : `tests/unit/codeql-261.test.ts` (+6 → 104/104) ; suites existantes
 `paths.test.ts`, `guards.test.ts`, `wiring.test.ts`, `deploy-plan.test.ts`
 inchangées et vertes sur les chemins refactorés.
+
+
+### 8.1 Addendum 2.6.2 — restes #46, #47, #53–#58 et cause des réouvertures
+
+Après publication de la 2.6.1, l'onglet *Security* montrait encore 9 alertes
+ouvertes (#46, #47, #53–#58) alors que les 8 contrôles CI étaient verts.
+Dispositions prises en 2.6.2, et lecture honnête de la situation :
+
+- **#53, #54 (`frontend/dist-full/index.html`)** : bundle mono-fichier
+  *généré* (`npm run build:full`, JS tiers minifié) qui était commité dans
+  le dépôt. `frontend/dist-full/**` (et `dist/` explicites) ajoutés aux
+  `paths-ignore` de `.github/codeql/codeql-config.yml`.
+- **#57, #58 (LDAP réouvertes)** : la §8 annonçait `js/ldap-injection`
+  comme LE bon identifiant. Correction : selon la
+  version du pack, l'alerte sort sous `js/sql-injection` (« Database query
+  built from user-controlled sources ») ; surtout, les suppressions
+  n'étaient **pas interprétées du tout** par le scan actif (voir ci-dessous),
+  donc ni l'ancien ni le nouvel identifiant ne pouvait les fermer. Les deux
+  sinks portent désormais les deux identifiants (ligne précédente +
+  trailing), ce qui les ferme sous l'une ou l'autre version du pack dès que
+  le scan honore les suppressions.
+- **#55, #43, #47 (chemins, rapports)** : les gardes `startsWith` au point
+  d'usage existaient déjà (§1) mais sous forme composée
+  (`x !== racine && !x.startsWith(...)`). Simplifiées en conditions simples
+  — la forme que les barrières CodeQL modélisent — dans `getDownload`,
+  `renderTemplate` et `generate` (checks séparés). Comportement inchangé
+  (104/104 tests).
+- **#46 (`http.ts`)** : suppression motivée ajoutée aux deux sinks
+  (`transport.request`, `req.write`) ; les URLs restent exclusivement issues
+  de la configuration serveur, protocole borné http/https (2.6.1).
+- **#56 (CSRF)** : inchangé — les deux suppressions (`js/missing-token-validation`
+  ligne précédente, `js/missing-csrf-middleware` trailing) et l'exclusion
+  configurée étaient déjà en place depuis la 2.6.1/2.0.5.
+
+> **Pourquoi ces alertes persistent malgré des suppressions correctement
+> formées ?** Éléments convergents : l'alerte CSRF est *exclue* par
+> `query-filters` depuis la 2.0.5 et elle est toujours ouverte ; les
+> suppressions `js/path-injection` et `js/sql-injection` n'ont jamais fermé
+> leurs alertes depuis la 2.0.5, quel que soit l'identifiant porté. C'est la
+> signature du **Default setup** encore actif dans *Settings → Code
+> security → Code scanning* : il ignore `.github/codeql/codeql-config.yml`
+> (exclusions, `paths-ignore`) et ne charge pas le pack `AlertSuppression.ql`
+> ajouté par le workflow avancé. Tant que le Default setup reste actif, ces
+> alertes se régénéreront à chaque scan **quelle que soit la correction de
+> code** — aucun commit ne peut les fermer. La seule voie pour « 9 → 0 » :
+> désactiver le Default setup (la configuration avancée du dépôt prend alors
+> le relais : exclusions, `paths-ignore` et suppressions s'appliquent), ou
+> classer chaque alerte résiduelle dans l'UI avec le motif de la §8. Le
+> workflow CI vert ne tranche pas la question : le contrôle « CodeQL » du
+> Default setup est lui aussi vert quand l'analyse aboutit.

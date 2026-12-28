@@ -3,6 +3,14 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ·
 Versionnage sémantique.
 
+## [2.6.2] — 2026-12-28
+### Restes CodeQL #46, #47, #53–#58
+- **Config CodeQL** : `frontend/dist-full/**` (bundle généré `build:full`) + `dist/` explicites dans `paths-ignore` — ferme #53/#54 au prochain scan avancé.
+- **LDAP** : suppressions double identifiant (`js/ldap-injection` ligne précédente + `js/sql-injection` trailing) aux sinks `search`/`modify` ; correction de l'erratum 2.6.1 (voir `docs/CODE-SCANNING.md` §8.1).
+- **Chemins** : gardes `startsWith` simplifiées en conditions simples au point d'usage (téléchargement, gabarit, génération de rapport) — forme modélisée par les barrières CodeQL, comportement inchangé.
+- **Réseau** : suppression motivée aux sinks de `http.ts` (cibles = configuration serveur uniquement).
+- Tests inchangés : 104/104. Reste une action GitHub (désactiver le *Default setup* CodeQL) — voir §8.1.
+
 ## [2.6.1] — 2026-12-28
 ### Correctifs CodeQL (alertes #34–#52)
 - **ReDoS** (`js/redos`) : `redactPii` à motifs bornés — e-mail `{1,64}@({1,63}\.){1,8}{2,24}`, jeton `{24,256}` ; chemins utilisateur et préservation SHA-256/UUID conservés.

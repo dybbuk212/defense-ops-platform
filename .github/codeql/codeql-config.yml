@@ -8,6 +8,11 @@ name: DefenseCompliance CodeQL config
 paths-ignore:
   - '**/node_modules'
   - '**/dist'
+  - 'frontend/dist/**'
+  - 'backend/dist/**'
+  # Bundle mono-fichier GÉNÉRÉ (`npm run build:full`) : scanner son JS
+  # minifié tiers produit des alertes sans rapport avec notre code (#53, #54).
+  - 'frontend/dist-full/**'
   - '**/var'
   - 'frontend/public/ops-console.html'   # page statique, testée en CI navigateur
   - 'docs/**'

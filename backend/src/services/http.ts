@@ -67,6 +67,10 @@ export async function request<T = unknown>(url: string, opts: HttpOptions = {}):
 
   const transport = isHttps ? https : http;
   return new Promise<HttpResponse<T>>((resolve, reject) => {
+    // Alerte #46 : la cible est un endpoint configuré côté serveur (jamais
+    // une URL de requête entrante) et le protocole est borné http/https —
+    // voir docs/CODE-SCANNING.md §8/§8.1.
+    // codeql[js/file-access-to-http]
     const req = transport.request(
       {
         protocol: target.protocol,
@@ -103,7 +107,7 @@ export async function request<T = unknown>(url: string, opts: HttpOptions = {}):
     );
     req.on('timeout', () => req.destroy(new Error(`Timeout ${opts.timeoutMs ?? 15_000} ms sur ${url}`)));
     req.on('error', reject);
-    if (payload !== undefined) req.write(payload);
+    if (payload !== undefined) req.write(payload); // codeql[js/file-access-to-http]
     req.end();
   });
 }

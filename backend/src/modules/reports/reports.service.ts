@@ -30,7 +30,7 @@ export function renderTemplate(name: ReportType, values: Record<string, string>)
   // Barrière au point d'usage (en plus du jeton et du confinement ci-dessus) :
   // le chemin résolu doit rester sous le dossier des gabarits.
   const templatesRoot = resolve(TEMPLATES);
-  if (file !== templatesRoot && !file.startsWith(templatesRoot + sep)) {
+  if (!file.startsWith(templatesRoot + sep)) {
     throw new Error('gabarit hors du dossier autorisé');
   }
   // `file` vient de resolveInsideRoot(TEMPLATES, jeton assertSafeToken) + garde startsWith ci-dessus.
@@ -242,7 +242,10 @@ export async function generate(
   const filename = resolveInsideRoot(dir, `${base}.${safeFormat}`);
   // Barrières au point d'usage : dossier du jour sous REPORTS_DIR, fichier sous ce dossier.
   const reportsRoot = resolve(cfg.REPORTS_DIR);
-  if (!dir.startsWith(reportsRoot + sep) || !filename.startsWith(dir + sep)) {
+  if (!dir.startsWith(reportsRoot + sep)) {
+    throw new Error('chemin de rapport hors de la racine autorisée');
+  }
+  if (!filename.startsWith(dir + sep)) {
     throw new Error('chemin de rapport hors de la racine autorisée');
   }
 

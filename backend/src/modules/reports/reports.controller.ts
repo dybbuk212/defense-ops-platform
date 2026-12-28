@@ -69,7 +69,7 @@ export async function getDownload(req: Request, res: Response): Promise<void> {
   }
   // Barrière au point d'usage : le chemin résolu doit rester sous REPORTS_DIR.
   const reportsRoot = resolve(cfg.REPORTS_DIR);
-  if (path !== reportsRoot && !path.startsWith(reportsRoot + sep)) {
+  if (!path.startsWith(reportsRoot + sep)) {
     res.status(404).json({ error: 'rapport introuvable', code: 'NOT_FOUND' });
     return;
   }

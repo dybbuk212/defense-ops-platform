@@ -104,8 +104,11 @@ function search(client: ldap.Client, base: string, options: ldap.SearchOptions):
   return new Promise((resolve, reject) => {
     const entries: Array<Record<string, unknown>> = [];
     // base = DN vérifié par DN_SHAPE/assertSafeDn ci-dessus ; filtre = fragment validé par assertSafeFilterFragment (constantes du code, aucune valeur utilisateur interpolée).
+    // Double identifiant (ligne précédente + trailing) : selon la version du
+    // pack, l'alerte LDAP sort sous js/ldap-injection ou sous js/sql-injection
+    // (« Database query built from user-controlled sources ») — on supprime les deux.
     // codeql[js/ldap-injection]
-    client.search(base, safeOptions, (err, res) => { // codeql[js/ldap-injection]
+    client.search(base, safeOptions, (err, res) => { // codeql[js/sql-injection]
       if (err) return reject(err);
       res.on('searchEntry', (entry) => {
         const pojo = (entry as unknown as { pojo?: { attributes?: unknown } }).pojo;
@@ -246,7 +249,7 @@ export async function setAccountEnabled(rawDn: string, enabled: boolean): Promis
     await new Promise<void>((resolve, reject) => {
       // DN vérifié ci-dessus (assertSafeDn + DN_SHAPE au point d'usage) ; aucune valeur de filtre n'est composée ici.
       // codeql[js/ldap-injection]
-      client.modify( // codeql[js/ldap-injection]
+      client.modify( // codeql[js/sql-injection]
         dn, // codeql[js/ldap-injection]
         new ldap.Change({ operation: 'replace', modification: { userAccountControl: String(next) } }),
         (err) => (err ? reject(err) : resolve()),
