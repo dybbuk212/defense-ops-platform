@@ -26,6 +26,15 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      # Services de la pile auto-hébergée (profils) : démarrés ensemble si le
+      # profil est actif, ignorés sinon. L'API reste fonctionnelle sans eux
+      # (repli règles locales pour l'IA, webhooks désactivés par défaut).
+      ollama:
+        condition: service_started
+        required: false
+      velociraptor:
+        condition: service_started
+        required: false
     env_file: [../../.env]
     environment:
       NODE_ENV: production
@@ -63,6 +72,182 @@ services:
     ports:
       - '${WEBSHARK_PORT:-8085}:8085'
 
+
+  # ── Pile auto-hébergée (11 outils open-source, zéro licence) ─────────────
+  # Chaque bloc est derrière un profil : la pile par défaut (db/api/web)
+  # reste inchangée. Brouillons de déploiement à épingler/valider dans
+  # l'environnement cible (voir docs/STACK-SELFHOSTED.md).
+  #   docker compose --profile ai --profile dfir --profile case \
+  #     --profile soar --profile vuln up -d
+
+  # IA locale (remplace le worker Cloudflare quand AI_PROVIDER=ollama).
+  # Écoute sur loopback uniquement : jamais exposé hors de l'enclave.
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ['ai']
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${OLLAMA_PORT:-11434}:11434'
+    volumes:
+      - ollama-data:/root/.ollama
+    # GPU NVIDIA (optionnel, hôte Linux éligible) :
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices: [{driver: nvidia, count: 1, capabilities: [gpu]}]
+
+  # DFIR temps réel Windows (gRPC loopback pour l'API, frontend mTLS agents).
+  # Générer la config une fois : `velociraptor config generate > config.yaml`
+  # puis monter le fichier sur /etc/velociraptor/config.yaml (commenté).
+  velociraptor:
+    image: velociraptor/velociraptor:latest # épingler une version (>= 0.73)
+    profiles: ['dfir']
+    restart: unless-stopped
+    command: ['frontend', '-v']
+    ports:
+      - '${VELOCIRAPTOR_FRONTEND_PORT:-8000}:8000'      # agents Windows (mTLS)
+      - '127.0.0.1:${VELOCIRAPTOR_GRPC_PORT:-8001}:8001' # gRPC local (API)
+    volumes:
+      - velociraptor-data:/velociraptor
+      # - ./velociraptor.config.yaml:/etc/velociraptor/config.yaml:ro
+
+  # Gestion de cas DFIR (sync bi-directionnelle avec /api/incidents).
+  iris-db:
+    image: postgres:16-alpine
+    profiles: ['case']
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${IRIS_POSTGRES_USER:-iris}
+      POSTGRES_PASSWORD: ${IRIS_POSTGRES_PASSWORD:?définir IRIS_POSTGRES_PASSWORD dans .env}
+      POSTGRES_DB: ${IRIS_POSTGRES_DB:-iris}
+    volumes:
+      - iris-db-data:/var/lib/postgresql/data
+
+  iris-redis:
+    image: redis:7-alpine
+    profiles: ['case']
+    restart: unless-stopped
+
+  iris-web:
+    build:
+      context: https://github.com/dfir-iris/iris.git
+      dockerfile: Dockerfile
+    profiles: ['case']
+    restart: unless-stopped
+    depends_on: [iris-db, iris-redis]
+    # Variables à aligner sur le compose amont IRIS (hôtes : iris-db/iris-redis).
+    environment:
+      POSTGRES_HOST: iris-db
+      REDIS_HOST: iris-redis
+    ports:
+      - '${IRIS_PORT:-8011}:8000'
+
+  # SOAR d'orchestration (webhooks Suricata/Wazuh/OpenVAS → API + Ollama).
+  shuffle-db:
+    image: mongo:7
+    profiles: ['soar']
+    restart: unless-stopped
+    volumes:
+      - shuffle-db-data:/data/db
+
+  shuffle-es:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.4
+    profiles: ['soar']
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: 'false'
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes:
+      - shuffle-es-data:/usr/share/elasticsearch/data
+
+  shuffle-backend:
+    image: frikky/shuffle-backend:latest # épingler selon docs.shuffle.dev
+    profiles: ['soar']
+    restart: unless-stopped
+    depends_on: [shuffle-db, shuffle-es]
+    environment:
+      DATABASE_URI: mongodb://shuffle-db:27017/shuffle
+      ELASTICSEARCH_URL: http://shuffle-es:9200
+
+  shuffle-frontend:
+    image: frikky/shuffle-frontend:latest
+    profiles: ['soar']
+    restart: unless-stopped
+    depends_on: [shuffle-backend]
+    ports:
+      - '${SHUFFLE_PORT:-3001}:3001'
+
+  # Scan de vulnérabilités interne (CVSS ≥ 7.0 → POA&M via webhook /openvas).
+  # Scaffold calqué sur greenbone/docker-manifest : valider les volumes
+  # (feed, socket redis) et les extensions PostgreSQL pour gvmd.
+  gvm-redis:
+    image: redis:alpine
+    profiles: ['vuln']
+    restart: unless-stopped
+    volumes:
+      - gvm-redis-sock:/run/redis
+
+  gvm-pg:
+    image: postgres:16-alpine # + extensions uuid-ossp/pgcrypto (cf. gvm)
+    profiles: ['vuln']
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${GVM_POSTGRES_USER:-gvmd}
+      POSTGRES_PASSWORD: ${GVM_POSTGRES_PASSWORD:?définir GVM_POSTGRES_PASSWORD dans .env}
+      POSTGRES_DB: ${GVM_POSTGRES_DB:-gvmd}
+    volumes:
+      - gvm-pg-data:/var/lib/postgresql/data
+
+  gvmd:
+    image: greenbone/gvmd:stable
+    profiles: ['vuln']
+    restart: unless-stopped
+    depends_on: [gvm-pg, gvm-redis]
+    volumes:
+      - gvm-data:/var/lib/gvm
+      - gvm-redis-sock:/run/redis
+
+  ospd-openvas:
+    image: greenbone/ospd-openvas:stable
+    profiles: ['vuln']
+    restart: unless-stopped
+    depends_on: [openvas-scanner]
+    volumes:
+      - gvm-redis-sock:/run/redis
+
+  openvas-scanner:
+    image: greenbone/openvas-scanner:stable
+    profiles: ['vuln']
+    restart: unless-stopped
+    volumes:
+      - gvm-data:/var/lib/openvas
+
+  gsa:
+    image: greenbone/gsa:stable
+    profiles: ['vuln']
+    restart: unless-stopped
+    depends_on: [gvmd]
+    ports:
+      - '${GSA_PORT:-9392}:80'
+
+  greenbone-feed-sync:
+    image: greenbone/greenbone-feed-sync:stable
+    profiles: ['vuln']
+    restart: unless-stopped
+    volumes:
+      - gvm-data:/var/lib/gvm
+    environment:
+      FEED: ${GREENBONE_FEED:-nvt} # nvt | cert-bund | gsf — licence feed requise pour certaines sources
+
 volumes:
   db-data:
   reports:
+  ollama-data:
+  velociraptor-data:
+  iris-db-data:
+  shuffle-db-data:
+  shuffle-es-data:
+  gvm-pg-data:
+  gvm-data:
+  gvm-redis-sock:

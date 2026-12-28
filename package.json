@@ -1,6 +1,6 @@
 {
   "name": "defensecompliance",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "private": true,
   "description": "Plateforme de conformité défense — CMMC 2.0 niveau 2 : audit, agents, incidents, IA, trafic, OTA, DNS, rapports",
   "license": "MIT",

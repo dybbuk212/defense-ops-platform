@@ -3,6 +3,38 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ·
 Versionnage sémantique.
 
+## [2.3.0] — 2026-12-28
+
+* **Connecteurs de la pile 100 % auto-hébergée** (voir
+  `docs/STACK-SELFHOSTED.md`) — l'API Express reste la source de vérité
+  (MFA, dry-run, chaîne d'audit HMAC inchangés) :
+  - **Webhooks capteurs** `POST /api/webhooks/{suricata,wazuh,velociraptor,openvas}`
+    (désactivés par défaut, `WEBHOOKS_ENABLED`) : authentification par
+    signature HMAC-SHA256 sur JSON canonique ou secret partagé, montés avant
+    le JWT analyste. Suricata `eve.json` et Wazuh créent des incidents
+    dédupliqués (24 h même titre+hôte) et alimentent le trafic local ;
+    Velociraptor rattache les preuves (SHA-256) à l'incident de l'hôte ;
+    OpenVAS ouvre un POA&M par finding **CVSS ≥ 7.0** (id déterministe
+    anti-doublon).
+  - **IA locale Ollama** (`AI_PROVIDER=ollama`, endpoint compatible OpenAI,
+    modèle configurable) en remplacement du worker Cloudflare, avec les
+    mêmes garde-fous et le repli automatique sur les règles locales ;
+    questions **redactées** (e-mails, comptes, jetons) avant envoi.
+    Triage automatique des alertes webhook en JSON strict (contrôle
+    NIST SP 800-171A type `SI.L2-3.14.6`, résumé, confinement rédigé) —
+    le LLM n'exécute rien, un analyste approuve.
+  - **Exports OSCAL C3PAO** (`GET /api/reports/oscal?kind=…`, OSCAL 1.1.3) :
+    `ssp.json`, `poam.json`, `assessment-results.json` générés depuis la
+    base avec UUID déterministes, boutons de téléchargement sur la page
+    Rapports, prêts pour oscal-cli / Compliance Trestle.
+  - **Compose profilé** : services `ollama` (profil `ai`, loopback),
+    `velociraptor` (`dfir`, gRPC loopback), DFIR-IRIS (`case`), Shuffle
+    (`soar`), Greenbone/OpenVAS (`vuln`) ajoutés à
+    `infra/docker/docker-compose.yml` — la pile par défaut est inchangée,
+    les nouveaux services sont des échafaudages à épingler sur l'amont.
+* Tests : +9 tests unitaires (OSCAL déterministe, normalisation eve/Wazuh,
+  seuil OpenVAS, redaction PII, auth webhook) — **62/62** au total.
+
 ## [2.2.1] — 2026-12-28
 
 * **Même UX/UI redesign pour les pages plateforme** (Conformité, Incidents,

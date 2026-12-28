@@ -6,9 +6,10 @@
  *  - Ses sorties sont filtrées (pas de commande shell, pas de secret en clair).
  *  - Chaque échange est haché et journalisé (prompt_sha256 / response_sha256).
  *
- * Fournisseur : worker Cloudflare `ai-gateway` (env.AI → @cf/meta/llama-3-8b-instruct).
+ * Fournisseurs (AI_PROVIDER) : worker Cloudflare `ai-gateway`, Ollama local
+ * auto-hébergé (endpoint compatible OpenAI, aucun cloud), ou règles locales.
  * Repli local : moteur de règles déterministe sur les données d'audit, utilisé
- * quand le worker n'est pas configuré ou répond en erreur. Le champ `provider`
+ * quand le fournisseur configuré est indisponible. Le champ `provider`
  * de la réponse dit toujours lequel a répondu.
  */
 import { randomUUID } from 'node:crypto';
@@ -94,6 +95,40 @@ export async function localRulesAnswer(question: string): Promise<string> {
   return `Réponse générée hors ligne (worker IA non configuré). Données disponibles : score ${ov.score.conformityScore} %, ${ov.poam.open} POA&M ouverts, ${ov.agents.active} agent(s) actif(s). Précisez « score », « POA&M » ou « pratiques » pour un détail.`;
 }
 
+/** Redaction avant tout envoi au modèle : e-mails, comptes `DOMAINE\user`, jetons longs. */
+export function redactPii(text: string): string {
+  return text
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[REDACTED_EMAIL]')
+    .replace(/\b[A-Za-z0-9_-]+\\[A-Za-z0-9._-]+/g, '[REDACTED_USER]')
+    .replace(/\b[A-Za-z0-9_\-]{24,}\b/g, '[REDACTED_TOKEN]');
+}
+
+/** Appel Ollama local (API compatible OpenAI : /v1/chat/completions). */
+async function callOllama(question: string, context: string): Promise<{ text: string; tokensIn: number; tokensOut: number }> {
+  const headers: Record<string, string> = {};
+  if (cfg.OLLAMA_API_KEY) headers.authorization = `Bearer ${cfg.OLLAMA_API_KEY}`;
+  const res = await request<{
+    choices?: Array<{ message?: { content?: string } }>;
+    usage?: { prompt_tokens?: number; completion_tokens?: number };
+  }>(`${cfg.OLLAMA_BASE_URL.replace(/\/$/, '')}/v1/chat/completions`, {
+    method: 'POST',
+    headers,
+    body: {
+      model: cfg.OLLAMA_MODEL,
+      messages: [
+        { role: 'system', content: SYSTEM_PROMPT },
+        { role: 'user', content: `Contexte :\n${context}\n\nQuestion : ${redactPii(question)}` },
+      ],
+      stream: false,
+      options: { num_predict: 600, temperature: 0.2 },
+    },
+    timeoutMs: cfg.OLLAMA_TIMEOUT_MS,
+  });
+  const text = res.data?.choices?.[0]?.message?.content;
+  if (typeof text !== 'string' || text.trim() === '') throw new Error('réponse vide du serveur Ollama');
+  return { text, tokensIn: res.data?.usage?.prompt_tokens ?? 0, tokensOut: res.data?.usage?.completion_tokens ?? 0 };
+}
+
 async function callWorker(conversationId: string, question: string, context: string): Promise<{ text: string; tokensIn: number; tokensOut: number }> {
   const res = await request<{ response?: string; usage?: { prompt_tokens?: number; completion_tokens?: number } }>(
     `${cfg.CF_AI_GATEWAY_URL.replace(/\/$/, '')}/v1/chat`,
@@ -169,17 +204,29 @@ export async function ask(input: {
 
   const context = await buildContext();
   let provider: AiAnswer['provider'] = 'local-rules';
+  let modelUsed = 'local-rules';
   let text: string;
   let tokensIn = 0;
   let tokensOut = 0;
   try {
-    const worker = await callWorker(conversationId, input.question, context);
-    text = worker.text;
-    tokensIn = worker.tokensIn;
-    tokensOut = worker.tokensOut;
-    provider = 'cloudflare-workers-ai';
+    if (cfg.AI_PROVIDER === 'local') throw new Error('AI_PROVIDER=local : moteur de règles forcé');
+    if (cfg.AI_PROVIDER === 'ollama') {
+      const local = await callOllama(input.question, context);
+      text = local.text;
+      tokensIn = local.tokensIn;
+      tokensOut = local.tokensOut;
+      provider = 'ollama';
+      modelUsed = cfg.OLLAMA_MODEL;
+    } else {
+      const worker = await callWorker(conversationId, input.question, context);
+      text = worker.text;
+      tokensIn = worker.tokensIn;
+      tokensOut = worker.tokensOut;
+      provider = 'cloudflare-workers-ai';
+      modelUsed = cfg.AI_MODEL;
+    }
   } catch (err) {
-    log.warn('worker IA indisponible, repli sur les règles locales', { error: (err as Error).message });
+    log.warn('fournisseur IA indisponible, repli sur les règles locales', { error: (err as Error).message });
     text = await localRulesAnswer(input.question);
   }
 
@@ -191,7 +238,7 @@ export async function ask(input: {
     [
       conversationId,
       outVerdict.allowed ? text : 'Réponse bloquée par les garde-fous : le modèle a produit une instruction non conforme.',
-      provider === 'local-rules' ? 'local-rules' : cfg.AI_MODEL,
+      modelUsed,
       sha256Hex(text),
       tokensIn,
       tokensOut,
@@ -214,6 +261,91 @@ export async function ask(input: {
     tokensOut,
     guardrailsApplied: outVerdict.allowed ? ['input', 'output', 'context-minimisation'] : ['input', outVerdict.rule ?? 'output'],
   };
+}
+
+export interface SecurityTriage {
+  controlId: string | null;
+  summary: string;
+  containment: string;
+  provider: Exclude<AiAnswer['provider'], 'local-rules'>;
+}
+
+/**
+ * Triage IA d'une alerte (Suricata/Wazuh…) : sortie JSON stricte uniquement
+ * (contrôle NIST SP 800-171A, résumé, plan de confinement rédigé).
+ * Le prompt envoyé au modèle est redacté ; seuls ses hachages sont
+ * journalisés. Le LLM n'a aucun privilège d'exécution : ceci ne crée
+ * jamais d'action, seulement un texte relu par un analyste.
+ * Retourne null si aucun fournisseur n'est configuré/disponible.
+ */
+export async function triageSecurityEvent(input: {
+  title: string;
+  severity: string;
+  host?: string | null;
+  detail: string;
+  actor: string;
+}): Promise<SecurityTriage | null> {
+  if (cfg.AI_PROVIDER === 'local') return null;
+  const system = [
+    'Tu es un analyste SOC. Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour :',
+    '{"control":"SI.L2-3.14.6","summary":"<résumé factuel en 2 phrases>","containment":"<actions de confinement réversibles, sans commande destructive>"}',
+    'control = identifiant NIST SP 800-171A au format XX.L2-3.14.N. Si tu hésites, utilise "SI.L2-3.14.6".',
+  ].join('\n');
+  const userText = redactPii(
+    `Alerte ${input.severity} sur ${input.host ?? 'hôte inconnu'} : ${input.title}\n${input.detail}`.slice(0, 3000),
+  );
+  try {
+    let raw: string;
+    if (cfg.AI_PROVIDER === 'ollama') {
+      const headers: Record<string, string> = {};
+      if (cfg.OLLAMA_API_KEY) headers.authorization = `Bearer ${cfg.OLLAMA_API_KEY}`;
+      const res = await request<{ choices?: Array<{ message?: { content?: string } }> }>(
+        `${cfg.OLLAMA_BASE_URL.replace(/\/$/, '')}/v1/chat/completions`,
+        {
+          method: 'POST',
+          headers,
+          body: {
+            model: cfg.OLLAMA_MODEL,
+            messages: [
+              { role: 'system', content: system },
+              { role: 'user', content: userText },
+            ],
+            stream: false,
+            format: 'json',
+            options: { temperature: 0.1 },
+          },
+          timeoutMs: cfg.OLLAMA_TIMEOUT_MS,
+        },
+      );
+      raw = res.data?.choices?.[0]?.message?.content ?? '';
+    } else {
+      const worker = await callWorker('triage', userText, system);
+      raw = worker.text;
+    }
+    const match = raw.match(/\{[\s\S]*\}/);
+    if (!match) throw new Error('triage IA : JSON absent de la réponse');
+    const parsed = JSON.parse(match[0]) as { control?: string; summary?: string; containment?: string };
+    const summary = String(parsed.summary ?? '').slice(0, 1200);
+    const containment = String(parsed.containment ?? '').slice(0, 1200);
+    if (!summary) throw new Error('triage IA : résumé vide');
+    if (checkOutput(`${summary} ${containment}`).allowed === false) throw new Error('triage IA : sortie bloquée par les garde-fous');
+    const controlId =
+      typeof parsed.control === 'string' && /^[A-Z]{2}\.L2-3\.\d+\.\d+$/.test(parsed.control) ? parsed.control : null;
+    await append({
+      actor: input.actor,
+      action: 'ai.triage',
+      payload: {
+        provider: cfg.AI_PROVIDER,
+        controlId,
+        promptSha: sha256Hex(userText).slice(0, 16),
+        responseSha: sha256Hex(raw).slice(0, 16),
+      },
+    });
+    return { controlId, summary, containment, provider: cfg.AI_PROVIDER === 'ollama' ? 'ollama' : 'cloudflare-workers-ai' };
+  } catch (err) {
+    log.warn('triage IA indisponible', { error: (err as Error).message });
+    return null;
+  }
 }
 
 export async function history(conversationId: string): Promise<AiMessageView[]> {

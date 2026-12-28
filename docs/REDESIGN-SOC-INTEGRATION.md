@@ -60,10 +60,16 @@ poussent du JSON vers des webhooks ; rien n'est exécuté par le LLM.
    typées : `DashboardCommonProps`).
 2. Persistance Cases (API) + synchro DFIR-IRIS ; Evidence Manager branché
    sur le stockage de preuves existant (hash SHA-256 déjà calculé côté API).
-3. Connecteurs webhook (Wazuh/Suricata/Velociraptor/OpenVAS) avec signature
-   HMAC et file de quarantaine.
-4. IA locale Ollama/vLLM derrière `/admin-ai` (même contrat que le worker
-   actuel), export OSCAL effectif dans `/reports`.
+3. Client gRPC Velociraptor (collecte à la demande, derrière MFA) —
+   l'ingestion par webhook de fin de flow est livrée en v2.3.0.
+4. Workflows Shuffle (Suricata → tshark → Ollama → IRIS) à construire
+   dans l'UI Shuffle vers les webhooks livrés en v2.3.0.
+
+Livré en v2.3.0 (voir docs/STACK-SELFHOSTED.md) : webhooks HMAC
+Suricata/Wazuh/Velociraptor/OpenVAS → incidents/trafic/POA&M, IA locale
+Ollama (+ triage JSON redacté des alertes), exports OSCAL
+ssp/poam/assessment-results depuis la page Rapports, services
+compose profilés (ai/dfir/case/soar/vuln).
 
 ## Workflow écrans de l'exploitant
 

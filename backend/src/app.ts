@@ -22,6 +22,7 @@ import { trafficRouter } from './modules/traffic/traffic.routes.js';
 import { otaRouter } from './modules/ota/ota.routes.js';
 import { dnsRouter } from './modules/dns/dns.routes.js';
 import { reportsRouter } from './modules/reports/reports.routes.js';
+import { webhooksRouter } from './modules/webhooks/webhooks.routes.js';
 import { requireSameOrigin } from './middleware/origin.js';
 import { dashboardRouter } from './modules/dashboard/dashboard.routes.js';
 import * as notifications from './services/notification.service.js';
@@ -80,7 +81,7 @@ export function createApp(): Express {
     const safety = productionSafetyIssues();
     res.status(db.ok && chain.valid && safety.length === 0 ? 200 : 503).json({
       status: db.ok && chain.valid && safety.length === 0 ? 'ok' : 'degraded',
-      version: '2.2.1',
+      version: '2.3.0',
       uptimeSeconds: Math.round(process.uptime()),
       database: db,
       auditChain: { valid: chain.valid, count: chain.count, mode: chain.mode },
@@ -93,6 +94,10 @@ export function createApp(): Express {
   app.use('/api/auth', authRouter);
 
   // Tout le reste exige un jeton.
+  // Webhooks capteurs (Suricata/Wazuh/Velociraptor/OpenVAS) : authentifiés
+  // par secret partagé/HMAC dans leur routeur, montés AVANT le JWT analyste.
+  app.use('/api/webhooks', webhooksRouter);
+
   app.use('/api', authenticate);
 
   app.use('/api/audit', auditRouter);

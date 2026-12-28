@@ -1,7 +1,7 @@
 /** Génération de rapports (SSP, synthèse exécutive, POA&M) en 4 formats. */
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { apiGet, apiPost } from '../../lib/api';
+import { apiGet, apiPost, DEMO } from '../../lib/api';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { ErrorBox } from '../../components/ui/Loading';
@@ -82,7 +82,62 @@ export function ReportsPage() {
       </Card>
 
       <ReportPreview type={type} />
+
+      <OscalExport />
     </>
+  );
+}
+
+const OSCAL_KINDS = [
+  { id: 'ssp', label: 'ssp.json — System Security Plan' },
+  { id: 'poam', label: 'poam.json — Plan of Action & Milestones' },
+  { id: 'assessment-results', label: 'assessment-results.json — résultats du run' },
+] as const;
+
+/** Exports OSCAL (NIST) prêts pour C3PAO, générés depuis la base puis validables par oscal-cli/Trestle. */
+function OscalExport() {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [done, setDone] = useState<string | null>(null);
+
+  async function download(kind: (typeof OSCAL_KINDS)[number]['id']) {
+    setBusy(kind);
+    setError(null);
+    setDone(null);
+    try {
+      const doc = await apiGet<unknown>(`/reports/oscal?kind=${kind}`);
+      const blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${kind}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setDone(kind);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <Card title="OSCAL — exports C3PAO (NIST SP 800-171 / CMMC)">
+      <p className="mb-3 text-[12px] leading-relaxed text-steel-400">
+        Documents OSCAL 1.1 générés depuis les contrôles, résultats et POA&M en base (UUID déterministes).
+        Validez-les ensuite avec oscal-cli ou Compliance Trestle avant transmission à l'assesseur.
+        {DEMO && ' Indisponible en mode démonstration (lecture seule, pas de base).'}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {OSCAL_KINDS.map((k) => (
+          <Button key={k.id} variant="primary" disabled={DEMO || busy !== null} onClick={() => void download(k.id)}>
+            {busy === k.id ? 'Génération…' : k.label}
+          </Button>
+        ))}
+      </div>
+      {done && <p className="mt-2 text-[12px] text-ok-400">OK — {done}.json téléchargé.</p>}
+      {error !== null && <ErrorBox error={error} />}
+    </Card>
   );
 }
 

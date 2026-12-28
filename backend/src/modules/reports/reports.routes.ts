@@ -14,3 +14,4 @@ reportsRouter.use(rateLimit({ ...rateLimitDefaults, windowMs: 60_000, limit: 30,
 reportsRouter.get('/preview', authorize('reports:read'), validate(ctrl.schemas.preview, 'query'), asyncH(ctrl.getPreview));
 reportsRouter.post('/generate', authorize('reports:generate'), validate(ctrl.schemas.generate), asyncH(ctrl.postGenerate));
 reportsRouter.get('/download', authorize('reports:read'), asyncH(ctrl.getDownload));
+reportsRouter.get('/oscal', authorize('reports:read'), validate(ctrl.schemas.oscal, 'query'), asyncH(ctrl.getOscal));

@@ -101,7 +101,7 @@ export interface TrafficSummary {
 export interface AiAnswer {
   conversationId: string;
   message: { content: string; blocked: boolean; blockReason: string | null; model: string };
-  provider: 'cloudflare-workers-ai' | 'local-rules';
+  provider: 'cloudflare-workers-ai' | 'ollama' | 'local-rules';
   guardrailsApplied: string[];
 }
 

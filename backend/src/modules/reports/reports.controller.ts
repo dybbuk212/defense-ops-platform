@@ -5,6 +5,7 @@ import * as service from './reports.service.js';
 import { resolveInsideRoot } from '../../services/paths.js';
 import { resolve, sep } from 'node:path';
 import { loadConfig } from '../../config/index.js';
+import { append } from '../../services/audit-chain.service.js';
 
 const cfg = loadConfig();
 
@@ -14,12 +15,26 @@ export const schemas = {
     format: z.enum(['md', 'html', 'csv', 'pdf']).default('pdf'),
   }),
   preview: z.object({ type: z.enum(['ssp', 'executive', 'poam']).default('ssp') }),
+  oscal: z.object({ kind: z.enum(['ssp', 'poam', 'assessment-results']).default('ssp') }),
 };
 
 export async function postGenerate(req: Request, res: Response): Promise<void> {
   const body = req.body as z.infer<typeof schemas.generate>;
   const result = await service.generate(body.type, body.format, req.user?.email ?? 'system');
   res.status(201).json({ ...result, downloadUrl: `/api/reports/download?path=${encodeURIComponent(result.path)}` });
+}
+
+export async function getOscal(req: Request, res: Response): Promise<void> {
+  const { kind } = req.query as unknown as z.infer<typeof schemas.oscal>;
+  const { filename, document } = await service.buildOscalExport(kind);
+  await append({
+    actor: req.user?.email ?? 'system',
+    action: 'reports.oscal.export',
+    payload: { kind, filename },
+  });
+  res.type('application/json');
+  res.setHeader('content-disposition', `attachment; filename="${filename}"`);
+  res.send(JSON.stringify(document, null, 2));
 }
 
 export async function getPreview(req: Request, res: Response): Promise<void> {

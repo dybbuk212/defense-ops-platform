@@ -55,6 +55,41 @@ export interface ReportContext {
   data: Record<string, unknown>;
 }
 
+import { buildOscalSsp, buildOscalPoam, buildOscalAssessmentResults, OSCAL_FILENAMES } from './oscal.js';
+import type { OscalKind } from './oscal.js';
+import { listControls, resultsFor } from '../audit/audit.service.js';
+
+export { OSCAL_FILENAMES };
+
+/** Export OSCAL (ssp / poam / assessment-results) depuis les données en base. */
+export async function buildOscalExport(kind: OscalKind): Promise<{ filename: string; document: Record<string, unknown> }> {
+  const generatedAt = new Date().toISOString();
+  const run = await latestRun();
+  if (kind === 'poam') {
+    const items = await listPoam();
+    return { filename: OSCAL_FILENAMES.poam, document: buildOscalPoam({ orgName: cfg.REPORT_ORG_NAME, generatedAt, items }) };
+  }
+  if (kind === 'assessment-results') {
+    const results = run ? await resultsFor(run.runId) : [];
+    return {
+      filename: OSCAL_FILENAMES['assessment-results'],
+      document: buildOscalAssessmentResults({
+        orgName: cfg.REPORT_ORG_NAME,
+        generatedAt,
+        runId: run?.runId ?? 'sans-run',
+        host: run?.host ?? 'non importé',
+        mode: run?.mode ?? 'Audit',
+        results,
+      }),
+    };
+  }
+  const controls = await listControls(run?.runId);
+  return {
+    filename: OSCAL_FILENAMES.ssp,
+    document: buildOscalSsp({ orgName: cfg.REPORT_ORG_NAME, generatedAt, runId: run?.runId ?? 'sans-run', controls }),
+  };
+}
+
 export async function buildContext(type: ReportType): Promise<ReportContext> {
   const ov = await overview();
   const run = await latestRun();

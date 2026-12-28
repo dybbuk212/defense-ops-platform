@@ -58,6 +58,20 @@ const Env = z.object({
   WINRM_PASSWORD: z.string().default('change-me'),
   WINRM_VERIFY_TLS: bool(false),
 
+  // IA locale auto-hébergée (Ollama, compatible OpenAI) — alternative
+  // sans cloud au worker Cloudflare. AI_PROVIDER choisit le fournisseur ;
+  // 'local' force le moteur de règles déterministe (aucun appel réseau).
+  AI_PROVIDER: z.enum(['cloudflare', 'ollama', 'local']).default('cloudflare'),
+  OLLAMA_BASE_URL: z.string().default('http://127.0.0.1:11434'),
+  OLLAMA_MODEL: z.string().default('qwen2.5:14b'),
+  OLLAMA_API_KEY: z.string().default(''),
+  OLLAMA_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
+
+  // Récepteurs webhook (Suricata/Wazuh/Velociraptor/OpenVAS/Shuffle) :
+  // désactivés par défaut ; secret partagé ou signature HMAC exigés.
+  WEBHOOKS_ENABLED: bool(false),
+  WEBHOOK_SECRET: z.string().default('change-me-webhook-secret'),
+
   CF_AI_GATEWAY_URL: z.string().default('https://ai-gateway.example.workers.dev'),
   CF_WAZUH_PROXY_URL: z.string().default('https://wazuh-proxy.example.workers.dev'),
   CF_OTA_URL: z.string().default('https://ota-distributor.example.workers.dev'),
@@ -122,6 +136,7 @@ export function productionSafetyIssues(cfg: AppConfig = loadConfig()): string[] 
   check('AD_BIND_PASSWORD', cfg.AD_BIND_PASSWORD);
   check('PFSENSE_API_KEY', cfg.PFSENSE_API_KEY);
   check('WAZUH_API_PASSWORD', cfg.WAZUH_API_PASSWORD);
+  if (cfg.WEBHOOKS_ENABLED) check('WEBHOOK_SECRET', cfg.WEBHOOK_SECRET);
   if (cfg.JWT_SECRET.length < 32) issues.push('JWT_SECRET doit faire au moins 32 caractères');
   return issues;
 }

@@ -21,8 +21,8 @@ export interface GuardrailVerdict {
 export interface AiAnswer {
   conversationId: string;
   message: AiMessageView;
-  /** Source de la réponse : worker Cloudflare ou moteur de règles local. */
-  provider: 'cloudflare-workers-ai' | 'local-rules';
+  /** Source de la réponse : worker Cloudflare, Ollama local, ou moteur de règles local. */
+  provider: 'cloudflare-workers-ai' | 'ollama' | 'local-rules';
   tokensIn: number;
   tokensOut: number;
   guardrailsApplied: string[];
