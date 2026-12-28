@@ -1,6 +1,6 @@
 # Frontend compilé puis servi par nginx (pas de serveur Node en production).
 # Contexte de build : racine du dépôt (monorepo npm workspaces, lockfile unique).
-FROM node:22-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY backend/package.json ./backend/package.json

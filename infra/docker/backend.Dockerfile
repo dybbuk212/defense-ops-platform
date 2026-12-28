@@ -1,7 +1,7 @@
 # Build en deux étapes depuis la racine du dépôt (monorepo npm workspaces :
 # un seul package-lock.json à la racine, installé avec npm ci -w backend).
 # Contexte de build : racine du dépôt (voir docker-compose.yml).
-FROM node:22-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY backend/package.json ./backend/package.json
@@ -14,7 +14,7 @@ COPY backend/tsconfig.json ./backend/tsconfig.json
 COPY backend/src ./backend/src
 RUN npm run build -w @defensecompliance/backend
 
-FROM node:22-bookworm-slim AS runtime
+FROM node:26-bookworm-slim AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 # Utilisateur non privilégié
