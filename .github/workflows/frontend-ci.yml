@@ -28,7 +28,7 @@ jobs:
         run: |
           test -f frontend/public/demo/overview.json || (echo "::error::demo data manquant" && exit 1)
           test -f frontend/dist/index.html
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: frontend-dist
           path: frontend/dist
