@@ -58,7 +58,8 @@ test('échappe les caractères spéciaux LDAP, barre oblique inverse comprise', 
 
 test('assertSafeFilterFragment refuse un fragment déséquilibré', () => {
   assert.equal(assertSafeFilterFragment('(objectClass=user)'), '(objectClass=user)');
-  for (const bad of ['objectClass=user', '(objectClass=user', '(a))', '(a\0b)']) {
+  assert.equal(assertSafeFilterFragment('(cn=a\\2ab)'), '(cn=a\\2ab)');
+  for (const bad of ['objectClass=user', '(objectClass=user', '(a))', '(a\0b)', '(cn=a\\x1b)']) {
     assert.throws(() => assertSafeFilterFragment(bad), /invalide/, bad);
   }
 });

@@ -34,7 +34,7 @@ test('LDAP : DN avec *, ( ou ) non échappés refusé (js/ldap-injection #44/#45
     assertSafeDn('CN=Jean Dupont,OU=Compta,DC=corp,DC=local'),
     'CN=Jean Dupont,OU=Compta,DC=corp,DC=local',
   );
-  for (const bad of ['CN=a*b,DC=corp,DC=local', 'CN=a(b),DC=corp,DC=local', 'CN=a)b,DC=corp,DC=local', 'CN=*,DC=corp,DC=local']) {
+  for (const bad of ['CN=a*b,DC=corp,DC=local', 'CN=a(b),DC=corp,DC=local', 'CN=a)b,DC=corp,DC=local', 'CN=*,DC=corp,DC=local', 'CN=a\\\\b,DC=corp,DC=local']) {
     assert.throws(() => assertSafeDn(bad), /DN LDAP invalide/, bad);
   }
 });

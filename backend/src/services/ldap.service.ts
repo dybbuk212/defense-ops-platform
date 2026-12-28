@@ -23,7 +23,7 @@ const log = childLogger('ldap');
  * appliquée **au point d'usage** (base de recherche, `modify`), en plus de la
  * validation chez l'appelant.
  */
-const DN_SHAPE = /^[A-Za-z][A-Za-z0-9-]*=[^,*()\0]+(,[A-Za-z][A-Za-z0-9-]*=[^,*()\0]+)*$/;
+const DN_SHAPE = /^[A-Za-z][A-Za-z0-9-]*=[^,*()\\\0]+(,[A-Za-z][A-Za-z0-9-]*=[^,*()\\\0]+)*$/;
 
 export interface AdUser {
   dn: string;
@@ -72,7 +72,8 @@ function bind(client: ldap.Client): Promise<void> {
   return new Promise((resolve, reject) => {
     try {
       const cfg = loadConfig();
-      client.bind(cfg.AD_BIND_DN, cfg.AD_BIND_PASSWORD, (err) => (err ? reject(err) : resolve()));
+      const bindDn = assertSafeDn(cfg.AD_BIND_DN);
+      client.bind(bindDn, cfg.AD_BIND_PASSWORD, (err) => (err ? reject(err) : resolve()));
     } catch (err) {
       reject(err as Error);
     }
@@ -99,17 +100,12 @@ function search(client: ldap.Client, base: string, options: ldap.SearchOptions):
   if (typeof base !== 'string' || !DN_SHAPE.test(base.trim())) {
     throw Object.assign(new Error('base de recherche LDAP invalide'), { code: 'BAD_DN', statusCode: 400 });
   }
+  const normalizedBase = ldap.parseDN(base.trim()).toString();
   const filter = typeof options.filter === 'string' ? assertSafeFilterFragment(options.filter) : options.filter;
   const safeOptions: ldap.SearchOptions = { ...options, filter };
   return new Promise((resolve, reject) => {
     const entries: Array<Record<string, unknown>> = [];
-    // base = DN vérifié par DN_SHAPE/assertSafeDn ci-dessus ; filtre = fragment validé par assertSafeFilterFragment (constantes du code, aucune valeur utilisateur interpolée).
-    // Identifiant js/sql-injection (vérifié 2026-12-28 : js/ldap-injection
-    // n'existe pas dans le pack JS actuel ; l'alerte LDAP s'intitule
-    // « Database query built from user-controlled sources »). Ligne
-    // précédente + trailing pour couvrir l'appel et son argument dn.
-    // codeql[js/sql-injection]
-    client.search(base, safeOptions, (err, res) => { // codeql[js/sql-injection]
+    client.search(normalizedBase, safeOptions, (err, res) => {
       if (err) return reject(err);
       res.on('searchEntry', (entry) => {
         const pojo = (entry as unknown as { pojo?: { attributes?: unknown } }).pojo;
@@ -160,10 +156,16 @@ export function assertSafeFilterFragment(filter: string): string {
   }
   if (filter.includes('\0')) throw new Error('fragment de filtre LDAP invalide : octet NUL');
   let depth = 0;
-  let escaped = false;
-  for (const ch of filter) {
-    if (escaped) { escaped = false; continue; }
-    if (ch === '\\') { escaped = true; continue; }
+  for (let i = 0; i < filter.length; i += 1) {
+    const ch = filter[i];
+    if (ch === '\\') {
+      const hex = filter.slice(i + 1, i + 3);
+      if (!/^[0-9A-Fa-f]{2}$/.test(hex)) {
+        throw new Error('fragment de filtre LDAP invalide : séquence d’échappement incorrecte');
+      }
+      i += 2;
+      continue;
+    }
     if (ch === '(') depth += 1;
     if (ch === ')') depth -= 1;
     if (depth < 0) throw new Error('fragment de filtre LDAP invalide : parenthèses déséquilibrées');
