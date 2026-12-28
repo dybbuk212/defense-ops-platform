@@ -15,7 +15,7 @@ jobs:
         worker: [ai-gateway, wazuh-proxy, ota-distributor]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           # wrangler >= 4.87 exige Node >= 22.19 : tout le dépôt est sur Node 22.
           node-version: '22'
@@ -44,7 +44,7 @@ jobs:
         worker: [wazuh-proxy, ota-distributor, ai-gateway]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
