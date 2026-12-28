@@ -9,7 +9,7 @@
  * sont en mémoire : au redémarrage, une fenêtre courte est relue mais la
  * déduplication d'ingestion (24 h) empêche les doublons d'incidents.
  */
-import { readFile, stat } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { loadConfig } from '../../config/index.js';
 import { childLogger } from '../../services/logger.js';
 import { searchAlerts, type WazuhAlert } from '../../services/wazuh.client.js';
@@ -72,11 +72,13 @@ export function createEveCollector(path: string, ingest?: IngestFn) {
       return offset;
     },
     async pollOnce(): Promise<{ read: number; ingested: number }> {
-      const st = await stat(path).catch(() => null);
-      if (!st) return { read: 0, ingested: 0 };
-      if (st.size < offset) offset = 0; // rotation/compression
-      if (st.size === offset) return { read: 0, ingested: 0 };
-      const handle = await readFile(path);
+      // Lecture directe (alerte js/file-system-race #52 : aucun stat
+      // préalable). Fichier absent/illisible -> rien à ingérer ce cycle,
+      // comme avant ; la rotation se détecte sur la longueur lue.
+      const handle = await readFile(path).catch(() => null);
+      if (!handle) return { read: 0, ingested: 0 };
+      if (handle.length < offset) offset = 0; // rotation/compression
+      if (handle.length === offset) return { read: 0, ingested: 0 };
       const chunk = handle.subarray(offset).toString('utf8');
       const lastNl = chunk.lastIndexOf('\n');
       if (lastNl === -1) return { read: 0, ingested: 0 }; // aucune ligne complète

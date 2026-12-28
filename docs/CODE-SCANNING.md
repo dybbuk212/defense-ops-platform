@@ -93,6 +93,9 @@ aussi que sa **base** a la forme d'un DN (`DN_SHAPE`) — racine configurée ou
 DN d'un compte déjà validé — et `setAccountEnabled()` revérifie le DN juste
 avant `client.modify`. Les deux sinks portent un commentaire nu
 `// codeql[js/sql-injection]` (justification au-dessus) nommant cette barrière.
+> Erratum 2.6.1 (§8) : l'identifiant était faux — la règle LDAP est
+> `js/ldap-injection` ; les commentaires ont été corrigés et `DN_SHAPE`
+> exclut désormais réellement `*`, `(`, `)` non échappés.
 
 Correction annexe trouvée pendant la revue : `safeUnbind()` **s'appelait
 elle-même** — la récursion infinie était absorbée par le `catch`, donc la
@@ -224,3 +227,36 @@ npm run test:integration          # 11 tests d'intégration (PostgreSQL requis)
 - `docs/SECURITE-DEPENDANCES.md` — historique des versions et Annexe A (revue du patch « 3 phases »)
 - `SECURITY.md` — politique de signalement et tableau de couverture
 - `.github/codeql/codeql-config.yml` — exclusion motivée de la règle CSRF
+
+
+## 8. Alertes #34–#52 — revue externe CodeQL, corrigées en 2.6.1 (2026-12-28)
+
+Lot de 13 alertes (7 motifs, 8 fichiers) signalé par une revue externe sur le
+dépôt `v2.5.0`. Triage adapté au code réel — plusieurs correctifs existaient
+déjà (confinement de chemins, DN LDAP) ; ce qui suit dit, par alerte, ce qui a
+été **corrigé dans le code**, ce qui était un **faux positif documenté**, et ce
+qui reste une **action GitHub** (une alerte ne se déclare pas fermée ici : elle
+se constate fermée dans l'onglet *Security* après le prochain scan).
+
+| Alertes | Règle | Disposition 2.6.1 |
+|---|---|---|
+| #50, #51 | `js/clear-text-logging` (`server.ts`) | **Corrigé** : les deux `log.info` des collecteurs ne journalisent plus aucun champ de `cfg` (objet contenant les secrets) — même discipline que le journal de démarrage (§4). |
+| #49 | `js/redos` (`redactPii`) | **Corrigé** : motifs bornés (`{1,64}`, `{1,63}`, `{1,8}`, `{2,24}` ; jeton `{24,256}`) — plus de classes superposées sur la frontière `@`. Les masquages `C:\\Users\\…` / `/home/…` et la préservation SHA-256/UUID de la 2.6.0 sont inchangés. Test : `codeql-261.test.ts`. |
+| #44, #45 | `js/ldap-injection` (`ldap.service.ts`) | **Corrigé** : les suppressions portaient le mauvais identifiant (`js/sql-injection`, §2 erratum) — remplacé par `js/ldap-injection` aux 5 points ; `DN_SHAPE` exclut maintenant `*`, `(`, `)` non échappés (le commentaire le prétendait déjà) ; `cfg` n'est plus figé au niveau module. L'échappement RFC 4515 (`escapeLdapFilterValue`) existait déjà, ordre `\` d'abord. |
+| #41, #42, #43 | `js/path-injection` (rapports) | **Renforcé** : téléchargement — extension sur liste fermée (`pdf|csv|html|md|json`, `isAllowedReportFilename`) sur le basename du chemin confiné, et ouverture directe par `fs.promises.open` (fin du `existsSync` préalable). Le confinement `resolveInsideRoot` + gardes `startsWith` + suppressions motivées (§1) restent en place ; le service n'écrit que des jetons d'énumération + `Date.now()`, jamais un nom fourni. |
+| #48, #52 | `js/file-system-race` (TOCTOU) | **Corrigé** : `deploy-plan` lit le script d'abord puis `stat` (cache) ; le collecteur eve fait un `readFile` direct (`catch` → cycle vide) et détecte la rotation sur la longueur lue. Aucun check-then-use ne subsiste sur ces chemins. |
+| #34 | CSRF (`app.ts`) | **Faux positif documenté** : `cookieParser` sert uniquement au cookie `refresh_token` (`httpOnly`, `SameSite=Strict`, `Path=/api/auth`) ; le jeton d'accès est un `Bearer` jamais lu depuis un cookie, et `requireSameOrigin` refuse toute méthode mutante d'origine inconnue **avant** le corps (§5). Suppressions `js/missing-csrf-middleware` (config, motif ci-dessus) + `js/missing-token-validation` ajoutées au point d'usage. Retirer `cookieParser` casserait `/api/auth/refresh` — ce n'est pas une option. |
+| #46, #47 | `js/file-data-in-network-request` / données réseau → fichier (`http.ts`, rapports) | **Renforcé + faux positif documenté** : parcours des appelants — toutes les URLs de `request()` proviennent de la configuration **serveur** (jamais d'une requête entrante) ; liste fermée de protocoles `http`/`https` ajoutée dans `http.ts`. Les écritures de rapports portent du contenu généré côté serveur (base + gabarits), sous chemins confinés (§1) — aucune donnée réseau entrante n'est écrite telle quelle. À classer « Used for tests / false positive » avec ce motif si l'alerte persiste. |
+
+**Action GitHub restante (inchangée, voir l'avertissement en tête de ce
+document)** : si le *Default setup* est toujours actif dans *Settings → Code
+security → Code scanning*, il ignore `.github/codeql/codeql-config.yml` et le
+pack `AlertSuppression.ql` — les alertes de forme « middleware/sanitiseur non
+reconnu » (#34, #41–#47 résiduelles) continueront d'être produites par le scan
+par défaut. Désactiver le *Default setup* pour laisser la configuration
+avancée prendre le relais, ou classer les alertes résiduelles avec le motif
+du tableau ci-dessus.
+
+Tests : `tests/unit/codeql-261.test.ts` (+6 → 104/104) ; suites existantes
+`paths.test.ts`, `guards.test.ts`, `wiring.test.ts`, `deploy-plan.test.ts`
+inchangées et vertes sur les chemins refactorés.

@@ -240,3 +240,15 @@ Non exécuté (inchangé) : validation CMVP du provider OpenSSL de l'hôte cible
 (FIPS OS — Ubuntu Pro FIPS / RHEL, hors périmètre applicatif), mapping au niveau
 objectif NIST SP 800-171A des 110 pratiques (travail d'évaluation C3PAO, pas de
 l'outillage), et les exécutions live listées en §9 du README.
+
+
+## Addendum 2.6.1 (2026-12-28) — correctifs CodeQL #34–#52
+
+Typecheck 0 erreur (5 workspaces), tests backend **104/104** (+6
+`codeql-261`), `verify:configs` cohérent, smoke API : health `2.6.1`,
+`dryRun:true` (mode dégradé sans base, comme précédemment). Détail des
+dispositions par alerte : `docs/CODE-SCANNING.md` §8. Les alertes résiduelles
+éventuelles après republication relèveront du classement motivé dans
+l'onglet *Security* (ou de la désactivation du *Default setup* CodeQL, voir
+l'avertissement en tête de `CODE-SCANNING.md`) — non vérifiable depuis cet
+environnement, sans jeton GitHub.

@@ -115,9 +115,14 @@ let cache: { mtimeMs: number; params: Map<string, ScriptParam> } | null = null;
 /** Paramètres du script, avec cache invalidé par la date de modification. */
 export function scriptParams(): { params: Map<string, ScriptParam>; available: boolean; path: string } {
   try {
+    // Lecture AVANT le stat (alerte js/file-system-race #48) : aucun
+    // check-then-use. Le fichier est relu à chaque appel (script de
+    // paramètres, pas un chemin chaud) ; le cache ne sert qu'à éviter le
+    // re-parsing quand le mtime n'a pas bougé depuis la lecture.
+    const raw = readFileSync(SCRIPT_PATH, 'utf8');
     const { mtimeMs } = statSync(SCRIPT_PATH);
     if (!cache || cache.mtimeMs !== mtimeMs) {
-      cache = { mtimeMs, params: parseScriptParams(readFileSync(SCRIPT_PATH, 'utf8')) };
+      cache = { mtimeMs, params: parseScriptParams(raw) };
     }
     return { params: cache.params, available: cache.params.size > 0, path: SCRIPT_PATH };
   } catch (err) {

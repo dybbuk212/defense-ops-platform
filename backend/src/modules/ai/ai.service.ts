@@ -98,17 +98,19 @@ export async function localRulesAnswer(question: string): Promise<string> {
 
 /** Redaction avant tout envoi au modèle : e-mails, comptes `DOMAINE\user`, jetons longs. */
 export function redactPii(text: string): string {
+  // Motifs BORNÉS (alerte CodeQL js/redos #49) : l'ancien motif e-mail
+  // `[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}` a des classes superposées
+  // ([….-]+ suivi de \.) -> backtracking polynomial sur une longue chaîne
+  // sans TLD. Les bornes {1,64}/{1,63}/{1,8}/{2,24} rendent le balayage
+  // linéaire. Les chemins C:\Users\… et /home/… restent masqués (2.6.0) et
+  // le motif jeton borne à 256 tout en préservant SHA-256 et UUID (voir
+  // le commentaire de la version précédente : pas de '-' dans le motif).
   return text
-    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[REDACTED_EMAIL]')
+    .replace(/\b[A-Za-z0-9._%+-]{1,64}@(?:[A-Za-z0-9-]{1,63}\.){1,8}[A-Za-z]{2,24}\b/g, '[REDACTED_EMAIL]')
     .replace(/[A-Za-z]:\\Users\\[^\s"']+/gi, 'C:\\Users\\[REDACTED_USER]')
     .replace(/\/home\/[^\s"']+/gi, '/home/[REDACTED_USER]')
-    .replace(/\b[A-Za-z0-9_-]+\\[A-Za-z0-9._-]+/g, '[REDACTED_USER]')
-    // Jetons longs masqués SAUF SHA-256 (64 hex) et UUID : ce sont des
-    // identifiants de corrélation forensique, pas des secrets. ⚠️ Le motif
-    // token ne doit PAS inclure '-' : les UUID utilisent des tirets comme
-    // séparateurs, un lookahead UUID sur un motif avec tirets ne peut pas
-    // protéger quoi que ce soit de façon fiable (segment de 32 hex ≥ 24).
-    .replace(/\b(?![0-9a-f]{64}\b)[A-Za-z0-9_]{24,}\b/gi, '[REDACTED_TOKEN]');
+    .replace(/\b[A-Za-z0-9_-]{1,64}\\[\w.-]{1,64}\b/g, '[REDACTED_USER]')
+    .replace(/\b(?![0-9a-f]{64}\b)[A-Za-z0-9_]{24,256}\b/gi, '[REDACTED_TOKEN]');
 }
 /** Appel Ollama local (API compatible OpenAI : /v1/chat/completions). */
 async function callOllama(question: string, context: string): Promise<{ text: string; tokensIn: number; tokensOut: number }> {

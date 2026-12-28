@@ -1,9 +1,9 @@
 import type { Request, Response } from 'express';
-import { createReadStream, existsSync } from 'node:fs';
+import { open } from 'node:fs/promises';
 import { z } from 'zod';
 import * as service from './reports.service.js';
-import { resolveInsideRoot } from '../../services/paths.js';
-import { resolve, sep } from 'node:path';
+import { isAllowedReportFilename, resolveInsideRoot } from '../../services/paths.js';
+import { basename, resolve, sep } from 'node:path';
 import { loadConfig } from '../../config/index.js';
 import { append } from '../../services/audit-chain.service.js';
 
@@ -73,17 +73,26 @@ export async function getDownload(req: Request, res: Response): Promise<void> {
     res.status(404).json({ error: 'rapport introuvable', code: 'NOT_FOUND' });
     return;
   }
-  // `path` vient de resolveInsideRoot(REPORTS_DIR, …) + garde startsWith ci-dessus.
-  // codeql[js/path-injection]
-  if (!existsSync(path)) { // codeql[js/path-injection]
+  // Extension autorisée uniquement (défense en profondeur sur le nom servi :
+  // jamais un autre fichier confiné sous REPORTS_DIR, alerte #41).
+  if (!isAllowedReportFilename(basename(path))) {
+    res.status(404).json({ error: 'rapport introuvable', code: 'NOT_FOUND' });
+    return;
+  }
+  // Ouverture directe (aucun existsSync préalable : pas de fenêtre TOCTOU
+  // entre le test et l'ouverture). `path` vient de
+  // resolveInsideRoot(REPORTS_DIR, …) + garde startsWith ci-dessus.
+  let handle: Awaited<ReturnType<typeof open>>;
+  try {
+    // codeql[js/path-injection]
+    handle = await open(path, 'r'); // codeql[js/path-injection]
+  } catch {
     res.status(404).json({ error: 'rapport introuvable', code: 'NOT_FOUND' });
     return;
   }
   const ext = path.split('.').pop() ?? 'bin';
   const type = ext === 'pdf' ? 'application/pdf' : ext === 'csv' ? 'text/csv' : ext === 'html' ? 'text/html' : 'text/markdown';
   res.type(type);
-  res.setHeader('content-disposition', `attachment; filename="${path.split('/').pop()}"`);
-  // `path` vient de resolveInsideRoot(REPORTS_DIR, …) + garde startsWith ci-dessus.
-  // codeql[js/path-injection]
-  createReadStream(path).pipe(res); // codeql[js/path-injection]
+  res.setHeader('content-disposition', `attachment; filename="${basename(path)}"`);
+  handle.createReadStream().pipe(res);
 }

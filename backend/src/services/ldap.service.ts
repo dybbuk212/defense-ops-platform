@@ -13,7 +13,7 @@ import ldap from 'ldapjs';
 import { loadConfig } from '../config/index.js';
 import { childLogger } from './logger.js';
 
-const cfg = loadConfig();
+// cfg relu à chaque opération (jamais figé au chargement du module).
 const log = childLogger('ldap');
 
 /**
@@ -23,7 +23,7 @@ const log = childLogger('ldap');
  * appliquée **au point d'usage** (base de recherche, `modify`), en plus de la
  * validation chez l'appelant.
  */
-const DN_SHAPE = /^[A-Za-z][A-Za-z0-9-]*=[^,\0]+(,[A-Za-z][A-Za-z0-9-]*=[^,\0]+)*$/;
+const DN_SHAPE = /^[A-Za-z][A-Za-z0-9-]*=[^,*()\0]+(,[A-Za-z][A-Za-z0-9-]*=[^,*()\0]+)*$/;
 
 export interface AdUser {
   dn: string;
@@ -53,6 +53,7 @@ export function fileTimeToIso(raw: string | null | undefined): string | null {
 }
 
 function createClient(): ldap.Client {
+  const cfg = loadConfig();
   const client = ldap.createClient({
     url: cfg.AD_URL,
     tlsOptions: { rejectUnauthorized: cfg.AD_VERIFY_TLS },
@@ -70,6 +71,7 @@ function createClient(): ldap.Client {
 function bind(client: ldap.Client): Promise<void> {
   return new Promise((resolve, reject) => {
     try {
+      const cfg = loadConfig();
       client.bind(cfg.AD_BIND_DN, cfg.AD_BIND_PASSWORD, (err) => (err ? reject(err) : resolve()));
     } catch (err) {
       reject(err as Error);
@@ -102,8 +104,8 @@ function search(client: ldap.Client, base: string, options: ldap.SearchOptions):
   return new Promise((resolve, reject) => {
     const entries: Array<Record<string, unknown>> = [];
     // base = DN vérifié par DN_SHAPE/assertSafeDn ci-dessus ; filtre = fragment validé par assertSafeFilterFragment (constantes du code, aucune valeur utilisateur interpolée).
-    // codeql[js/sql-injection]
-    client.search(base, safeOptions, (err, res) => { // codeql[js/sql-injection]
+    // codeql[js/ldap-injection]
+    client.search(base, safeOptions, (err, res) => { // codeql[js/ldap-injection]
       if (err) return reject(err);
       res.on('searchEntry', (entry) => {
         const pojo = (entry as unknown as { pojo?: { attributes?: unknown } }).pojo;
@@ -168,6 +170,7 @@ export function assertSafeFilterFragment(filter: string): string {
 
 /** Recherche les utilisateurs (max `limit`). */
 export async function listUsers(limit = 200, filter = '(objectClass=user)'): Promise<AdUser[]> {
+  const cfg = loadConfig();
   const client = createClient();
   try {
     await bind(client);
@@ -196,6 +199,7 @@ export async function listUsers(limit = 200, filter = '(objectClass=user)'): Pro
 }
 
 export async function listGroups(limit = 200): Promise<AdGroup[]> {
+  const cfg = loadConfig();
   const client = createClient();
   try {
     await bind(client);
@@ -241,9 +245,9 @@ export async function setAccountEnabled(rawDn: string, enabled: boolean): Promis
     if (!DN_SHAPE.test(dn)) throw Object.assign(new Error('DN LDAP invalide'), { code: 'BAD_DN', statusCode: 400 });
     await new Promise<void>((resolve, reject) => {
       // DN vérifié ci-dessus (assertSafeDn + DN_SHAPE au point d'usage) ; aucune valeur de filtre n'est composée ici.
-      // codeql[js/sql-injection]
-      client.modify( // codeql[js/sql-injection]
-        dn, // codeql[js/sql-injection]
+      // codeql[js/ldap-injection]
+      client.modify( // codeql[js/ldap-injection]
+        dn, // codeql[js/ldap-injection]
         new ldap.Change({ operation: 'replace', modification: { userAccountControl: String(next) } }),
         (err) => (err ? reject(err) : resolve()),
       );
@@ -284,6 +288,7 @@ export interface AdProbe {
 }
 
 export async function probe(): Promise<AdProbe> {
+  const cfg = loadConfig();
   const checkedAt = new Date().toISOString();
   const client = createClient();
   try {

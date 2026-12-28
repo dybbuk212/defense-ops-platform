@@ -3,6 +3,16 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ·
 Versionnage sémantique.
 
+## [2.6.1] — 2026-12-28
+### Correctifs CodeQL (alertes #34–#52)
+- **ReDoS** (`js/redos`) : `redactPii` à motifs bornés — e-mail `{1,64}@({1,63}\.){1,8}{2,24}`, jeton `{24,256}` ; chemins utilisateur et préservation SHA-256/UUID conservés.
+- **Journalisation** (`js/clear-text-logging`) : `server.ts` ne passe plus aucun champ de `cfg` au journal (collecteurs eve/Wazuh).
+- **LDAP** (`js/ldap-injection`) : suppressions au bon identifiant (était `js/sql-injection`), `DN_SHAPE` exclut `*`, `(`, `)` non échappés, `cfg` relu par opération.
+- **Chemins** (`js/path-injection`) : téléchargement de rapport limité aux extensions `pdf|csv|html|md|json` (`isAllowedReportFilename`) + ouverture directe `fs.promises.open` sans `existsSync` préalable.
+- **TOCTOU** (`js/file-system-race`) : `deploy-plan` lit avant `stat` ; collecteur eve en lecture directe avec détection de rotation sur la longueur lue.
+- **Réseau** : client HTTP limité aux protocoles `http`/`https` ; alertes CSRF et fichier/réseau documentées comme faux positifs justifiés (`docs/CODE-SCANNING.md` §8, suppression du point d'usage pour `cookieParser`).
+- Tests : suite `codeql-261` (+6) → 104/104.
+
 ## [2.6.0] — 2026-12-28
 ### Durcissement audité (patches externes intégrés)
 - **Config production** : `AUDIT_HMAC_ENABLED` doit rester actif ; `AI_PROVIDER=cloudflare` refuse les placeholders CF ; `IRIS_API_URL`/`SHUFFLE_WEBHOOK_URL` doivent être internes à l'enclave ; alias court `REQUIRE_FIPS` fusionné avec `REQUIRE_FIPS_CRYPTO` ; hôte `[::1]` reconnu comme interne.

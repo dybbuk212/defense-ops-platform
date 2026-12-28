@@ -8,7 +8,7 @@
  * « /var/reports » et passerait le test. La comparaison correcte se fait avec
  * `path.relative`, qui rend « .. » dès que la cible sort de la racine.
  */
-import { isAbsolute, relative, resolve, sep } from 'node:path';
+import { basename, isAbsolute, relative, resolve, sep } from 'node:path';
 
 export class PathOutsideRootError extends Error {
   readonly code = 'PATH_OUTSIDE_ROOT';
@@ -65,4 +65,17 @@ export function assertSafeToken(label: string, value: unknown): string {
 /** Version booléenne, pour les gardes en ligne dans les gabarits de nom. */
 export function isSafeToken(value: unknown): boolean {
   return typeof value === 'string' && SAFE_TOKEN.test(value);
+}
+
+/**
+ * Nom de fichier de rapport autorisé au téléchargement (alertes CodeQL
+ * js/path-injection #41–#43) : nom nu (aucun séparateur) ET extension de
+ * la liste fermée des formats produits (pdf/csv/html/md/json). Appliqué au
+ * basename du chemin déjà confiné sous REPORTS_DIR — défense en profondeur
+ * vérifiable au point d'usage, en plus de resolveInsideRoot.
+ */
+const REPORT_FILENAME = /^[A-Za-z0-9._-]+\.(pdf|csv|html|md|json)$/;
+
+export function isAllowedReportFilename(filename: string): boolean {
+  return basename(filename) === filename && REPORT_FILENAME.test(filename);
 }

@@ -26,14 +26,17 @@ async function main(): Promise<void> {
   scheduler.registerJob('audit.anchor', 6 * 3600_000, () => anchor());
   scheduler.registerJob('traffic.expire-isolations', 60_000, () => expireDueIsolations());
   // Collecteurs « pull » (mêmes ingestions que les webhooks) — opt-in par env.
+  // ⚠️ Alertes CodeQL js/clear-text-logging (#50, #51) : ne jamais passer un
+  // champ de `cfg` au journal — l'objet contient les secrets et CodeQL fait
+  // remonter cette source dans tout champ lu dessus. Message nu uniquement.
   if (cfg.SURICATA_EVE_PATH) {
     const eveCollector = createEveCollector(cfg.SURICATA_EVE_PATH);
     scheduler.registerJob('suricata.eve-collector', cfg.SURICATA_EVE_POLL_MS, () => eveCollector.pollOnce());
-    log.info('collecteur eve.json activé', { path: cfg.SURICATA_EVE_PATH });
+    log.info('collecteur eve.json activé');
   }
   if (cfg.WAZUH_ALERTS_POLL_ENABLED) {
     scheduler.registerJob('wazuh.alerts-poll', cfg.WAZUH_ALERTS_POLL_MS, () => pollWazuhAlertsOnce());
-    log.info('polling alertes Wazuh activé', { everyMs: cfg.WAZUH_ALERTS_POLL_MS });
+    log.info('polling alertes Wazuh activé');
   }
   scheduler.start();
 

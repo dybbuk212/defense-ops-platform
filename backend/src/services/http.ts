@@ -36,6 +36,13 @@ export interface HttpResponse<T> {
 
 export async function request<T = unknown>(url: string, opts: HttpOptions = {}): Promise<HttpResponse<T>> {
   const target = new URL(url);
+  // Liste fermée de protocoles (alerte CodeQL #46) : ce client générique ne
+  // sert que les endpoints configurés côté serveur (config), jamais une URL
+  // issue d'une requête. http/https uniquement — rien d'autre ne doit
+  // passer par transport.request.
+  if (target.protocol !== 'http:' && target.protocol !== 'https:') {
+    throw new Error(`protocole réseau non autorisé : ${target.protocol}`);
+  }
   const isHttps = target.protocol === 'https:';
   const payload = opts.body === undefined ? undefined : JSON.stringify(opts.body);
   const headers: Record<string, string> = {
