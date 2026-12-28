@@ -70,3 +70,56 @@ export function organizationalGapRows(): string {
 export function configPath(): string {
   return join(CONFIG_PATH);
 }
+
+/** Entrée minimale d'une pratique pour la comptabilité de couverture. */
+export interface PracticeCoverageInput {
+  practiceId: string;
+  controls: string[];
+}
+
+export interface PracticeCoverageSummary {
+  /** Pratiques au référentiel (base). */
+  total: number;
+  /** Pratiques adressées par au moins un contrôle technique du script. */
+  technical: number;
+  /** Pratiques organisationnelles (JSON) présentes au référentiel. */
+  organizational: number;
+  /** Union technique ∪ organisationnel (aucun double comptage). */
+  accounted: number;
+  unaccounted: number;
+  unaccountedIds: string[];
+}
+
+/**
+ * Comptabilité exhaustive des pratiques (fonction pure, testée) : chaque
+ * pratique du référentiel est soit adressée par un contrôle technique,
+ * soit listée comme organisationnelle non adressable, soit — en toute
+ * transparence — comptée comme restante « non couverte ». Utilisée par
+ * le SSP (markdown §7 + déclaration de couverture) pour que l'auditeur
+ * voie les 100 % du référentiel, y compris ce que l'outillage ne couvre pas.
+ */
+export function summarizePracticeCoverage(
+  practices: PracticeCoverageInput[],
+  gaps: Array<Pick<OrgGap, 'practice'>>,
+): PracticeCoverageSummary {
+  const allIds = new Set(practices.map((p) => p.practiceId));
+  const technicalIds = new Set(
+    practices.filter((p) => p.controls.length > 0).map((p) => p.practiceId),
+  );
+  const organizationalIds = new Set(
+    gaps.map((g) => g.practice).filter((id) => allIds.has(id)),
+  );
+  const accountedIds = new Set([...technicalIds, ...organizationalIds]);
+  const unaccountedIds = practices
+    .map((p) => p.practiceId)
+    .filter((id) => !accountedIds.has(id))
+    .sort();
+  return {
+    total: practices.length,
+    technical: technicalIds.size,
+    organizational: organizationalIds.size,
+    accounted: accountedIds.size,
+    unaccounted: unaccountedIds.length,
+    unaccountedIds,
+  };
+}

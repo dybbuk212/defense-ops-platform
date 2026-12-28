@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DefenseCompliance — Console d'exploitation</title>
+<style>
+  :root{
+    --bg:#0b0f16; --panel:#121822; --panel2:#0f141d; --line:#1f2836; --line2:#2a3648;
+    --fg:#e6edf6; --dim:#8b9bb0; --dim2:#61708a;
+    --ok:#3fb950; --warn:#d29922; --bad:#f85149; --info:#4493f8; --purple:#a371f7; --cyan:#39c5cf;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  a{color:var(--info)}
+  header.top{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#131a25,#0d131c);position:sticky;top:0;z-index:20}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:600;letter-spacing:.2px}
+  .brand svg{display:block}
+  .brand small{color:var(--dim);font-weight:400;letter-spacing:0}
+  .spacer{flex:1}
+  .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel2);border-radius:999px;padding:3px 10px;font-size:11.5px;color:var(--dim);white-space:nowrap}
+  .chip b{color:var(--fg);font-weight:600;font-family:var(--mono);font-size:11px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--dim2);flex:0 0 auto}
+  .dot.ok{background:var(--ok);box-shadow:0 0 7px rgba(63,185,80,.8)}
+  .dot.bad{background:var(--bad);box-shadow:0 0 7px rgba(248,81,73,.8)}
+  .dot.warn{background:var(--warn);box-shadow:0 0 7px rgba(210,153,34,.8)}
+  button{font:inherit;color:var(--fg);background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:5px 11px;cursor:pointer}
+  button:hover{border-color:#3d5170;background:#161e2b}
+  button.primary{background:#1b4a86;border-color:#2a63ad}
+  button.primary:hover{background:#20589c}
+  input{font:inherit;color:var(--fg);background:#0c1119;border:1px solid var(--line2);border-radius:6px;padding:6px 9px;width:100%}
+  input:focus{outline:none;border-color:#2a63ad}
+  .banner{display:none;padding:7px 16px;font-size:12px;border-bottom:1px solid var(--line);background:#2b2313;color:#e3c98a}
+  .banner.show{display:block}
+  .banner.err{background:#2d1416;color:#f3a7a4}
+  #login{display:none;max-width:430px;margin:56px auto;background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:22px}
+  #login h2{margin:0 0 4px;font-size:16px}
+  #login p{margin:0 0 16px;color:var(--dim);font-size:12px}
+  #login label{display:block;font-size:11.5px;color:var(--dim);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.6px}
+  #login .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+  #login .msg{color:var(--bad);font-size:12px;min-height:16px;margin-top:10px}
+  main{padding:14px 16px 40px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:1900px;margin:0 auto}
+  .w2{grid-column:span 2}.w3{grid-column:span 3}.w4{grid-column:span 4}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+  .panel > h3{margin:0;padding:8px 12px;font-size:11.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+  .panel > h3 .spacer{flex:1}
+  .panel > h3 small{font-family:var(--mono);text-transform:none;letter-spacing:0;font-size:10.5px;color:var(--dim2)}
+  .body{padding:12px;flex:1;display:flex;flex-direction:column;gap:10px}
+  .kv{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px}
+  .kv span{color:var(--dim)}
+  .kv b{font-family:var(--mono);font-weight:600}
+  .bar{height:6px;border-radius:3px;background:#1a2331;overflow:hidden}
+  .bar > i{display:block;height:100%;border-radius:3px}
+  .metric{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+  .metric .lbl{color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .metric .val{font-family:var(--mono);font-size:12px;text-align:right}
+  .big{font-family:var(--mono);font-size:34px;font-weight:600;line-height:1}
+  .big small{font-size:13px;color:var(--dim);font-weight:400;font-family:inherit}
+  .sub{color:var(--dim2);font-size:11.5px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+  .stat .n{font-family:var(--mono);font-size:19px;font-weight:600}
+  .stat .t{font-size:11px;color:var(--dim);margin-top:1px}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--dim)}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+  .caveat{border-left:2px solid var(--line2);padding:2px 0 2px 10px;color:var(--dim);font-size:12px}
+  table.t{width:100%;border-collapse:collapse;font-size:12px}
+  table.t th{text-align:left;color:var(--dim2);font-weight:500;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;padding:0 6px 5px 0;border-bottom:1px solid var(--line)}
+  table.t td{padding:4px 6px 4px 0;border-bottom:1px solid #171f2b;font-family:var(--mono);font-size:11.5px}
+  table.t td.lbl{font-family:inherit;font-size:12px;color:var(--dim)}
+  .empty{color:var(--dim2);font-size:12px;font-style:italic}
+  #offlineNote{display:none}
+  footer{padding:0 16px 26px;color:var(--dim2);font-size:11.5px;max-width:1900px;margin:0 auto}
+  footer code{font-family:var(--mono);color:var(--dim)}
+  @media (max-width:1250px){main{grid-template-columns:repeat(2,minmax(0,1fr))}.w3,.w4{grid-column:span 2}}
+  @media (max-width:760px){main{grid-template-columns:1fr}.w2,.w3,.w4{grid-column:span 1}}
+</style>
+</head>
+<body>
+<div class="banner" id="banner"></div>
+
+<header class="top">
+  <div class="brand">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4493f8" stroke-width="1.8"><path d="M12 2 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6l-8-4Z"/><path d="m8.5 12 2.5 2.5 4.5-4.5"/></svg>
+    DefenseCompliance <small>Console d'exploitation</small>
+  </div>
+  <span class="chip" id="provChip"><span class="dot"></span><span id="provText">provenance inconnue</span></span>
+  <span class="chip" id="connChip"><span class="dot" id="connDot"></span><span id="connText">non connecté</span></span>
+  <div class="spacer"></div>
+  <span class="chip" id="clock">—</span>
+  <button id="refreshBtn">Rafraîchir</button>
+  <button id="logoutBtn" style="display:none">Quitter</button>
+</header>
+
+<section id="login">
+  <h2>Connexion à l'API</h2>
+  <p>La console n'affiche que des données lues sur l'API DefenseCompliance via votre jeton. Aucune donnée n'est mise en cache côté serveur.</p>
+  <label for="email">Courriel</label>
+  <input id="email" type="email" autocomplete="username" placeholder="admin@defense.local">
+  <label for="pwd">Mot de passe</label>
+  <input id="pwd" type="password" autocomplete="current-password">
+  <label for="totp">Code TOTP (si MFA actif)</label>
+  <input id="totp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+  <div class="msg" id="loginMsg"></div>
+  <div class="row"><button class="primary" id="loginBtn">Se connecter</button></div>
+</section>
+
+<main id="grid" style="display:none">
+  <div class="banner show" id="offlineNote" style="grid-column:1/-1;border:1px solid #3b3018;border-radius:8px;background:#241f12;color:#dcc48a;margin:0">
+    Aperçu hors ligne : les valeurs affichées sont un <b>instantané figé</b> enregistré à la génération de ce fichier (exécution réelle, horodatage ci-dessous). Ce n'est pas de la télémétrie en temps réel.
+  </div>
+
+  <div class="panel w2">
+    <h3>Conformité — exécution de référence <span class="spacer"></span><small id="runSmall"></small></h3>
+    <div class="body">
+      <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+        <div id="donut"></div>
+        <div style="flex:1;min-width:190px">
+          <div class="big" id="scoreBig">—<small> %</small></div>
+          <div class="sub" id="scoreSub">—</div>
+          <div style="margin-top:10px" class="metric">
+            <span class="lbl">PASS</span><span class="val" id="mPass">—</span>
+            <span class="lbl">WOULD_CHANGE (écart mesuré)</span><span class="val" id="mWould">—</span>
+            <span class="lbl">FAILED</span><span class="val" id="mFailed">—</span>
+            <span class="lbl">APPLIED</span><span class="val" id="mApplied">—</span>
+            <span class="lbl">SKIPPED (non évalué)</span><span class="val" id="mSkipped">—</span>
+          </div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="n" id="sEval">—</div><div class="t">contrôles évalués</div></div>
+        <div class="stat"><div class="n" id="sDebt">—</div><div class="t">dette (score)</div></div>
+        <div class="stat"><div class="n" id="sPhase">—</div><div class="t">phases couvertes</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel w2">
+    <h3>Familles CMMC 2.0 <span class="spacer"></span><small>contrôles évalués</small></h3>
+    <div class="body" id="families"></div>
+  </div>
+
+  <div class="panel w2">
+    <h3>Pratiques CMMC — dont 22 organisationnelles <span class="spacer"></span><small id="pracSmall"></small></h3>
+    <div class="body">
+      <div id="pracBar" style="display:flex;height:14px;border-radius:4px;overflow:hidden;background:#1a2331"></div>
+      <div class="legend" id="pracLegend"></div>
+      <table class="t" id="pracTable">
+        <thead><tr><th>Domaine</th><th style="text-align:right">Pratiques</th><th style="text-align:right">Couvertes</th><th style="text-align:right">Réserve</th><th style="text-align:right">Non conclues</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="caveat">« Non conclues » = aucune exécution ne s'est prononcée. Une pratique sans contrôle évalué n'est pas conforme : elle est non conclue.</div>
+    </div>
+  </div>
+
+  <div class="panel w2">
+    <h3>Contrôles par phase <span class="spacer"></span><small id="phaseSmall"></small></h3>
+    <div class="body" id="phases"></div>
+  </div>
+
+  <div class="panel w2">
+    <h3>POA&amp;M <span class="spacer"></span><small>éléments ouverts</small></h3>
+    <div class="body">
+      <div class="stats">
+        <div class="stat"><div class="n" id="poOpen">—</div><div class="t">ouverts</div></div>
+        <div class="stat"><div class="n" id="poProg">—</div><div class="t">en cours</div></div>
+        <div class="stat"><div class="n" id="poOver">—</div><div class="t">en retard</div></div>
+        <div class="stat"><div class="n" id="poClosed">—</div><div class="t">clos / atténués</div></div>
+      </div>
+      <div id="poSev" class="metric"></div>
+    </div>
+  </div>
+
+  <div class="panel w2">
+    <h3>Parc Wazuh <span class="spacer"></span><small id="agentSmall"></small></h3>
+    <div class="body">
+      <div class="stats">
+        <div class="stat"><div class="n" id="agActive">—</div><div class="t">actifs</div></div>
+        <div class="stat"><div class="n" id="agDown">—</div><div class="t">déconnectés</div></div>
+        <div class="stat"><div class="n" id="agOld">—</div><div class="t">version obsolète</div></div>
+        <div class="stat"><div class="n" id="agSys">—</div><div class="t">Sysmon absent</div></div>
+      </div>
+      <div class="sub">Source : table <code>agents</code>, alimentée par <code>POST /api/agents/sync</code>. Un agent déconnecté n'est pas un poste inexistant.</div>
+    </div>
+  </div>
+
+  <div class="panel w2">
+    <h3>Chaîne d'audit <span class="spacer"></span><small id="chainSmall"></small></h3>
+    <div class="body">
+      <div class="kv"><span>Intégrité</span><b id="chainOk" style="color:var(--dim)">—</b></div>
+      <div class="kv"><span>Entrées</span><b id="chainCount">—</b></div>
+      <div class="kv"><span>Mode</span><b id="chainMode">—</b></div>
+      <div class="kv"><span>Tête (head)</span><b id="chainHead" style="font-size:10.5px;word-break:break-all;text-align:right">—</b></div>
+    </div>
+  </div>
+
+  <div class="panel w2">
+    <h3>Incidents <span class="spacer"></span><small id="incSmall"></small></h3>
+    <div class="body">
+      <div class="stats">
+        <div class="stat"><div class="n" id="incOpen">—</div><div class="t">ouverts</div></div>
+        <div class="stat"><div class="n" id="incTotal">—</div><div class="t">au total</div></div>
+      </div>
+      <div id="incBody" class="metric"></div>
+    </div>
+  </div>
+
+  <div class="panel w2">
+    <h3>Livraison &amp; réseau <span class="spacer"></span></h3>
+    <div class="body">
+      <div class="kv"><span>Version OTA publiée</span><b id="otaVer">—</b></div>
+      <div class="kv"><span>Canal</span><b id="otaChan">—</b></div>
+      <div class="kv"><span>Publiée le</span><b id="otaAt" style="font-size:11px">—</b></div>
+      <div class="kv"><span>Redirections DNS locales</span><b id="dnsOver">—</b></div>
+      <div class="kv"><span>Preuves hachées</span><b id="evCount">—</b></div>
+    </div>
+  </div>
+
+  <div class="panel w2">
+    <h3>Ce que ces chiffres ne disent pas</h3>
+    <div class="body" id="caveats"></div>
+  </div>
+</main>
+
+<footer id="foot" style="display:none">
+  Généré par <code>GET /api/dashboard/summary</code> à <code id="genAt">—</code>. Les valeurs proviennent de la base (preuves importées, POA&amp;M, parc Wazuh, journal d'audit) ; aucune n'est calculée côté navigateur à partir d'un jeu de démonstration.
+</footer>
+
+<script>
+const SNAPSHOT = {"generatedAt":"2026-12-25T08:03:33.239Z","provenance":{"host":"POSTE-DEMO","profile":"DefenseStandard","mode":"Audit","runId":"3125cf39","scriptVersion":"4.3.0-DEFENSE","generatedAt":"2026-12-25T04:23:01.318Z","importedAt":"2026-12-25T05:03:53.142Z","sourceFile":"examples/derived/runs.json"},"score":{"controlsEvaluated":40,"skipped":4,"pass":6,"wouldChange":34,"applied":0,"failed":0,"conformityScore":15,"debtScore":85},"families":[{"family":"3.1","domain":"AC","controls":6,"passed":0,"score":0},{"family":"3.13","domain":"SC","controls":35,"passed":5,"score":14.3},{"family":"3.14","domain":"SI","controls":15,"passed":9,"score":60},{"family":"3.3","domain":"AU","controls":15,"passed":5,"score":33.3},{"family":"3.4","domain":"CM","controls":7,"passed":0,"score":0},{"family":"3.5","domain":"IA","controls":11,"passed":0,"score":0}],"practices":{"total":110,"covered":8,"withGap":20,"notCovered":0,"unknown":82,"organizational":22,"byDomain":[{"domain":"AC","total":22,"covered":0,"withGap":4,"notCovered":0,"unknown":18},{"domain":"AT","total":3,"covered":0,"withGap":0,"notCovered":0,"unknown":3},{"domain":"AU","total":9,"covered":3,"withGap":3,"notCovered":0,"unknown":3},{"domain":"CA","total":4,"covered":0,"withGap":0,"notCovered":0,"unknown":4},{"domain":"CM","total":9,"covered":0,"withGap":3,"notCovered":0,"unknown":6},{"domain":"IA","total":11,"covered":0,"withGap":4,"notCovered":0,"unknown":7},{"domain":"IR","total":3,"covered":0,"withGap":0,"notCovered":0,"unknown":3},{"domain":"MA","total":6,"covered":0,"withGap":0,"notCovered":0,"unknown":6},{"domain":"MP","total":9,"covered":0,"withGap":0,"notCovered":0,"unknown":9},{"domain":"PE","total":6,"covered":0,"withGap":0,"notCovered":0,"unknown":6},{"domain":"PS","total":2,"covered":0,"withGap":0,"notCovered":0,"unknown":2},{"domain":"RA","total":3,"covered":0,"withGap":0,"notCovered":0,"unknown":3},{"domain":"SC","total":16,"covered":2,"withGap":4,"notCovered":0,"unknown":10},{"domain":"SI","total":7,"covered":3,"withGap":2,"notCovered":0,"unknown":2}]},"controls":{"byPhase":[{"phase":"Chiffrement","total":7,"passed":1},{"phase":"Defender","total":3,"passed":3},{"phase":"Identite","total":8,"passed":0},{"phase":"Journalisation","total":8,"passed":1},{"phase":"Memoire","total":4,"passed":0},{"phase":"Parefeu","total":1,"passed":1},{"phase":"Plateforme","total":3,"passed":0},{"phase":"Reseau","total":5,"passed":0},{"phase":"Surface","total":5,"passed":0}],"total":44},"poam":{"open":33,"inProgress":1,"closed":0,"overdue":0,"bySeverity":{"Medium":17,"High":17}},"agents":{"total":3,"active":2,"disconnected":1,"outdated":0,"sysmonMissing":1},"chain":{"valid":true,"count":217,"mode":"hmac-sha256","head":"31708a6c0a0ff5767ed693354560b14af0d437769a7424d6a2bd0b4dc38005de"},"incidents":{"open":5,"total":5,"byStatus":{"open":1,"investigating":4},"bySeverity":{"medium":4,"high":1}},"ota":{"version":"2.0.1","channel":"canary","publishedAt":"2026-12-25T05:06:46.858Z"},"dns":{"overrides":3,"blockedEnabled":3},"evidence":{"count":0,"bytes":0},"caveats":["Les chiffres proviennent exclusivement des preuves importées et hachées ; aucune valeur de démonstration.","Exécution 3125cf39 en mode Audit sur POSTE-DEMO : le mode Audit mesure des écarts, il ne prouve pas une remédiation.","Les 22 pratiques organisationnelles ne sont pas mesurables par un script ; elles sont listées séparément."]};
+
+const API = '';
+const $ = (id) => document.getElementById(id);
+const nf = new Intl.NumberFormat('fr-FR');
+const state = { token: sessionStorage.getItem('dc_access') || '', timer: null, offline: false };
+
+/* ---------- helpers SVG ---------- */
+function donut(segments, size = 132, thickness = 13) {
+  const total = segments.reduce((a, s) => a + s.value, 0) || 1;
+  const r = (size - thickness) / 2, c = size / 2, circ = 2 * Math.PI * r;
+  let offset = 0, arcs = '';
+  for (const s of segments) {
+    const len = (s.value / total) * circ;
+    if (len <= 0) continue;
+    arcs += `<circle r="${r}" cx="${c}" cy="${c}" fill="none" stroke="${s.color}" stroke-width="${thickness}"
+      stroke-dasharray="${len} ${circ - len}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${c} ${c})"><title>${s.label} : ${s.value}</title></circle>`;
+    offset += len;
+  }
+  const top = segments[0] ? segments[0].value : 0;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="répartition">
+    <circle r="${r}" cx="${c}" cy="${c}" fill="none" stroke="#1a2331" stroke-width="${thickness}"/>${arcs}
+    <text x="${c}" y="${c - 2}" text-anchor="middle" fill="#e6edf6" font-size="20" font-family="ui-monospace,monospace" font-weight="600">${top}</text>
+    <text x="${c}" y="${c + 15}" text-anchor="middle" fill="#8b9bb0" font-size="10">${segments[0] ? segments[0].label.toLowerCase() : ''}</text>
+  </svg>`;
+}
+function rows(container, items, max, colorFn) {
+  const peak = max || Math.max(...items.map((i) => i.value), 1);
+  container.innerHTML = items.map((i) => `
+    <div class="metric">
+      <span class="lbl">${i.label}</span>
+      <span class="val" style="color:${colorFn ? colorFn(i) : 'inherit'}">${i.display}</span>
+    </div>
+    <div class="bar" style="grid-column:1/3"><i style="width:${Math.round((i.value / peak) * 100)}%;background:${i.color || colorFn ? (i.color || colorFn(i)) : '#4493f8'}"></i></div>`).join('');
+}
+const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 0);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- rendu ---------- */
+function render(d) {
+  const p = d.provenance;
+  $('provText').innerHTML = p
+    ? `<b>${esc(p.host)}</b> · ${esc(p.mode)} · ${esc(p.profile)} · run <b>${esc(p.runId)}</b>`
+    : 'aucune exécution importée';
+  $('provChip').querySelector('.dot').className = 'dot ' + (p ? 'ok' : 'warn');
+  $('runSmall').textContent = p ? `importé ${new Date(p.importedAt).toLocaleString('fr-FR')}` : '';
+  $('genAt').textContent = new Date(d.generatedAt).toLocaleString('fr-FR');
+
+  // conformité
+  const sc = d.score;
+  const segs = [
+    { label: 'PASS', value: sc.pass, color: '#3fb950' },
+    { label: 'WOULD_CHANGE', value: sc.wouldChange, color: '#d29922' },
+    { label: 'FAILED', value: sc.failed, color: '#f85149' },
+    { label: 'APPLIED', value: sc.applied, color: '#4493f8' },
+    { label: 'SKIPPED', value: sc.skipped, color: '#4b5563' },
+  ];
+  $('donut').innerHTML = donut(segs);
+  $('scoreBig').innerHTML = `${sc.conformityScore}<small> % de conformité</small>`;
+  $('scoreSub').textContent = `${sc.pass} PASS sur ${sc.controlsEvaluated} contrôles évalués · ${sc.skipped} non évalués`;
+  $('mPass').textContent = sc.pass;
+  $('mWould').textContent = sc.wouldChange;
+  $('mFailed').textContent = sc.failed;
+  $('mApplied').textContent = sc.applied;
+  $('mSkipped').textContent = sc.skipped;
+  $('sEval').textContent = nf.format(sc.controlsEvaluated);
+  $('sDebt').textContent = sc.debtScore;
+  $('sPhase').textContent = d.controls.byPhase.length;
+
+  // familles
+  rows($('families'), d.families.map((f) => ({
+    label: `${f.domain} — famille ${f.family} (${f.passed}/${f.controls})`,
+    value: f.score, display: `${f.score} %`,
+    color: f.score >= 70 ? '#3fb950' : f.score >= 40 ? '#d29922' : '#f85149',
+  })), 100, (i) => i.color);
+
+  // pratiques
+  const pr = d.practices;
+  const pseg = [
+    { k: 'couvertes', v: pr.covered, c: '#3fb950' },
+    { k: 'couvertes avec réserve', v: pr.withGap, c: '#d29922' },
+    { k: 'non couvertes', v: pr.notCovered, c: '#f85149' },
+    { k: 'non conclues', v: pr.unknown, c: '#4b5563' },
+  ];
+  const tot = pr.total || 1;
+  $('pracBar').innerHTML = pseg.map((s) => s.v ? `<i title="${s.k} : ${s.v}" style="width:${(s.v / tot) * 100}%;background:${s.c}"></i>` : '').join('');
+  $('pracLegend').innerHTML = pseg.map((s) => `<span><i style="background:${s.c}"></i>${s.k} ${s.v}</span>`).join('')
+    + `<span style="color:var(--purple)"><i style="background:var(--purple)"></i>dont ${pr.organizational} organisationnelles (non mesurables par script)</span>`;
+  $('pracSmall').textContent = `${pr.total} pratiques`;
+  const tb = $('pracTable').querySelector('tbody');
+  tb.innerHTML = (pr.byDomain || []).map((d) => `<tr>
+      <td class="lbl">${esc(d.domain)}</td>
+      <td style="text-align:right">${d.total}</td>
+      <td style="text-align:right;color:${d.covered ? 'var(--ok)' : 'var(--dim2)'}">${d.covered}</td>
+      <td style="text-align:right;color:${d.withGap ? 'var(--warn)' : 'var(--dim2)'}">${d.withGap}</td>
+      <td style="text-align:right;color:${d.unknown ? 'var(--dim2)' : 'inherit'}">${d.unknown}</td>
+    </tr>`).join('');
+
+  // phases
+  rows($('phases'), d.controls.byPhase.map((pz) => {
+    const s = pct(pz.passed, pz.total);
+    return { label: `${pz.phase} (${pz.passed}/${pz.total})`, value: s, display: `${s} %`, color: s >= 70 ? '#3fb950' : s >= 40 ? '#d29922' : '#f85149' };
+  }), 100, (i) => i.color);
+  $('phaseSmall').textContent = `${d.controls.total} évaluations`;
+
+  // POA&M
+  $('poOpen').textContent = d.poam.open;
+  $('poProg').textContent = d.poam.inProgress;
+  $('poOver').textContent = d.poam.overdue;
+  $('poClosed').textContent = d.poam.closed;
+  const sev = Object.entries(d.poam.bySeverity).sort((a, b) => b[1] - a[1]);
+  $('poSev').innerHTML = sev.length
+    ? sev.map(([k, v]) => `<span class="lbl">${esc(k)}</span><span class="val">${v}</span>`).join('')
+    : '<span class="lbl empty">aucun élément ouvert</span><span></span>';
+
+  // agents
+  $('agActive').textContent = d.agents.active;
+  $('agDown').textContent = d.agents.disconnected;
+  $('agOld').textContent = d.agents.outdated;
+  $('agSys').textContent = d.agents.sysmonMissing;
+  $('agentSmall').textContent = `${d.agents.total} agents`;
+
+  // chaîne
+  $('chainOk').textContent = d.chain.valid ? 'VALIDE' : 'ROMPUE';
+  $('chainOk').style.color = d.chain.valid ? 'var(--ok)' : 'var(--bad)';
+  $('chainCount').textContent = nf.format(d.chain.count);
+  $('chainMode').textContent = d.chain.mode;
+  $('chainHead').textContent = d.chain.head ? d.chain.head.slice(0, 32) + '…' : '—';
+  $('chainSmall').textContent = d.chain.valid ? 'vérifiée' : 'à vérifier';
+
+  // incidents
+  $('incOpen').textContent = d.incidents.open;
+  $('incTotal').textContent = d.incidents.total;
+  $('incSmall').textContent = `${d.incidents.open} actifs`;
+  const il = Object.entries({ ...d.incidents.byStatus, ...Object.fromEntries(Object.entries(d.incidents.bySeverity).map(([k, v]) => ['gravité ' + k, v])) });
+  $('incBody').innerHTML = il.length
+    ? il.map(([k, v]) => `<span class="lbl">${esc(k)}</span><span class="val">${v}</span>`).join('')
+    : '<span class="lbl empty">aucun incident enregistré</span><span></span>';
+
+  // OTA / DNS / preuves
+  $('otaVer').textContent = d.ota ? d.ota.version : 'aucune';
+  $('otaChan').textContent = d.ota ? d.ota.channel : '—';
+  $('otaAt').textContent = d.ota && d.ota.publishedAt ? new Date(d.ota.publishedAt).toLocaleString('fr-FR') : '—';
+  $('dnsOver').textContent = d.dns.overrides;
+  $('evCount').textContent = nf.format(d.evidence.count);
+
+  $('caveats').innerHTML = d.caveats.map((c) => `<div class="caveat">${esc(c)}</div>`).join('');
+}
+
+/* ---------- données ---------- */
+async function load() {
+  if (!state.token) { showLogin(); return; }
+  try {
+    const r = await fetch(API + '/api/dashboard/summary', { headers: { authorization: 'Bearer ' + state.token } });
+    if (r.status === 401) { state.token = ''; sessionStorage.removeItem('dc_access'); showLogin('Session expirée : reconnectez-vous.'); return; }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    setOnline(true);
+    $('offlineNote').style.display = 'none';
+    showGrid();
+    render(d);
+  } catch (e) {
+    setOnline(false, String(e.message || e));
+    if (SNAPSHOT) {           // repli explicite : instantané figé, signalé en haut de page
+      $('offlineNote').style.display = 'block';
+      showGrid();
+      render(SNAPSHOT);
+    } else {
+      $('banner').className = 'banner err show';
+      $('banner').textContent = 'API injoignable et aucun instantané embarqué : rien à afficher (ce n’est pas une panne de surveillance).';
+    }
+  }
+}
+function setOnline(ok, msg) {
+  $('connDot').className = 'dot ' + (ok ? 'ok' : 'warn');
+  $('connText').textContent = ok ? 'API connectée' : 'API injoignable';
+  if (!ok) { $('banner').className = 'banner show'; $('banner').textContent = 'API injoignable (' + (msg || 'réseau') + ') — affichage de l’instantané figé s’il existe.'; }
+  else { $('banner').className = 'banner'; }
+}
+function showGrid() { $('grid').style.display = 'grid'; $('foot').style.display = 'block'; $('login').style.display = 'none'; $('logoutBtn').style.display = 'inline-block'; }
+function showLogin(msg) {
+  $('login').style.display = 'block'; $('grid').style.display = 'none'; $('foot').style.display = 'none';
+  $('logoutBtn').style.display = 'none';
+  if (msg) $('loginMsg').textContent = msg;
+}
+
+$('loginBtn').onclick = async () => {
+  $('loginMsg').textContent = '';
+  const body = { email: $('email').value.trim(), password: $('pwd').value };
+  const t = $('totp').value.trim(); if (t) body.totp = t;
+  try {
+    const r = await fetch(API + '/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json();
+    if (!r.ok) { $('loginMsg').textContent = j.code === 'MFA_REQUIRED' ? 'MFA actif : saisissez le code à 6 chiffres.' : (j.error || 'Échec de connexion'); return; }
+    // Jeton en mémoire de session uniquement (pas de cookie, pas de stockage local persistant).
+    state.token = j.accessToken; sessionStorage.setItem('dc_access', j.accessToken);
+    $('pwd').value = ''; $('totp').value = '';
+    load();
+  } catch (e) { $('loginMsg').textContent = 'API injoignable : impossible de se connecter.'; }
+};
+$('refreshBtn').onclick = load;
+$('logoutBtn').onclick = async () => {
+  try { await fetch(API + '/api/auth/logout', { method: 'POST', credentials: 'include' }); } catch (e) {}
+  state.token = ''; sessionStorage.removeItem('dc_access'); showLogin();
+};
+setInterval(() => { $('clock').textContent = new Date().toLocaleTimeString('fr-FR'); }, 1000);
+setInterval(load, 30000);   // rafraîchissement 30 s, aligné sur le budget du module
+
+/* Amorçage : on distingue trois situations, sans jamais afficher de données
+   d'API à qui n'est pas authentifié.
+   1. API joignable + jeton      → console temps réel
+   2. API joignable + pas jeton  → écran de connexion
+   3. API injoignable            → instantané figé embarqué, annoncé comme tel */
+async function boot() {
+  let reachable = false;
+  try {
+    const r = await fetch(API + '/api/health', { cache: 'no-store' });
+    reachable = r.ok;
+  } catch (e) {
+    reachable = false;
+  }
+  if (!reachable) {
+    setOnline(false, 'aucune réponse de l’API');
+    if (SNAPSHOT) {
+      $('offlineNote').style.display = 'block';
+      showGrid();
+      $('logoutBtn').style.display = 'none';
+      render(SNAPSHOT);
+    }
+    return;
+  }
+  if (!state.token) { showLogin(); return; }
+  load();
+}
+boot();
+</script>
+</body>
+</html>

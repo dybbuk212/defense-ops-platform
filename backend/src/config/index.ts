@@ -4,6 +4,7 @@
  * « change-me » que `assertProductionSafety()` refuse en production.
  */
 import 'dotenv/config';
+import { getFips } from 'node:crypto';
 import { z } from 'zod';
 
 const bool = (def: boolean) =>
@@ -31,6 +32,16 @@ const Env = z.object({
 
   AUDIT_HMAC_KEY: z.string().default('change-me-audit-chain-key'),
   AUDIT_HMAC_ENABLED: bool(true),
+
+  // SC.L2-3.13.11 : exiger le mode FIPS du module crypto de Node en
+  // production (démarrage refusé sinon). Opt-in : l'hôte doit tourner sur
+  // un provider OpenSSL FIPS validé (--enable-fips / OPENSSL_CONF) —
+  // voir docs/VERIFICATION.md § FIPS. Défaut false = aucun changement
+  // pour les déploiements existants ; /api/health expose cryptoFips.
+  REQUIRE_FIPS_CRYPTO: bool(false),
+  // Alias accepté (fusionné avec REQUIRE_FIPS_CRYPTO dans les gardes) :
+  // certains runbooks/pipelines utilisent le nom court REQUIRE_FIPS.
+  REQUIRE_FIPS: bool(false),
 
   WAZUH_API_URL: z.string().default('https://10.0.0.10:55000'),
   WAZUH_API_USER: z.string().default('wazuh-api'),
@@ -163,6 +174,7 @@ export function isInternalServiceUrl(raw: string): boolean {
       host === 'localhost' ||
       host === '127.0.0.1' ||
       host === '::1' ||
+      host === '[::1]' ||
       host === 'host.docker.internal' ||
       !host.includes('.') ||
       /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host) ||
@@ -174,8 +186,24 @@ export function isInternalServiceUrl(raw: string): boolean {
   }
 }
 
-export function productionSafetyIssues(cfg: AppConfig = loadConfig()): string[] {
-  if (!cfg.isProd) return [];
+/**
+ * Vrai si le module crypto de Node tourne en mode FIPS (OpenSSL provider
+ * validé chargé via --enable-fips ou OPENSSL_CONF). `getFipsFn` injectable
+ * pour les tests ; toute exception vaut « non-FIPS » (jamais d crash boot).
+ */
+export function isFipsCryptoEnabled(getFipsFn: () => number = getFips): boolean {
+  try {
+    return getFipsFn() === 1;
+  } catch {
+    return false;
+  }
+}
+
+export function productionSafetyIssues(
+  cfg: AppConfig = loadConfig(),
+  deps: { fipsEnabled?: boolean } = {},
+): string[] {
+  if (!(cfg.isProd || cfg.NODE_ENV === 'production')) return [];
   const issues: string[] = [];
   const check = (label: string, value: string) => {
     if (PLACEHOLDERS.test(value)) issues.push(`${label} contient encore une valeur de démonstration`);
@@ -187,10 +215,31 @@ export function productionSafetyIssues(cfg: AppConfig = loadConfig()): string[] 
   check('PFSENSE_API_KEY', cfg.PFSENSE_API_KEY);
   check('WAZUH_API_PASSWORD', cfg.WAZUH_API_PASSWORD);
   if (cfg.WEBHOOKS_ENABLED) check('WEBHOOK_SECRET', cfg.WEBHOOK_SECRET);
+  if (!cfg.AUDIT_HMAC_ENABLED) {
+    issues.push('AUDIT_HMAC_ENABLED doit rester actif en production (chaîne de preuve CMMC AU.L2-3.3.8)');
+  }
+  if (cfg.AI_PROVIDER === 'cloudflare') {
+    // Le fournisseur par défaut ne doit jamais démarrer en production avec
+    // le gateway/token de démonstration (example.workers.dev / change-me).
+    check('CF_SERVICE_TOKEN', cfg.CF_SERVICE_TOKEN);
+    check('CF_AI_GATEWAY_URL', cfg.CF_AI_GATEWAY_URL);
+    check('CF_ACCOUNT_ID', cfg.CF_ACCOUNT_ID);
+  }
+  if (cfg.IRIS_API_URL && !isInternalServiceUrl(cfg.IRIS_API_URL)) {
+    issues.push('IRIS_API_URL doit pointer vers un hôte interne à l’enclave en production');
+  }
+  if (cfg.SHUFFLE_WEBHOOK_URL && !isInternalServiceUrl(cfg.SHUFFLE_WEBHOOK_URL)) {
+    issues.push('SHUFFLE_WEBHOOK_URL doit pointer vers un hôte interne à l’enclave en production');
+  }
   if (cfg.AI_PROVIDER === 'ollama' && !isInternalServiceUrl(cfg.OLLAMA_BASE_URL)) {
     issues.push('OLLAMA_BASE_URL doit pointer vers un hôte interne à l\'enclave en production (aucun contexte IA vers un endpoint public)');
   }
   if (cfg.VELOCIRAPTOR_API_TOKEN) check('VELOCIRAPTOR_API_TOKEN', cfg.VELOCIRAPTOR_API_TOKEN);
+  if ((cfg.REQUIRE_FIPS_CRYPTO || cfg.REQUIRE_FIPS) && !(deps.fipsEnabled ?? isFipsCryptoEnabled())) {
+    issues.push(
+      'REQUIRE_FIPS(_CRYPTO) actif mais le module crypto de Node n’est pas en mode FIPS (SC.L2-3.13.11) : démarrer avec --enable-fips / OPENSSL_CONF vers un provider FIPS validé, ou repasser REQUIRE_FIPS(_CRYPTO)=false',
+    );
+  }
   if (cfg.JWT_SECRET.length < 32) issues.push('JWT_SECRET doit faire au moins 32 caractères');
   return issues;
 }

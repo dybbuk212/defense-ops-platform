@@ -52,3 +52,15 @@ telemetryRouter.post(
   validate(ctrl.schemas.collect),
   asyncH(ctrl.postForensicsCollect),
 );
+telemetryRouter.post(
+  '/forensics/result',
+  authorize('incidents:write'),
+  validate(ctrl.schemas.result),
+  asyncH(ctrl.postForensicsResult),
+);
+telemetryRouter.post(
+  '/forensics/refresh',
+  authorize('incidents:write'),
+  validate(ctrl.schemas.refresh),
+  asyncH(ctrl.postForensicsRefresh),
+);

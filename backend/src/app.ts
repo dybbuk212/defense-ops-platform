@@ -30,7 +30,7 @@ import { dashboardRouter } from './modules/dashboard/dashboard.routes.js';
 import * as notifications from './services/notification.service.js';
 import * as scheduler from './services/scheduler.service.js';
 import { verify } from './services/audit-chain.service.js';
-import { productionSafetyIssues } from './config/index.js';
+import { isFipsCryptoEnabled, productionSafetyIssues } from './config/index.js';
 
 const cfg = loadConfig();
 
@@ -83,12 +83,14 @@ export function createApp(): Express {
     const safety = productionSafetyIssues();
     res.status(db.ok && chain.valid && safety.length === 0 ? 200 : 503).json({
       status: db.ok && chain.valid && safety.length === 0 ? 'ok' : 'degraded',
-      version: '2.5.0',
+      version: '2.6.0',
       uptimeSeconds: Math.round(process.uptime()),
       database: db,
       auditChain: { valid: chain.valid, count: chain.count, mode: chain.mode },
       configIssues: safety,
       dryRun: cfg.DEPLOY_DRY_RUN,
+      cryptoFips: isFipsCryptoEnabled(),
+      fipsRequired: cfg.REQUIRE_FIPS_CRYPTO || cfg.REQUIRE_FIPS,
       at: new Date().toISOString(),
     });
   });

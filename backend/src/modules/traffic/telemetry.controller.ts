@@ -4,7 +4,8 @@ import { z } from 'zod';
 import { loadConfig } from '../../config/index.js';
 import * as service from './telemetry-ingestion.service.js';
 
-const cfg = loadConfig();
+// cfg relu à chaque requête doctorielle (regard confusion test↔module non applicable ici,
+// mais même discipline que ai.service : pas de cfg figé au chargement).
 
 export const schemas = {
   suricata: z
@@ -58,6 +59,19 @@ export const schemas = {
     justification: z.string().min(15).max(1000),
     armLive: z.boolean().optional(),
   }),
+  result: z.object({
+    flowId: z.string().trim().min(1).max(128),
+    status: z.enum(['completed', 'failed']),
+    resultSummary: z.record(z.string(), z.unknown()).optional(),
+    sha256Digest: z
+      .string()
+      .trim()
+      .regex(/^[a-fA-F0-9]{64}$/, 'sha256Digest : 64 caractères hex attendus')
+      .optional(),
+  }),
+  refresh: z.object({
+    flowId: z.string().trim().min(1).max(128),
+  }),
 };
 
 /** POST /api/traffic/webhooks/suricata — capteur (HMAC, monté avant JWT analyste). */
@@ -96,6 +110,7 @@ export async function getAlarms(req: Request, res: Response): Promise<void> {
  * DEPLOY_DRY_RUN est actif ou que l'armement explicite est absent.
  */
 export async function postForensicsCollect(req: Request, res: Response): Promise<void> {
+  const cfg = loadConfig();
   const body = req.body as z.infer<typeof schemas.collect>;
   const dryRun = cfg.DEPLOY_DRY_RUN ? true : body.armLive !== true;
   const result = await service.triggerVelociraptorCollection({
@@ -120,4 +135,33 @@ export async function getForensics(req: Request, res: Response): Promise<void> {
     Number.isFinite(limitRaw) && req.query['limit'] !== undefined ? limitRaw : 100,
   );
   res.json({ items });
+}
+
+/** POST /api/traffic/forensics/result — passerelle/analyste marque la fin de collecte. */
+export async function postForensicsResult(req: Request, res: Response): Promise<void> {
+  const body = req.body as z.infer<typeof schemas.result>;
+  const outcome = await service.recordVelociraptorResult({
+    flowId: body.flowId,
+    status: body.status,
+    resultSummary: body.resultSummary,
+    sha256Digest: body.sha256Digest,
+    actor: req.user?.email ? `user:${req.user.email}` : undefined,
+  });
+  res.json({ ok: true, ...outcome });
+}
+
+/**
+ * POST /api/traffic/forensics/refresh — polling à la demande : interroge la
+ * passerelle Velociraptor (lecture seule), puis persiste le résultat si le
+ * flow est terminé. 503 explicite si la passerelle n'est pas configurée.
+ */
+export async function postForensicsRefresh(req: Request, res: Response): Promise<void> {
+  const body = req.body as z.infer<typeof schemas.refresh>;
+  const rows = await service.listForensicArtifacts(undefined, 200);
+  const row = rows.find((r) => r.flowId === body.flowId);
+  if (!row) {
+    throw Object.assign(new Error(`collecte forensique inconnue (flow_id ${body.flowId})`), { statusCode: 404 });
+  }
+  const flow = await service.refreshForensicFlowStatus(row.clientId, body.flowId);
+  res.json({ ok: true, flow });
 }

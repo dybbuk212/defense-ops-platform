@@ -6,7 +6,7 @@ isolation réseau réversible, distribution OTA signée, DNS interne, assistant 
 encadré et rapports auditables.
 
 ```
-Version 2.5.0 · 2026-12-28 · MIT (voir LICENSE pour les composants tiers)
+Version 2.6.0 · 2026-12-28 · MIT (voir LICENSE pour les composants tiers)
 ```
 
 ![Tableau de bord](docs/screenshots/dashboard.png)
@@ -227,25 +227,39 @@ connecté il est remplacé par l'état de santé de l'API.
 
 ```bash
 node tools/verify-configs.mjs                  # JSON, XML, YAML, empreintes binaires
-npm --prefix backend run typecheck             # 0 erreur
-npm test                                       # 52 tests unitaires
-npm run test:integration                       # 11 tests sur une vraie base
-npm --prefix frontend run build                # build de production
-npx tsc --noEmit -p cloudflare/workers/ai-gateway   # idem pour les 2 autres workers
-npm run verify:powershell                      # parse des 4 scripts .ps1
+npm run typecheck                              # 5 workspaces, 0 erreur
+npm test                                       # tests unitaires backend
+npm run test:integration                       # nécessite PostgreSQL (voir baseline ci-dessous)
+npm run build:full                             # export mono-fichier (frontend/dist-full)
+npm run verify:powershell                      # nécessite PowerShell 7 (parse des scripts .ps1)
 ```
 
-Résultats attendus, mesurés le 2026-12-25 sur Node 20.20.2 / PostgreSQL 17.12 :
+Résultats mesurés le 2026-12-28 (v2.6.0, environnement de build, Node 22.24.0) :
 
 ```
-npm audit (4 arbres)                           # 0 avis
-
-JSON valides : 42 · XML équilibrés : 5 · YAML sans tabulation : 9 · Binaires conformes : 2
-tests unitaires : 52 pass / 0 fail
-tests d'intégration : 11 pass / 0 fail
-npm audit : 0 vulnérabilité (backend, frontend, 3 workers)
-PowerShell : 4 fichiers PARSE OK (22253 jetons pour MeraglimFSO)
+JSON valides : 46 · XML équilibrés : 5 · YAML sans tabulation : 9 · Binaires conformes : 2
+typecheck : 0 erreur (backend, frontend, 3 workers)
+tests unitaires : 89 pass / 0 fail
+export mono-fichier : 1 131,52 kB (gzip 344,03 kB)
+npm audit : 0 vulnérabilité
 ```
+
+Baseline mainteneur (campagne v2.4.0, inchangée — à rejouer sur l'infrastructure cible) :
+tests d'intégration PostgreSQL 17.12 : 11 pass / 0 fail · chaîne d'audit HMAC vérifiée
+(66 entrées lors de cette campagne) · PowerShell 7.4.6 : 4 fichiers PARSE OK
+(22 253 jetons pour MeraglimFSO) · référentiel : 110 pratiques CMMC, 44 contrôles
+techniques du script (comptabilité complète des pratiques : voir `docs/VERIFICATION.md`,
+addendum v2.6.0, et SSP §7).
+
+**FIPS (SC.L2-3.13.11)** : `REQUIRE_FIPS_CRYPTO=true` (alias court accepté : `REQUIRE_FIPS=true`) en production refuse le démarrage
+si le module crypto de Node n'est pas en mode FIPS validé (`--enable-fips` /
+`OPENSSL_CONF` sur un hôte FIPS) ; `/api/health` expose `cryptoFips` et `fipsRequired`.
+Défaut `false` : les déploiements existants ne changent pas de comportement.
+
+Non exécuté faute d'infrastructure cible dans l'environnement de build : appels live
+Wazuh / pfSense / Active Directory / WinRM, `docker compose up` complet,
+`terraform apply`, `wrangler deploy`, tests de charge et de pénétration.
+Détail exécuté/non exécuté : `docs/VERIFICATION.md`.
 
 ---
 

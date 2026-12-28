@@ -27,7 +27,11 @@ import { query } from '../../config/database.js';
 import { append } from '../../services/audit-chain.service.js';
 import { sha256Hex } from '../../services/crypto.service.js';
 import { redactPii } from '../ai/ai.service.js';
-import { dispatchCollection, isVelociraptorConfigured } from '../../services/velociraptor.client.js';
+import {
+  dispatchCollection,
+  fetchFlowStatus,
+  isVelociraptorConfigured,
+} from '../../services/velociraptor.client.js';
 import { childLogger } from '../../services/logger.js';
 import { addEvent, create as createIncident } from '../incidents/incidents.service.js';
 import type { IncidentSeverity } from '../incidents/incidents.types.js';
@@ -47,12 +51,29 @@ export const FIPS_APPROVED_CIPHERS = new Set([
   'TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256',
   'TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384',
   'TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256',
+  // CBC + ECDHE (Schannel Windows / OpenSSL classiques) : algorithmes
+  // approuvés (AES + ECDHE + HMAC-SHA2) — les exclure générait des
+  // incidents critiques SC.L2-3.13.11 sur des endpoints conformes.
+  'TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384',
+  'TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256',
+  'TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384',
+  'TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256',
 ]);
 
 /** Alias OpenSSL → noms IANA utilisés par Suricata dans eve.json. */
 const CIPHER_ALIASES: Record<string, string> = {
   'TLS13-AES256-GCM-SHA384': 'TLS_AES_256_GCM_SHA384',
   'TLS13-AES128-GCM-SHA256': 'TLS_AES_128_GCM_SHA256',
+  // Noms OpenSSL (sans préfixe TLS_, séparateurs tiret) — certaines
+  // captures eve/OpenSSL les émettent tels quels.
+  'ECDHE-RSA-AES256-GCM-SHA384': 'TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384',
+  'ECDHE-RSA-AES128-GCM-SHA256': 'TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256',
+  'ECDHE-ECDSA-AES256-GCM-SHA384': 'TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384',
+  'ECDHE-ECDSA-AES128-GCM-SHA256': 'TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256',
+  'ECDHE-RSA-AES256-SHA384': 'TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384',
+  'ECDHE-RSA-AES128-SHA256': 'TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256',
+  'ECDHE-ECDSA-AES256-SHA384': 'TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384',
+  'ECDHE-ECDSA-AES128-SHA256': 'TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256',
 };
 
 /** Normalise un nom de suite (alias OpenSSL, casse, espaces) ou null si absent. */
@@ -67,6 +88,11 @@ export function isFipsCompliantCipher(cipher: string | null | undefined): boolea
   const normalized = normalizeCipherName(cipher);
   if (!normalized) return null;
   return FIPS_APPROVED_CIPHERS.has(normalized);
+}
+
+/** Alias courts : booléen strict pour les contrôles d'audit/ingestion. */
+export function isFipsApprovedCipher(cipher: string | null | undefined): boolean {
+  return isFipsCompliantCipher(cipher) === true;
 }
 
 /* ------------------------------------------------------------------ */
@@ -430,6 +456,16 @@ export const VELOCIRAPTOR_ARTIFACTS = [
 ] as const;
 export type VelociraptorArtifact = (typeof VELOCIRAPTOR_ARTIFACTS)[number];
 
+/** Format canonique d'un client_id Velociraptor : « C. » + 16 caractères hex. */
+export function isValidVelociraptorClientId(clientId: string): boolean {
+  return /^[Cc]\.[0-9a-fA-F]{16}$/.test(clientId.trim());
+}
+
+/** Nettoie un hostname pour les enregistrements forensiques (trim + borne 255). */
+export function cleanForensicHostname(hostname: string): string {
+  return hostname.trim().slice(0, 255);
+}
+
 export interface ForensicCollectionRequest {
   incidentId: string;
   clientId: string;
@@ -476,6 +512,17 @@ export async function triggerVelociraptorCollection(
       { statusCode: 422 },
     );
   }
+  const cleanClientId: string = params.clientId.trim();
+  if (!isValidVelociraptorClientId(cleanClientId)) {
+    throw Object.assign(
+      new Error('clientId Velociraptor invalide (format attendu : C.<16 hex>)'),
+      { statusCode: 422 },
+    );
+  }
+  const cleanHostname: string = cleanForensicHostname(params.hostname);
+  if (!cleanHostname) {
+    throw Object.assign(new Error('hostname requis pour la collecte forensique'), { statusCode: 422 });
+  }
   if (!(VELOCIRAPTOR_ARTIFACTS as readonly string[]).includes(params.artifactName)) {
     throw Object.assign(
       new Error(`artefact non autorisé : ${params.artifactName} (liste fermée : ${VELOCIRAPTOR_ARTIFACTS.join(', ')})`),
@@ -495,13 +542,13 @@ export async function triggerVelociraptorCollection(
       `INSERT INTO forensic_artifacts
          (incident_id, client_id, hostname, flow_id, artifact_name, status, justification, requested_by)
        VALUES ($1,$2,$3,$4,$5,'dry_run',$6,$7)`,
-      [params.incidentId, params.clientId, params.hostname, flowId, params.artifactName, params.justification, params.requestedById],
+      [params.incidentId, cleanClientId, cleanHostname, flowId, params.artifactName, params.justification, params.requestedById],
     );
     await append({
       actor: params.requestedByEmail,
       action: 'velociraptor.collect.dry_run',
       target: params.incidentId,
-      payload: { flowId, clientId: params.clientId, hostname: params.hostname, artifactName: params.artifactName, justificationSha },
+      payload: { flowId, clientId: cleanClientId, hostname: cleanHostname, artifactName: params.artifactName, justificationSha },
     });
     return { status: 'dry_run', flowId, artifactName: params.artifactName, incidentId: params.incidentId };
   }
@@ -521,7 +568,7 @@ export async function triggerVelociraptorCollection(
 
   let flowId: string;
   try {
-    const dispatched = await dispatchCollection({ clientId: params.clientId, artifactName: params.artifactName });
+    const dispatched = await dispatchCollection({ clientId: cleanClientId, artifactName: params.artifactName });
     flowId = dispatched.flowId;
   } catch (err) {
     await append({
@@ -538,15 +585,100 @@ export async function triggerVelociraptorCollection(
        (incident_id, client_id, hostname, flow_id, artifact_name, status, justification, requested_by)
      VALUES ($1,$2,$3,$4,$5,'running',$6,$7)
      ON CONFLICT (flow_id) DO UPDATE SET status = 'running', incident_id = EXCLUDED.incident_id`,
-    [params.incidentId, params.clientId, params.hostname, flowId, params.artifactName, params.justification, params.requestedById],
+    [params.incidentId, cleanClientId, cleanHostname, flowId, params.artifactName, params.justification, params.requestedById],
   );
   await append({
     actor: params.requestedByEmail,
     action: 'velociraptor.collect.dispatched',
     target: params.incidentId,
-    payload: { flowId, clientId: params.clientId, hostname: params.hostname, artifactName: params.artifactName, justificationSha },
+    payload: { flowId, clientId: cleanClientId, hostname: cleanHostname, artifactName: params.artifactName, justificationSha },
   });
   return { status: 'dispatched', flowId, artifactName: params.artifactName, incidentId: params.incidentId };
+}
+
+export interface ForensicResultInput {
+  flowId: string;
+  status: 'completed' | 'failed';
+  resultSummary?: Record<string, unknown>;
+  sha256Digest?: string | null;
+  actor?: string;
+}
+
+/**
+ * Callback de fin de collecte : la passerelle (ou un worker de polling)
+ * marque le flow terminé et rattache le résumé + l'empreinte SHA-256 de
+ * l'artefact collecté — preuve C3PAO dans forensic_artifacts + chaîne
+ * d'audit. Flow inconnu → 404 ; résumé redacté avant stockage.
+ */
+export async function recordVelociraptorResult(
+  input: ForensicResultInput,
+): Promise<{ flowId: string; status: 'completed' | 'failed'; incidentId: string | null }> {
+  return completeForensicCollection(input.flowId, input.status, input.resultSummary, input.sha256Digest, input.actor);
+}
+
+/** Forme courte du callback de fin de collecte (voir recordVelociraptorResult). */
+export async function completeForensicCollection(
+  flowId: string,
+  status: 'completed' | 'failed',
+  resultSummary?: Record<string, unknown>,
+  sha256Digest?: string | null,
+  actor?: string,
+): Promise<{ flowId: string; status: 'completed' | 'failed'; incidentId: string | null }> {
+  const input: ForensicResultInput = { flowId, status, resultSummary, sha256Digest, actor };
+  const cleanFlowId = input.flowId.trim();
+  if (!cleanFlowId || cleanFlowId.length > 128 || /[\u0000-\u001f\u007f]/.test(cleanFlowId)) {
+    throw Object.assign(new Error('flowId invalide'), { statusCode: 422 });
+  }
+  if (input.status !== 'completed' && input.status !== 'failed') {
+    throw Object.assign(new Error('statut de collecte invalide (completed | failed attendu)'), { statusCode: 422 });
+  }
+  const cleanSha256 = sanitizeSha256(input.sha256Digest);
+  if (input.sha256Digest && !cleanSha256) {
+    throw Object.assign(new Error('sha256Digest invalide (64 hex attendus)'), { statusCode: 422 });
+  }
+  const summaryJson = redactPii(JSON.stringify(input.resultSummary ?? {})).slice(0, 20_000);
+  const res = await query<{ incident_id: string | null }>(
+    `UPDATE forensic_artifacts
+        SET status = $2, result_summary = $3, sha256_digest = COALESCE($4, sha256_digest), completed_at = now()
+      WHERE flow_id = $1
+      RETURNING incident_id`,
+    [cleanFlowId, input.status, summaryJson, cleanSha256],
+  );
+  const row = res.rows[0];
+  if (!row) {
+    throw Object.assign(new Error(`collecte forensique inconnue (flow_id ${cleanFlowId})`), { statusCode: 404 });
+  }
+  await append({
+    actor: input.actor ?? 'webhook:velociraptor',
+    action: 'velociraptor.collect.result',
+    target: row.incident_id ?? undefined,
+    payload: { flowId: cleanFlowId, status: input.status, sha256Digest: cleanSha256 },
+  });
+  return { flowId: cleanFlowId, status: input.status, incidentId: row.incident_id };
+}
+
+/**
+ * Polling à la demande : interroge la passerelle Velociraptor pour un flow
+ * suivi en base et, si le flow est terminé/échoué, persiste le résultat
+ * (même chemin que le callback explicite). Flow encore en cours → état
+ * courant renvoyé sans écriture.
+ */
+export async function refreshForensicFlowStatus(
+  clientId: string,
+  flowId: string,
+): Promise<{ flowId: string; state: string; recorded: boolean }> {
+  const flow = await fetchFlowStatus(clientId, flowId);
+  if (flow.state === 'running') {
+    return { flowId: flow.flowId, state: flow.state, recorded: false };
+  }
+  await completeForensicCollection(
+    flow.flowId,
+    flow.state,
+    { totalCollectedRows: flow.totalCollectedRows ?? null, source: 'poll' },
+    flow.artifactSha256 ?? null,
+    'system:velociraptor-poll',
+  );
+  return { flowId: flow.flowId, state: flow.state, recorded: true };
 }
 
 /** Historique des collectes (vue Cas / forensics), plus récentes d'abord. */

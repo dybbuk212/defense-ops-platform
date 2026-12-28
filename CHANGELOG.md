@@ -3,6 +3,42 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ·
 Versionnage sémantique.
 
+## [2.6.0] — 2026-12-28
+### Durcissement audité (patches externes intégrés)
+- **Config production** : `AUDIT_HMAC_ENABLED` doit rester actif ; `AI_PROVIDER=cloudflare` refuse les placeholders CF ; `IRIS_API_URL`/`SHUFFLE_WEBHOOK_URL` doivent être internes à l'enclave ; alias court `REQUIRE_FIPS` fusionné avec `REQUIRE_FIPS_CRYPTO` ; hôte `[::1]` reconnu comme interne.
+- **Velociraptor** : jeton placeholder rejeté (`isVelociraptorConfigured` → 503, jamais envoyé) ; `flowId` assaini (trim/≤128/sans contrôles) ; nouveau `fetchFlowStatus` lecture seule + endpoints `POST /forensics/result` (callback de fin, résumé redacté + SHA-256) et `POST /forensics/refresh` (polling passerelle).
+- **Validation collecte** : `clientId` doit matcher `C.<16 hex>` (422), `hostname` trimé/borné à 255 ; suites CBC ECDHE + alias OpenSSL ajoutées à la liste FIPS (backend + shipper eve).
+- **IA** : plus de `cfg` figé au niveau module (relecture à chaque appel) ; triage Ollama en `response_format: json_object` (API `/v1/chat/completions`) ; `redactPii` masque les chemins `C:\Users\…` / `/home/…` sans détruire SHA-256/UUID, et la question stockée en base est la version redactée (titre + messages).
+- Tests : suite `audit-hardening-260` (+9) → 98/98.
+
+* **Réponse à l'audit externe v2.5.0** (3 angles morts traités) :
+  - **README synchronisé** (§9 « Vérifications reproductibles ») : résultats
+    réellement mesurés le 2026-12-28 (Node 22.24.0) — `verify-configs`
+    (JSON 46 · XML 5 · YAML 9 · binaires 2), typecheck 5 workspaces à 0
+    erreur, **89 tests unitaires**, export mono-fichier 1 131,52 kB
+    (gzip 344,03 kB), `npm audit` à 0 — la baseline mainteneur v2.4.0
+    (intégration PostgreSQL, parse PowerShell) est conservée mais
+    explicitement datée et attribuée, au lieu d'être présentée comme fraîche.
+  - **Garde FIPS crypto (SC.L2-3.13.11)** : `REQUIRE_FIPS_CRYPTO=true` en
+    production refuse le démarrage si `crypto.getFips() ≠ 1`
+    (`--enable-fips` / `OPENSSL_CONF` vers un provider validé requis sur
+    l'hôte) ; `/api/health` expose `cryptoFips`/`fipsRequired`. Opt-in et
+    testée par injection — défaut `false`, aucun déploiement existant
+    n'est cassé ; l'adoption FIPS OS reste un choix d'infrastructure documenté.
+  - **Couverture des pratiques explicite (44 contrôles → 110 pratiques)** :
+    comptabilité pure `summarizePracticeCoverage` (techniques /
+    organisationnelles / restantes, union sans double comptage, IDs
+    restants listés) ; le **SSP markdown** porte désormais la déclaration
+    chiffrée (§1) et l'annexe des 22 pratiques organisationnelles non
+    adressables avec preuve attendue (§7, déjà dans le POA&M) ; le **SSP
+    OSCAL** porte `practices-total`, `practices-technical-coverage` et une
+    prop `organizational-practice` par pratique (preuve attendue en
+    `remarks`) sans toucher aux `control-implementations` du catalogue.
+    Le niveau objectif 800-171A reste explicitement du ressort C3PAO —
+    aucune correspondance inventée.
+* Tests : +5 tests unitaires (FIPS injecté, garde production, couverture,
+  props OSCAL ×2) — **89/89** au total.
+
 ## [2.5.0] — 2026-12-28
 
 * **Tout le câblage télémétrie/IA/OSCAL en une passe** (runbook :

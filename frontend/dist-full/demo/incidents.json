@@ -1,0 +1,59 @@
+{
+ "total": 3,
+ "items": [
+  {
+   "id": "INC-2026-0001",
+   "title": "Test de fumée API v2",
+   "severity": "medium",
+   "status": "investigating",
+   "phase": "detection",
+   "host": "POSTE-DEMO",
+   "mitre": [
+    "T1110"
+   ],
+   "detectedAt": "2026-12-25T05:06:46.440Z",
+   "closedAt": null,
+   "owner": "admin@defense.local",
+   "summary": "",
+   "playbookId": "phishing",
+   "slaDueAt": "2026-12-26T05:06:46.440Z",
+   "slaBreached": false
+  },
+  {
+   "id": "DEMO-INC-0001",
+   "title": "Sysmon : accès LSA suspect (mimikatz-like)",
+   "severity": "high",
+   "status": "investigating",
+   "phase": "containment",
+   "host": "POSTE-DEMO",
+   "mitre": [
+    "T1003.001"
+   ],
+   "detectedAt": "2026-12-25T01:03:53.160Z",
+   "closedAt": null,
+   "owner": "SOC",
+   "summary": "Règle Wazuh 92650 déclenchée deux fois en 90 s. Poste isolé en attente de validation.",
+   "playbookId": null,
+   "slaDueAt": "2026-12-26T01:03:53.160Z",
+   "slaBreached": false
+  },
+  {
+   "id": "DEMO-INC-0002",
+   "title": "Échecs d’authentification répétés (SSH interne)",
+   "severity": "medium",
+   "status": "open",
+   "phase": "detection",
+   "host": "SRV-FICHIERS",
+   "mitre": [
+    "T1110"
+   ],
+   "detectedAt": "2026-12-24T05:03:53.160Z",
+   "closedAt": null,
+   "owner": "SOC",
+   "summary": "Règle 5710 : 42 échecs en 10 minutes depuis 10.0.10.21.",
+   "playbookId": null,
+   "slaDueAt": "2026-12-27T05:03:53.160Z",
+   "slaBreached": false
+  }
+ ]
+}

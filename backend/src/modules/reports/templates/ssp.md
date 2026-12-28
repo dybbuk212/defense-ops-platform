@@ -10,6 +10,8 @@
 
 Le périmètre couvre {{agentsActive}} poste(s) actif(s) supervisé(s) par Wazuh et {{practicesTotal}} pratique(s) CMMC évaluées par le script MeraglimFSO. Les systèmes hors périmètre sont listés dans la section 7.
 
+{{coverageStatement}}
+
 ## 2. Résultat de l'évaluation
 
 | Indicateur | Valeur |
@@ -40,6 +42,10 @@ Le périmètre couvre {{agentsActive}} poste(s) actif(s) supervisé(s) par Wazuh
 ## 7. Éléments non vérifiés par l'outillage
 
 {{notCovered}}
+
+Pratiques organisationnelles non adressables par l'outillage ({{orgGapCount}}) — chacune exige une politique ou une preuve organisationnelle explicite ; le responsable et l'échéance sont à renseigner avant soumission :
+
+{{orgGapTable}}
 
 ## 8. Déclaration
 

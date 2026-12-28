@@ -23,7 +23,8 @@ import { overview, listPoam } from '../audit/audit.service.js';
 import type { AiAnswer, AiMessageView, GuardrailVerdict } from './ai.types.js';
 
 const log = childLogger('ai');
-const cfg = loadConfig();
+// Pas de cfg au niveau module : loadConfig() est relu à chaque appel
+// (un resetConfigCache() en test ne doit pas laisser de cfg périmé).
 
 /** Motifs interdits dans une réponse du modèle. */
 const FORBIDDEN_OUTPUT = [
@@ -99,12 +100,19 @@ export async function localRulesAnswer(question: string): Promise<string> {
 export function redactPii(text: string): string {
   return text
     .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[REDACTED_EMAIL]')
+    .replace(/[A-Za-z]:\\Users\\[^\s"']+/gi, 'C:\\Users\\[REDACTED_USER]')
+    .replace(/\/home\/[^\s"']+/gi, '/home/[REDACTED_USER]')
     .replace(/\b[A-Za-z0-9_-]+\\[A-Za-z0-9._-]+/g, '[REDACTED_USER]')
-    .replace(/\b[A-Za-z0-9_\-]{24,}\b/g, '[REDACTED_TOKEN]');
+    // Jetons longs masqués SAUF SHA-256 (64 hex) et UUID : ce sont des
+    // identifiants de corrélation forensique, pas des secrets. ⚠️ Le motif
+    // token ne doit PAS inclure '-' : les UUID utilisent des tirets comme
+    // séparateurs, un lookahead UUID sur un motif avec tirets ne peut pas
+    // protéger quoi que ce soit de façon fiable (segment de 32 hex ≥ 24).
+    .replace(/\b(?![0-9a-f]{64}\b)[A-Za-z0-9_]{24,}\b/gi, '[REDACTED_TOKEN]');
 }
-
 /** Appel Ollama local (API compatible OpenAI : /v1/chat/completions). */
 async function callOllama(question: string, context: string): Promise<{ text: string; tokensIn: number; tokensOut: number }> {
+  const cfg = loadConfig();
   const headers: Record<string, string> = {};
   if (cfg.OLLAMA_API_KEY) headers.authorization = `Bearer ${cfg.OLLAMA_API_KEY}`;
   const res = await request<{
@@ -130,6 +138,7 @@ async function callOllama(question: string, context: string): Promise<{ text: st
 }
 
 async function callWorker(conversationId: string, question: string, context: string): Promise<{ text: string; tokensIn: number; tokensOut: number }> {
+  const cfg = loadConfig();
   const res = await request<{ response?: string; usage?: { prompt_tokens?: number; completion_tokens?: number } }>(
     `${cfg.CF_AI_GATEWAY_URL.replace(/\/$/, '')}/v1/chat`,
     {
@@ -139,7 +148,7 @@ async function callWorker(conversationId: string, question: string, context: str
         model: cfg.AI_MODEL,
         system: SYSTEM_PROMPT,
         context,
-        messages: [{ role: 'user', content: question }],
+        messages: [{ role: 'user', content: redactPii(question) }],
         max_tokens: 600,
       },
       timeoutMs: 25_000,
@@ -169,13 +178,18 @@ export async function ask(input: {
   actor: string;
   userId?: number;
 }): Promise<AiAnswer> {
+  const cfg = loadConfig();
   const started = Date.now();
   const verdict = checkInput(input.question);
+  // La question n'est JAMAIS persistée en clair (titre ni contenu) : un
+  // copier-coller CUI dans le chat ne doit pas atterrir en base. Les
+  // hachages SHA-256, eux, restent calculés sur la question d'origine.
+  const storedQuestion = redactPii(input.question);
   let conversationId = input.conversationId;
   if (!conversationId) {
     const created = await query<{ id: string }>(
       `INSERT INTO ai_conversations (user_id, title) VALUES ($1,$2) RETURNING id`,
-      [input.userId ?? null, input.question.slice(0, 60)],
+      [input.userId ?? null, storedQuestion.slice(0, 60)],
     );
     conversationId = created.rows[0]!.id;
   }
@@ -184,7 +198,7 @@ export async function ask(input: {
     const blocked = await query<Record<string, unknown>>(
       `INSERT INTO ai_messages (conversation_id, role, content, model, prompt_sha256, blocked, block_reason, latency_ms)
        VALUES ($1,'user',$2,'guardrail',$3,true,$4,$5) RETURNING *`,
-      [conversationId, input.question, sha256Hex(input.question), verdict.rule ?? 'blocked', Date.now() - started],
+      [conversationId, storedQuestion, sha256Hex(input.question), verdict.rule ?? 'blocked', Date.now() - started],
     );
     await append({ actor: input.actor, action: 'ai.blocked', payload: { rule: verdict.rule } });
     return {
@@ -199,7 +213,7 @@ export async function ask(input: {
 
   await query(
     `INSERT INTO ai_messages (conversation_id, role, content, model, prompt_sha256) VALUES ($1,'user',$2,'guardrail',$3)`,
-    [conversationId, input.question, sha256Hex(input.question)],
+    [conversationId, storedQuestion, sha256Hex(input.question)],
   );
 
   const context = await buildContext();
@@ -285,6 +299,7 @@ export async function triageSecurityEvent(input: {
   detail: string;
   actor: string;
 }): Promise<SecurityTriage | null> {
+  const cfg = loadConfig();
   if (cfg.AI_PROVIDER === 'local') return null;
   const system = [
     'Tu es un analyste SOC. Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour :',
@@ -311,8 +326,10 @@ export async function triageSecurityEvent(input: {
               { role: 'user', content: userText },
             ],
             stream: false,
-            format: 'json',
-            options: { temperature: 0.1 },
+            // /v1/chat/completions (compatible OpenAI) : response_format
+            // impose le JSON ; `format: 'json'` est l'API native /api/chat.
+            response_format: { type: 'json_object' },
+            temperature: 0.1,
           },
           timeoutMs: cfg.OLLAMA_TIMEOUT_MS,
         },

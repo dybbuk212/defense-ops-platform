@@ -1,0 +1,77 @@
+{
+ "generatedAt": "2026-12-25T05:10:37.281Z",
+ "latestRun": "3125cf39",
+ "host": "POSTE-DEMO",
+ "score": {
+  "controlsEvaluated": 40,
+  "skipped": 4,
+  "pass": 6,
+  "wouldChange": 34,
+  "applied": 0,
+  "failed": 0,
+  "conformityScore": 15,
+  "debtScore": 85
+ },
+ "families": [
+  {
+   "family": "3.1",
+   "domain": "AC",
+   "controls": 6,
+   "passed": 0,
+   "score": 0
+  },
+  {
+   "family": "3.13",
+   "domain": "SC",
+   "controls": 35,
+   "passed": 5,
+   "score": 14.3
+  },
+  {
+   "family": "3.14",
+   "domain": "SI",
+   "controls": 15,
+   "passed": 9,
+   "score": 60
+  },
+  {
+   "family": "3.3",
+   "domain": "AU",
+   "controls": 15,
+   "passed": 5,
+   "score": 33.3
+  },
+  {
+   "family": "3.4",
+   "domain": "CM",
+   "controls": 7,
+   "passed": 0,
+   "score": 0
+  },
+  {
+   "family": "3.5",
+   "domain": "IA",
+   "controls": 11,
+   "passed": 0,
+   "score": 0
+  }
+ ],
+ "poam": {
+  "open": 33,
+  "inProgress": 1,
+  "closed": 0,
+  "overdue": 0
+ },
+ "practices": {
+  "total": 110,
+  "covered": 8,
+  "withGap": 20,
+  "notCovered": 82
+ },
+ "notCoveredByScript": [],
+ "agents": {
+  "active": 2,
+  "disconnected": 1
+ },
+ "generatedBy": "DefenseCompliance API"
+}

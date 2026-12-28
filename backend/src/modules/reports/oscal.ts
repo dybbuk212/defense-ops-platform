@@ -15,6 +15,7 @@
  */
 import { createHash } from 'node:crypto';
 import type { AssessmentResult, Control, PoamItem } from '../audit/audit.types.js';
+import type { OrgGap } from './org-gaps.js';
 
 export const OSCAL_VERSION = '1.1.3';
 
@@ -45,15 +46,31 @@ export function buildOscalSsp(input: {
   generatedAt: string;
   runId: string;
   controls: OscalControlInput[];
+  /** Pratiques CMMC non adressables par les contrôles techniques (org-gaps) :
+   *  portées en props du SSP — les control-implementations restent les
+   *  contrôles du catalogue (validité oscal-cli préservée). */
+  organizationalPractices?: OrgGap[];
+  /** Total des pratiques au référentiel (transparence de couverture). */
+  practicesTotal?: number;
 }): Record<string, unknown> {
-  const { orgName, generatedAt, runId, controls } = input;
+  const { orgName, generatedAt, runId, controls, organizationalPractices, practicesTotal } = input;
+  const technicalPractices = new Set(controls.flatMap((c) => c.cmmc));
   const systemId = deterministicUuid(`system:${orgName}`);
   return {
     'system-security-plan': {
       uuid: deterministicUuid(`ssp:${orgName}:${runId}`),
       metadata: {
         ...metadata(`System Security Plan — ${orgName} (CMMC 2.0 niveau 2)`, generatedAt),
-        props: [{ name: 'run-id', value: runId }],
+        props: [
+          { name: 'run-id', value: runId },
+          ...(practicesTotal !== undefined ? [{ name: 'practices-total', value: String(practicesTotal) }] : []),
+          { name: 'practices-technical-coverage', value: String(technicalPractices.size) },
+          ...(organizationalPractices ?? []).map((g) => ({
+            name: 'organizational-practice',
+            value: g.practice,
+            remarks: `Non adressable par contrôle technique. Preuve attendue : ${g.preuveAttendue} Responsable et échéance à renseigner dans le POA&M (SSP §7).`,
+          })),
+        ],
       },
       'import-profile': {
         href: 'https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-171/rev2/json/NIST_SP-800-171_rev2_catalog.json',

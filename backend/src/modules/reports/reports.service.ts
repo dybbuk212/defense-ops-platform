@@ -18,7 +18,7 @@ import type { PoamItem } from '../audit/audit.types.js';
 const here = dirname(fileURLToPath(import.meta.url));
 const TEMPLATES = join(here, 'templates');
 const cfg = loadConfig();
-import { organizationalGaps, organizationalGapRows } from './org-gaps.js';
+import { organizationalGaps, organizationalGapRows, summarizePracticeCoverage } from './org-gaps.js';
 const log = childLogger('reports');
 
 export type ReportType = 'ssp' | 'executive' | 'poam';
@@ -95,9 +95,17 @@ export async function buildOscalExport(kind: OscalKind): Promise<{ filename: str
     };
   }
   const controls = await listControls(run?.runId);
+  const allPractices = await listPractices(run?.runId);
   return {
     filename: OSCAL_FILENAMES.ssp,
-    document: buildOscalSsp({ orgName: cfg.REPORT_ORG_NAME, generatedAt, runId: run?.runId ?? 'sans-run', controls }),
+    document: buildOscalSsp({
+      orgName: cfg.REPORT_ORG_NAME,
+      generatedAt,
+      runId: run?.runId ?? 'sans-run',
+      controls,
+      organizationalPractices: organizationalGaps(),
+      practicesTotal: allPractices.length,
+    }),
   };
 }
 
@@ -115,6 +123,7 @@ export async function buildContext(type: ReportType): Promise<ReportContext> {
   const covered = practices.filter((p) => p.status === 'covered');
   const gap = practices.filter((p) => p.status === 'covered-with-gap');
   const open = poam.filter((p) => p.status !== 'Closed' && p.status !== 'Mitigated');
+  const coverage = summarizePracticeCoverage(practices, organizationalGaps());
 
   const values: Record<string, string> = {
     org: cfg.REPORT_ORG_NAME,
@@ -137,6 +146,7 @@ export async function buildContext(type: ReportType): Promise<ReportContext> {
       : '_Aucune pratique avec écart._',
     practicesCoveredCount: String(covered.length),
     practicesTotal: String(practices.length),
+    coverageStatement: `Couverture des pratiques CMMC : ${coverage.total} pratique(s) au référentiel — ${coverage.technical} adressée(s) par les contrôles techniques du script, ${coverage.organizational} organisationnelle(s) non adressables par l’outillage (§7), ${coverage.accounted} comptabilisée(s) au total et ${coverage.unaccounted} restante(s) « non couverte(s) » (§7). Le niveau objectif NIST SP 800-171A relève de l’évaluation C3PAO.`,
     poamTable: `| ID | Faiblesse | Pratique | Sévérité | Propriétaire | Statut | Échéance | Avancement |\n|---|---|---|---|---|---|---|---|\n${poamRows(open)}`,
     poamRows: poamRows(open),
     overdueList: open.filter((p) => p.dueDate && Date.parse(p.dueDate) < Date.now()).map((p) => `- ${p.id} — ${p.title} (échéance ${p.dueDate})`).join('\n') || '_Aucun élément en retard._',

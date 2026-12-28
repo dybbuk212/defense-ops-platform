@@ -209,3 +209,19 @@ oscal-cli poam validate poam.json
 > couverts par les tests unitaires (classification, redaction,
 > garde-fous, repli, payloads) et les dry-runs par défaut. Voir
 > `docs/VERIFICATION.md`.
+
+
+## Fin de collecte (v2.6.0)
+
+- `POST /api/traffic/forensics/result` (incidents:write) : callback de fin —
+  `{ flowId, status: completed|failed, resultSummary?, sha256Digest? }`.
+  Le résumé est redacté (`redactPii`) avant stockage dans
+  `forensic_artifacts.result_summary`, l'empreinte SHA-256 rattachée,
+  journal d'audit `velociraptor.collect.result`. Flow inconnu → 404.
+- `POST /api/traffic/forensics/refresh` (incidents:write) : polling à la
+  demande de la passerelle (`GET /api/v1/FlowStatus`, lecture seule) ;
+  si le flow est terminé/échoué, le résultat est persisté (même chemin).
+- `clientId` validé au format `C.<16 hex>` (422 sinon), `hostname` borné
+  à 255 caractères ; le jeton passerelle placeholder (`change-me…`) est
+  rejeté — la collecte réelle répond alors 503 au lieu d'envoyer un Bearer
+  factice.

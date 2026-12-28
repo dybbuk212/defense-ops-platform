@@ -219,3 +219,24 @@ Aucun déploiement réel : le client WinRM n'a jamais joint un hôte Windows dep
 cet environnement, et `pwsh` n'y est pas disponible (le parse des 4 scripts
 `.ps1` date de la passe 2.0.2, fichiers inchangés depuis).
 
+
+---
+
+## Addendum v2.6.0 — 2026-12-28 (environnement de build Node 22.24.0)
+
+Exécuté :
+
+| Vérification | Résultat |
+|---|---|
+| `npm run typecheck` (5 workspaces) | **0 erreur** |
+| `npm test` (unitaire) | **89 pass / 0 fail** (dont +5 FIPS/couverture) |
+| `node tools/verify-configs.mjs` | JSON 46 · XML 5 · YAML 9 · binaires 2 |
+| `npm run build:full` | mono-fichier 1 131,52 kB (gzip 344,03 kB), 0 erreur de page (Playwright, `file://`) |
+| Garde FIPS `isFipsCryptoEnabled` / `productionSafetyIssues` | `getFips()=1` requis seulement si `REQUIRE_FIPS_CRYPTO=true` ; injection de test déterministe couverte ; sur l'environnement de build `getFips()` vaut 0 (non-FIPS, honnêtement rapporté par `/api/health.cryptoFips`) |
+| Comptabilité de couverture `summarizePracticeCoverage` | union technique ∪ organisationnel sans double comptage, `unaccountedIds` explicites (testé) |
+| SSP markdown §1/§7 + OSCAL props | déclaration de couverture chiffrée + annexe des 22 pratiques organisationnelles (`practices-non-adressables.json`) rendues dans le SSP ; côté OSCAL, props `practices-total` / `practices-technical-coverage` / `organizational-practice` (preuve attendue en `remarks`), `control-implementations` inchangés (validité catalogue préservée) |
+
+Non exécuté (inchangé) : validation CMVP du provider OpenSSL de l'hôte cible
+(FIPS OS — Ubuntu Pro FIPS / RHEL, hors périmètre applicatif), mapping au niveau
+objectif NIST SP 800-171A des 110 pratiques (travail d'évaluation C3PAO, pas de
+l'outillage), et les exécutions live listées en §9 du README.

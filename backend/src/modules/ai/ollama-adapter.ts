@@ -21,7 +21,7 @@ import { sha256Hex } from '../../services/crypto.service.js';
 import { append } from '../../services/audit-chain.service.js';
 import { checkInput, checkOutput, redactPii } from './ai.service.js';
 
-const cfg = loadConfig();
+// cfg relu à chaque construction/appel (voir ai.service : pas de cache module).
 
 export interface AiComplianceRequest {
   queryType: 'triage_alarm' | 'explain_control' | 'draft_poam';
@@ -103,10 +103,11 @@ export class OllamaComplianceAdapter {
     opts?: { baseUrl?: string; model?: string; timeoutMs?: number; apiKey?: string },
   ) {
     this.explicitBaseUrl = Boolean(opts?.baseUrl);
-    this.baseUrl = (opts?.baseUrl ?? cfg.OLLAMA_BASE_URL).replace(/\/$/, '');
-    this.model = opts?.model ?? cfg.OLLAMA_MODEL;
-    this.timeoutMs = opts?.timeoutMs ?? cfg.OLLAMA_TIMEOUT_MS;
-    this.apiKey = opts?.apiKey ?? cfg.OLLAMA_API_KEY;
+    const activeCfg = loadConfig();
+    this.baseUrl = (opts?.baseUrl ?? activeCfg.OLLAMA_BASE_URL).replace(/\/$/, '');
+    this.model = opts?.model ?? activeCfg.OLLAMA_MODEL;
+    this.timeoutMs = opts?.timeoutMs ?? activeCfg.OLLAMA_TIMEOUT_MS;
+    this.apiKey = opts?.apiKey ?? activeCfg.OLLAMA_API_KEY;
   }
 
   async analyze(req: AiComplianceRequest, actor = 'ai:ollama-adapter'): Promise<AiComplianceResponse> {
@@ -133,8 +134,9 @@ export class OllamaComplianceAdapter {
 
     // L'adaptateur ne parle au modèle que si Ollama est le fournisseur actif
     // (ou si une URL explicite est injectée — tests/intégration locale).
-    if (!this.explicitBaseUrl && cfg.AI_PROVIDER !== 'ollama') {
-      return this.localRulesFallback(req, promptSha256, `AI_PROVIDER=${cfg.AI_PROVIDER} (adaptateur Ollama non actif)`, actor);
+    const activeCfg = loadConfig();
+    if (!this.explicitBaseUrl && activeCfg.AI_PROVIDER !== 'ollama') {
+      return this.localRulesFallback(req, promptSha256, `AI_PROVIDER=${activeCfg.AI_PROVIDER} (adaptateur Ollama non actif)`, actor);
     }
     if (!checkInput(scrubbed).allowed) {
       return this.localRulesFallback(req, promptSha256, 'AI_INPUT_GUARDRAIL_REJECTED', actor);
