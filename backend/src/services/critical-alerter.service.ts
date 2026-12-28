@@ -60,12 +60,27 @@ export function alertTitle(event: EnclaveAlertEvent): string {
  * pour Slack, MessageCard pour Teams. La signature HMAC porte sur la chaîne
  * EXACTEMENT envoyée — le récepteur vérifie sur le corps brut reçu.
  */
+/**
+ * Hostname d'une URL webhook ('' si illisible). La détection Slack/Teams
+ * compare le hostname EXACT — jamais une regex non ancrée sur l'URL
+ * complète (CodeQL js/missing-regexp-anchor #60/#61, et un host piégé dans
+ * le chemin d'une autre URL ne doit pas déclencher le format spécialisé).
+ */
+export function webhookHostname(webhookUrl: string): string {
+  try {
+    return new URL(webhookUrl).hostname.toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
 export function buildWebhookBody(event: EnclaveAlertEvent, webhookUrl: string, sentAtIso: string): string {
   const title = alertTitle(event);
-  if (/hooks\.slack\.com/.test(webhookUrl)) {
+  const host = webhookHostname(webhookUrl);
+  if (host === 'hooks.slack.com') {
     return JSON.stringify({ text: `[enclave][${event.level}] ${title}\n${event.summary}` });
   }
-  if (/webhook\.office\.com|outlook\.office\.com/.test(webhookUrl)) {
+  if (host === 'webhook.office.com' || host === 'outlook.office.com') {
     return JSON.stringify({
       '@type': 'MessageCard',
       '@context': 'https://schema.org/extensions',

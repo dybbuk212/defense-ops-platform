@@ -17,6 +17,7 @@ import {
   buildWebhookBody,
   dispatchEnclaveAlert,
   signAlertBody,
+  webhookHostname,
   type EnclaveAlertEvent,
 } from '../../src/services/critical-alerter.service.js';
 import {
@@ -47,6 +48,15 @@ test('buildWebhookBody : générique, Slack {text}, Teams MessageCard', () => {
   const teams = JSON.parse(buildWebhookBody(EVENT, 'https://outlook.office.com/webhook/abc', AT)) as Record<string, unknown>;
   assert.equal(teams['@type'], 'MessageCard');
   assert.equal(teams['themeColor'], 'FF0000');
+});
+
+test('buildWebhookBody : détection par hostname exact, pas par sous-chaîne d’URL (#60/#61)', () => {
+  assert.equal(webhookHostname('https://hooks.slack.com/services/Txxx/Bxxx/yyy'), 'hooks.slack.com');
+  assert.equal(webhookHostname('pas une url'), '');
+  // Un host Slack piégé dans le PATH d'une autre URL ne doit pas déclencher le format Slack.
+  const trap = JSON.parse(buildWebhookBody(EVENT, 'https://example.com/hooks.slack.com/evil', AT)) as Record<string, unknown>;
+  assert.equal(trap['text'], undefined);
+  assert.equal(trap['code'], EVENT.code);
 });
 
 test('signAlertBody = HMAC-SHA256 hex du corps exact', () => {

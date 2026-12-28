@@ -6,7 +6,7 @@ isolation réseau réversible, distribution OTA signée, DNS interne, assistant 
 encadré et rapports auditables.
 
 ```
-Version 2.9.0 · 2026-12-28 · MIT (voir LICENSE pour les composants tiers)
+Version 2.9.1 · 2026-12-28 · MIT (voir LICENSE pour les composants tiers)
 ```
 
 ![Tableau de bord](docs/screenshots/dashboard.png)
@@ -250,12 +250,12 @@ npm run build:full                             # export mono-fichier (frontend/d
 npm run verify:powershell                      # nécessite PowerShell 7 (parse des scripts .ps1)
 ```
 
-Résultats mesurés le 2026-12-28 (v2.9.0, environnement de build, Node 22.24.0) :
+Résultats mesurés le 2026-12-28 (v2.9.1, environnement de build, Node 22.24.0) :
 
 ```
 JSON valides : 46 · XML équilibrés : 5 · YAML sans tabulation : 10 · Binaires conformes : 2
 typecheck : 0 erreur (backend, frontend, 3 workers)
-tests unitaires : 140 pass / 0 fail
+tests unitaires : 141 pass / 0 fail
 export mono-fichier : 1 151,24 kB (gzip 348,92 kB)
 npm audit : 0 vulnérabilité
 ```

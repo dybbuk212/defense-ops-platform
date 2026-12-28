@@ -3,6 +3,11 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ·
 Versionnage sémantique.
 
+## [2.9.1] — 2026-12-28
+### Correctif CodeQL : détection Slack/Teams par hostname exact
+- `backend/src/services/critical-alerter.service.ts` : `buildWebhookBody` détecte le format via le **hostname parsé** (`webhookHostname()` — égalité stricte `hooks.slack.com` / `webhook.office.com` / `outlook.office.com`, échec de parsing → format générique) au lieu de regex non ancrées sur l’URL complète. Ferme les alertes **#60/#61** (`js/missing-regexp-anchor`) et durcit la détection : un host piégé dans le chemin d’une URL tierce ne déclenche plus le format spécialisé. Aucun changement de contrat (mêmes corps Slack `{text}` / Teams MessageCard, même HMAC sur le corps exact).
+- Tests : +1 (hostname exact, URL piégée dans le path) → **141/141** ; typecheck backend à 0. Correctif backend uniquement — le bundle frontend 2.9.0 est inchangé et réutilisé tel quel.
+
 ## [2.9.0] — 2026-12-28
 ### Gouvernance four-eyes, vulnérabilités scanner, alerting sortant et preuve de sauvegarde
 - **Séparation des tâches (migration 009)** : proposition d’acceptation de risque POA&M + approbation par un second opérateur (403 `SEPARATION_OF_DUTIES_VIOLATION`, journalisé) ; attestations créées en `pending_approval`, comptées dans la couverture seulement après approbation. Le gate de clôture 2.7.0 refuse désormais toute acceptation de risque solitaire (409 `POAM_PROPOSAL_REQUIRED`) — la clôture par PASS frais reste mono-opérateur (preuve automatisée). Panneau UI « POA&M four-eyes » et boutons d’approbation des attestations sur la page Conformité.
