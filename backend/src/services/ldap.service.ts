@@ -239,8 +239,9 @@ export async function setAccountEnabled(rawDn: string, enabled: boolean): Promis
     // le revérifie contre la forme DN juste avant le sink.
     if (!DN_SHAPE.test(dn)) throw Object.assign(new Error('DN LDAP invalide'), { code: 'BAD_DN', statusCode: 400 });
     await new Promise<void>((resolve, reject) => {
-      // codeql[js/sql-injection] DN vérifié ci-dessus (assertSafeDn + DN_SHAPE au point d'usage) ; aucune valeur de filtre n'est composée ici.
+      // DN vérifié ci-dessus (assertSafeDn + DN_SHAPE au point d'usage) ; aucune valeur de filtre n'est composée ici.
       client.modify(
+        // codeql[js/sql-injection]
         dn,
         new ldap.Change({ operation: 'replace', modification: { userAccountControl: String(next) } }),
         (err) => (err ? reject(err) : resolve()),

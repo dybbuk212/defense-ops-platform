@@ -6,6 +6,10 @@ on:
     paths: ['cloudflare/**', 'package.json', 'package-lock.json', '.github/workflows/workers-ci.yml']
   pull_request:
     paths: ['cloudflare/**', 'package.json', 'package-lock.json']
+  # Le déploiement (job deploy) n'est jamais automatique : il exige les secrets
+  # Cloudflare de l'environnement `cloudflare` et les IDs KV/R2 réels dans les
+  # wrangler.toml. Lancer manuellement : Actions → Workers CI → Run workflow.
+  workflow_dispatch:
 
 jobs:
   typecheck:
@@ -32,9 +36,10 @@ jobs:
           fi
 
   deploy:
-    # Déploiement manuel uniquement : les secrets Cloudflare ne sont pas
-    # exposés aux pull requests.
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    # Déploiement manuel uniquement (workflow_dispatch), jamais sur push :
+    # sans secrets ni IDs KV provisionnés, wrangler deploy échoue et mettrait
+    # tout le check en échec (vu en 2.0.5). Voir docs/CLOUDFLARE-COMMANDS.md.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: typecheck
     runs-on: ubuntu-latest
     environment: cloudflare

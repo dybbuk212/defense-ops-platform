@@ -51,9 +51,11 @@ jobs:
         run: npm run test:integration -w @defensecompliance/backend
       - name: Build
         run: npm run build -w @defensecompliance/backend
-      - name: Vérifier qu'aucun secret de démo ne subsiste
+      # On ne vise que les *valeurs par défaut* placeholder : le motif
+      # détecteur /change-me/ des services pfSense/DNS est légitime, lui.
+      - name: Vérifier qu'aucune valeur par défaut « change-me » ne subsiste hors config
         run: |
-          if grep -rn "change-me" backend/src/ --include=*.ts | grep -v "config/index.ts"; then
-            echo "::error::Valeur « change-me » trouvée hors du fichier de configuration"
+          if grep -rn "default('change-me" backend/src/ --include=*.ts | grep -v "config/index.ts"; then
+            echo "::error::Valeur par défaut « change-me » trouvée hors du fichier de configuration"
             exit 1
           fi

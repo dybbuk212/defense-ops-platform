@@ -3,6 +3,30 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ·
 Versionnage sémantique.
 
+## [2.0.6] — 2026-12-28
+
+Correctifs CI constatés sur le push 2.0.5 (7 checks verts, 3 en échec) :
+
+* **Backend CI** : le dernier step échouissait sur le grep `change-me`, qui
+  attrapait les *détecteurs* légitimes (`/change-me/.test(...)` dans
+  `dns.service.ts` / `pfsense.client.ts`). Le grep ne vise plus que les
+  valeurs par défaut placeholder (`default('change-me…`) hors `config/index.ts`.
+* **Workers CI — deploy** : `wrangler deploy` automatique échouait (secrets
+  Cloudflare et IDs KV/R2 pas encore provisionnés) et annulait les autres
+  workers. Le job deploy est désormais **manuel uniquement**
+  (`workflow_dispatch` sur `main`) ; le typecheck reste sur push/PR.
+* **CodeQL** : suppressions reportées en forme canonique — commentaire
+  `codeql[...]` **seul sur sa ligne, juste au-dessus** du sink (les
+  commentaires en fin de ligne sont silencieusement ignorés ; l'alerte LDAP
+  `modify` porte sur la ligne de l'argument `dn`, suppression placée entre
+  `client.modify(` et `dn,`). Actions `codeql-action` v3 → **v4**.
+  Reste l'action GitHub : désactiver le Default setup (l'analyse avancée est
+  rejetée tant qu'il est actif) — voir `docs/CLOUDFLARE-COMMANDS.md` §GitHub
+  et `docs/CODE-SCANNING.md`.
+* **Cloudflare** : `docs/CLOUDFLARE-COMMANDS.md` — commandes exactes
+  (login, KV, R2, secrets par worker, déploiements, health checks) et
+  variables à coller (backend `.env`, secrets GitHub).
+
 ## [2.0.5] — 2026-12-28
 
 Nettoyage sécurité et build : les 28 alertes Dependabot et les alertes CodeQL

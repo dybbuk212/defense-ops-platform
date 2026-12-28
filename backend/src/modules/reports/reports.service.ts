@@ -233,7 +233,8 @@ export async function generate(
         ['chaine_audit', ctx.values['chainStatus'] ?? ''],
       ]);
     }
-    writeFileSync(filename, content, 'utf8'); // codeql[js/path-injection] voir la garde sur `filename` dans generate(), ci-dessus.
+    // codeql[js/path-injection] `filename` = resolveInsideRoot(dir, jetons validés) + garde startsWith dans generate().
+    writeFileSync(filename, content, 'utf8');
   } else {
     const pdf = new PDFDocument({ size: 'A4', margin: 48, info: { Title: `Rapport ${type}`, Author: cfg.REPORT_ORG_NAME } });
     const chunks: Buffer[] = [];
@@ -260,10 +261,12 @@ export async function generate(
     );
     pdf.end();
     await done;
-    writeFileSync(filename, Buffer.concat(chunks)); // codeql[js/path-injection] voir la garde sur `filename` dans generate(), ci-dessus.
+    // codeql[js/path-injection] `filename` = resolveInsideRoot(dir, jetons validés) + garde startsWith dans generate().
+    writeFileSync(filename, Buffer.concat(chunks));
   }
 
-  const stat = readFileSync(filename); // codeql[js/path-injection] voir la garde sur `filename` dans generate(), ci-dessus.
+  // codeql[js/path-injection] `filename` = resolveInsideRoot(dir, jetons validés) + garde startsWith dans generate().
+  const stat = readFileSync(filename);
   await append({ actor, action: 'reports.generate', target: type, payload: { format, bytes: stat.byteLength } });
   log.info('rapport généré', { type, format, bytes: stat.byteLength });
   return { path: filename, bytes: stat.byteLength, type, format };

@@ -419,8 +419,9 @@ export async function updatePoam(
   if (sets.length === 0) return (await listPoam()).find((p) => p.id === id) ?? null;
 
   values.push(id);
-  // codeql[js/sql-injection] les noms de colonnes viennent uniquement des littéraux passés à set() ci-dessus ; toutes les valeurs sont liées en $n paramétrés.
+  // Colonnes = littéraux de set() uniquement ; valeurs liées en $n (voir garde ci-dessous).
   const res = await query<Record<string, unknown>>(
+    // codeql[js/sql-injection]
     `UPDATE poam_items SET ${sets.join(', ')} WHERE id = $${values.length}
      RETURNING id, weakness, control_id, practice_id, title, severity, current_state, owner, status,
                opened_at, due_date, closed_at, milestone_pct, notes`,

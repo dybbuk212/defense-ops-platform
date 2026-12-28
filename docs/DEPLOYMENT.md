@@ -69,6 +69,8 @@ Renseigner ensuite `CF_*_URL` et `CF_SERVICE_TOKEN` dans `.env` du backend.
 
 Pour les projets **Workers Builds** connectés à ce dépôt (réglages exacts
 build/deploy et racine par Worker), voir [`CLOUDFLARE-BUILDS.md`](CLOUDFLARE-BUILDS.md).
+Commandes CLI pas-à-pas (KV, R2, secrets par worker, variables backend) :
+[`CLOUDFLARE-COMMANDS.md`](CLOUDFLARE-COMMANDS.md).
 
 ## 6. D1 (périphérie)
 

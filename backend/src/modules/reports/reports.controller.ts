@@ -55,5 +55,6 @@ export async function getDownload(req: Request, res: Response): Promise<void> {
   const type = ext === 'pdf' ? 'application/pdf' : ext === 'csv' ? 'text/csv' : ext === 'html' ? 'text/html' : 'text/markdown';
   res.type(type);
   res.setHeader('content-disposition', `attachment; filename="${path.split('/').pop()}"`);
-  createReadStream(path).pipe(res); // codeql[js/path-injection] voir la garde ci-dessus.
+  // codeql[js/path-injection] `path` vient de resolveInsideRoot(REPORTS_DIR, …) + garde startsWith ci-dessus.
+  createReadStream(path).pipe(res);
 }
