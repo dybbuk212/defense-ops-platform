@@ -10,13 +10,27 @@ import { Button } from '../../components/ui/Button';
 import { Table } from '../../components/ui/Table';
 import { ErrorBox, Loading } from '../../components/ui/Loading';
 import { TopTalkersChart } from '../../components/charts/TopTalkersChart';
-import type { TrafficSummary } from '../../lib/types';
+import type { ForensicCollectResult, NetworkAlarmsResponse, TrafficSummary } from '../../lib/types';
 
 const WEBSHARK_URL = import.meta.env['VITE_WEBSHARK_URL'] ?? 'http://localhost:8085/webshark/?embed=1';
 
 export function TrafficPage() {
   const qc = useQueryClient();
   const summary = useQuery({ queryKey: ['traffic'], queryFn: () => apiGet<TrafficSummary>('/traffic/summary'), retry: false });
+  const [nonFipsOnly, setNonFipsOnly] = useState(false);
+  const alarms = useQuery({
+    queryKey: ['traffic-alarms', nonFipsOnly],
+    queryFn: () => apiGet<NetworkAlarmsResponse>(`/traffic/alarms${nonFipsOnly ? '?nonFipsOnly=true' : ''}`),
+    retry: false,
+    enabled: !DEMO,
+  });
+  const [fIncidentId, setFIncidentId] = useState('');
+  const [fClientId, setFClientId] = useState('');
+  const [fHostname, setFHostname] = useState('');
+  const [fArtifact, setFArtifact] = useState('Windows.System.Pslist');
+  const [fJustification, setFJustification] = useState('');
+  const [fArmed, setFArmed] = useState(false);
+  const [fFeedback, setFFeedback] = useState<string | null>(null);
   const [ip, setIp] = useState('');
   const [justification, setJustification] = useState('');
   const [armed, setArmed] = useState(false);
@@ -35,6 +49,24 @@ export function TrafficPage() {
         `${res.dryRun ? 'Simulation' : 'Isolation réelle'} ${res.id} — rollback automatique à ${fmtDate(res.expiresAt)}. ${res.log.join(' | ')}`,
       );
       await qc.invalidateQueries({ queryKey: ['traffic'] });
+    },
+  });
+
+  const collect = useMutation({
+    mutationFn: () =>
+      apiPost<ForensicCollectResult>('/traffic/forensics/collect', {
+        incidentId: fIncidentId,
+        clientId: fClientId,
+        hostname: fHostname,
+        artifactName: fArtifact,
+        justification: fJustification,
+        armLive: fArmed,
+      }),
+    onSuccess: async (res) => {
+      setFFeedback(
+        `${res.status === 'dry_run' ? 'Simulation dry-run' : 'Collecte lancée'} — flow ${res.flowId} pour ${res.incidentId} (${res.artifactName}).`,
+      );
+      await qc.invalidateQueries({ queryKey: ['traffic-alarms'] });
     },
   });
 
@@ -79,6 +111,130 @@ export function TrafficPage() {
           </div>
         </>
       )}
+
+      <Card title="Alarmes réseau Suricata/tshark — conformité TLS (FIPS)">
+        {DEMO ? (
+          <p className="text-sm text-steel-400">
+            Mode démo/statique : le flux temps réel <span className="font-mono">GET /api/traffic/alarms</span> se
+            branche dès que l'API est joignable et que le shipper Suricata
+            (<span className="font-mono">infra/suricata/eve-hmac-shipper.py</span>) pousse les événements
+            signés HMAC. Voir <span className="font-mono">docs/TELEMETRY-INGESTION.md</span>.
+          </p>
+        ) : (
+          <>
+            <label className="flex items-center gap-1 text-xs text-steel-400">
+              <input
+                type="checkbox"
+                checked={nonFipsOnly}
+                onChange={(e) => setNonFipsOnly(e.target.checked)}
+              />{' '}
+              suites TLS non conformes FIPS uniquement (CMMC SC.L2-3.13.11)
+            </label>
+            {alarms.isPending && <Loading />}
+            {alarms.error && <ErrorBox error={alarms.error} />}
+            {alarms.data && alarms.data.items.length === 0 && (
+              <p className="py-8 text-center text-sm text-steel-400">
+                Aucune alarme réseau ingérée pour le moment — le capteur pousse-t-il vers{' '}
+                <span className="font-mono">POST /api/traffic/webhooks/suricata</span> ?
+              </p>
+            )}
+            {alarms.data && alarms.data.items.length > 0 && (
+              <Table head={['Heure', 'Sév.', 'Catégorie / signature', 'Flux', 'TLS / FIPS', 'Preuve pcap (SHA-256)', 'Incident']}>
+                {alarms.data.items.map((a) => (
+                  <tr key={a.id}>
+                    <td className="whitespace-nowrap text-xs">{fmtDate(a.observedAt)}</td>
+                    <td>
+                      <Badge className={a.severity === 1 ? 'border-alert-500/40 text-alert-400' : a.severity === 2 ? 'border-warn-500/40 text-warn-400' : 'border-night-600 text-steel-400'}>
+                        {a.severity}
+                      </Badge>
+                    </td>
+                    <td>
+                      <div>{a.category}</div>
+                      {a.signatureId && <div className="font-mono text-xs text-steel-400">sid {a.signatureId}</div>}
+                    </td>
+                    <td className="font-mono text-xs whitespace-nowrap">
+                      {a.srcIp ?? '?'}
+                      {a.srcPort ? `:${a.srcPort}` : ''} → {a.destIp ?? '?'}
+                      {a.destPort ? `:${a.destPort}` : ''}
+                      {a.proto ? ` (${a.proto})` : ''}
+                    </td>
+                    <td className="text-xs">
+                      <div className="font-mono">{a.tlsCipher ?? '—'}</div>
+                      {a.fipsCompliant === true && <Badge className="mt-1 border-ok-500/40 text-ok-400">FIPS</Badge>}
+                      {a.fipsCompliant === false && <Badge className="mt-1 border-alert-500/40 text-alert-400">non-FIPS</Badge>}
+                    </td>
+                    <td className="font-mono text-xs" title={a.pcapSha256 ?? ''}>
+                      {a.pcapSha256 ? `${a.pcapSha256.slice(0, 12)}…` : '—'}
+                    </td>
+                    <td className="font-mono text-xs">{a.incidentId ?? '—'}</td>
+                  </tr>
+                ))}
+              </Table>
+            )}
+            {alarms.data && (
+              <ul className="mt-3 space-y-1 text-xs text-steel-400">
+                {alarms.data.caveats.map((c) => (
+                  <li key={c}>• {c}</li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+      </Card>
+
+      <Card title="Collecte forensique Velociraptor (lecture seule, MFA + dry-run)">
+        <p className="text-sm text-steel-400">
+          Déclenche une collecte Velociraptor <strong>lecture seule</strong> sur un incident existant.
+          Exige un compte opérateur avec MFA ; en simulation dry-run (défaut), aucun appel réseau n'est émis.
+          La quarantaine du poste reste séparée : voir le formulaire d'isolation ci-dessous.
+        </p>
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
+          <div>
+            <label className="label" htmlFor="f-incident">Incident</label>
+            <input id="f-incident" className="input font-mono" value={fIncidentId} onChange={(e) => setFIncidentId(e.target.value)} placeholder="INC-2026-0001" disabled={DEMO} />
+          </div>
+          <div>
+            <label className="label" htmlFor="f-artifact">Artefact Velociraptor</label>
+            <select id="f-artifact" className="input" value={fArtifact} onChange={(e) => setFArtifact(e.target.value)} disabled={DEMO}>
+              <option>Windows.System.Pslist</option>
+              <option>Windows.Network.NetstatEnriched</option>
+              <option>Windows.Sysinternals.SysmonLog</option>
+            </select>
+          </div>
+          <div>
+            <label className="label" htmlFor="f-client">Client ID Velociraptor</label>
+            <input id="f-client" className="input font-mono" value={fClientId} onChange={(e) => setFClientId(e.target.value)} placeholder="C.0123456789abcdef" disabled={DEMO} />
+          </div>
+          <div>
+            <label className="label" htmlFor="f-host">Nom d'hôte</label>
+            <input id="f-host" className="input" value={fHostname} onChange={(e) => setFHostname(e.target.value)} placeholder="POSTE-01" disabled={DEMO} />
+          </div>
+          <div className="md:col-span-2">
+            <label className="label" htmlFor="f-just">Justification (≥ 15 caractères, exigence d'audit)</label>
+            <input id="f-just" className="input" value={fJustification} onChange={(e) => setFJustification(e.target.value)} placeholder="Collecte mémoire/processus suite alerte C2 — validation SOC requise" disabled={DEMO} />
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-1 text-xs text-steel-400">
+            <input type="checkbox" checked={fArmed} onChange={(e) => setFArmed(e.target.checked)} disabled={DEMO} /> armer la collecte réelle (sinon simulation dry-run)
+          </label>
+          <Button
+            variant={fArmed ? 'danger' : 'primary'}
+            onClick={() => collect.mutate()}
+            disabled={DEMO || !/^INC-\d{4}-\d+$/.test(fIncidentId) || !fClientId || !fHostname || fJustification.length < 15 || collect.isPending}
+          >
+            {fArmed ? 'Lancer la collecte réelle' : 'Simuler la collecte (dry-run)'}
+          </Button>
+        </div>
+        {DEMO && (
+          <p className="mt-2 text-xs text-warn-400">
+            Mode démo : formulaire désactivé — il appelle{' '}
+            <span className="font-mono">POST /api/traffic/forensics/collect</span> (MFA requis) en mode API réel.
+          </p>
+        )}
+        {collect.error && <ErrorBox error={collect.error} />}
+        {fFeedback && <p className="mt-3 rounded border border-ok-500/40 bg-ok-500/10 p-2 text-xs text-ok-400">{fFeedback}</p>}
+      </Card>
 
       <Card title="Isoler un poste (opt-in, réversible)">
         <div className="grid gap-3 md:grid-cols-3">

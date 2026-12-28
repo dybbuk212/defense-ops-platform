@@ -12,14 +12,26 @@ const cfg = loadConfig();
 export const schemas = {
   generate: z.object({
     type: z.enum(['ssp', 'executive', 'poam']).default('ssp'),
-    format: z.enum(['md', 'html', 'csv', 'pdf']).default('pdf'),
+    format: z.enum(['md', 'html', 'csv', 'pdf', 'oscal']).default('pdf'),
   }),
   preview: z.object({ type: z.enum(['ssp', 'executive', 'poam']).default('ssp') }),
-  oscal: z.object({ kind: z.enum(['ssp', 'poam', 'assessment-results']).default('ssp') }),
+  oscal: z.object({ kind: z.enum(['ssp', 'poam', 'assessment-results', 'bundle']).default('ssp') }),
 };
 
 export async function postGenerate(req: Request, res: Response): Promise<void> {
   const body = req.body as z.infer<typeof schemas.generate>;
+  if (body.format === 'oscal') {
+    // Branche OSCAL : bundle SSP+POA&M JSON renvoyé directement (pas de
+    // fichier PDF/CSV) — même journalisation que GET /oscal.
+    const { document } = await service.buildOscalExport('bundle');
+    await append({
+      actor: req.user?.email ?? 'system',
+      action: 'reports.oscal.export',
+      payload: { kind: 'bundle', via: 'generate' },
+    });
+    res.status(200).json({ ...document, downloadUrl: '/api/reports/oscal?kind=bundle' });
+    return;
+  }
   const result = await service.generate(body.type, body.format, req.user?.email ?? 'system');
   res.status(201).json({ ...result, downloadUrl: `/api/reports/download?path=${encodeURIComponent(result.path)}` });
 }

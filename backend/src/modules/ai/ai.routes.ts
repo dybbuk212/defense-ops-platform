@@ -12,6 +12,7 @@ export const aiRouter = Router();
 aiRouter.use(rateLimit({ ...rateLimitDefaults, windowMs: 60_000, limit: 60, handler: rateLimitHandler }));
 
 aiRouter.post('/ask', authorize('ai:ask'), validate(ctrl.schemas.ask), asyncH(ctrl.postAsk));
+aiRouter.post('/analyze', authorize('ai:ask'), validate(ctrl.schemas.analyze), asyncH(ctrl.postAnalyze));
 aiRouter.get('/conversations/:id', authorize('ai:ask'), asyncH(ctrl.getConversation));
 aiRouter.post('/messages/:id/feedback', authorize('ai:ask'), validate(ctrl.schemas.feedback), asyncH(ctrl.postFeedback));
 aiRouter.get('/guardrails', authorize('ai:ask'), asyncH(ctrl.getGuardrails));

@@ -2,6 +2,7 @@
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import * as service from './webhooks.service.js';
+import { ingestSuricataTelemetryEvent, type TelemetryEve } from '../traffic/telemetry-ingestion.service.js';
 
 const eveSchema = z
   .object({
@@ -16,9 +17,28 @@ const eveSchema = z
       .string()
       .regex(/^[a-fA-F0-9]{64}$/)
       .optional(),
+    tls: z
+      .object({
+        version: z.string().optional(),
+        cipher: z.string().optional(),
+        sni: z.string().optional(),
+      })
+      .passthrough()
+      .optional(),
+    pcap_metadata: z
+      .object({
+        sha256: z
+          .string()
+          .regex(/^[a-fA-F0-9]{64}$/)
+          .optional(),
+        storage_ref: z.string().optional(),
+      })
+      .passthrough()
+      .optional(),
     alert: z
       .object({
         signature: z.string().min(1),
+        signature_id: z.union([z.number(), z.string()]).optional(),
         severity: z.number().int().min(1).max(4).optional(),
         category: z.string().optional(),
         action: z.string().optional(),
@@ -83,14 +103,16 @@ export const schemas = {
 };
 
 export async function postSuricata(req: Request, res: Response): Promise<void> {
-  const eve = req.body as z.infer<typeof schemas.suricata>;
-  const alert = service.normalizeSuricata(eve);
-  if (!alert) {
-    res.status(422).json({ error: 'événement eve.json sans alerte exploitable', code: 'VALIDATION' });
+  // Passage par le service télémétrie : persistance network_alarms +
+  // classification FIPS en plus de l'ingestion incident historique.
+  // Les handshakes TLS conformes sans alerte sont ignorés proprement (200,
+  // stored:false) ; un TLS non-FIPS seul escalade vers un incident.
+  const eve = req.body as unknown as TelemetryEve;
+  const out = await ingestSuricataTelemetryEvent(eve, 'webhook:suricata');
+  if (!out.stored) {
+    res.status(200).json({ ok: true, stored: false, reason: out.reason, fipsCompliant: out.fipsCompliant });
     return;
   }
-  if (eve.evidence_sha256) alert.evidenceSha256 = eve.evidence_sha256;
-  const out = await service.ingestAlert(alert);
   res.status(out.created ? 201 : 200).json({ ok: true, ...out });
 }
 

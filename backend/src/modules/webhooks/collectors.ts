@@ -14,6 +14,7 @@ import { loadConfig } from '../../config/index.js';
 import { childLogger } from '../../services/logger.js';
 import { searchAlerts, type WazuhAlert } from '../../services/wazuh.client.js';
 import { ingestAlert, normalizeSuricata, type SuricataEve } from './webhooks.service.js';
+import { ingestSuricataTelemetryEvent, type TelemetryEve } from '../traffic/telemetry-ingestion.service.js';
 import type { NormalizedAlert } from './webhooks.types.js';
 
 const log = childLogger('collectors');
@@ -40,11 +41,31 @@ export function parseEveLines(text: string): NormalizedAlert[] {
 
 type IngestFn = (alert: NormalizedAlert) => Promise<unknown>;
 
+/** Parse un bloc NDJSON eve.json → événements bruts (alert + tls), lignes invalides ignorées. */
+export function parseEveRawLines(text: string): TelemetryEve[] {
+  const events: TelemetryEve[] = [];
+  for (const line of text.split('\n')) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    try {
+      const eve = JSON.parse(trimmed) as TelemetryEve;
+      if (eve.event_type !== 'alert' && eve.event_type !== 'tls') continue;
+      events.push(eve);
+    } catch {
+      // Ligne partielle : relue au prochain passage (offset sur lignes complètes).
+    }
+  }
+  return events;
+}
+
 /**
  * Tailer eve.json : ne consomme que les lignes complètes (terminées par \n),
  * garde l'offset en mémoire, repart à zéro si le fichier est tronqué/rotaté.
+ * Sans `ingest` personnalisé, chaque événement (alerte OU tls) passe par le
+ * service télémétrie (network_alarms + FIPS + escalade) ; un `ingest`
+ * personnalisé reçoit les alertes normalisées (comportement historique/test).
  */
-export function createEveCollector(path: string, ingest: IngestFn = (a) => ingestAlert(a)) {
+export function createEveCollector(path: string, ingest?: IngestFn) {
   let offset = 0;
   return {
     get offset(): number {
@@ -61,10 +82,20 @@ export function createEveCollector(path: string, ingest: IngestFn = (a) => inges
       if (lastNl === -1) return { read: 0, ingested: 0 }; // aucune ligne complète
       const complete = chunk.slice(0, lastNl + 1);
       offset += Buffer.byteLength(complete, 'utf8');
-      const alerts = parseEveLines(complete);
-      for (const alert of alerts) await ingest(alert);
-      if (alerts.length > 0) log.info('eve.json : alertes collectées', { count: alerts.length, path });
-      return { read: alerts.length, ingested: alerts.length };
+      if (ingest) {
+        const alerts = parseEveLines(complete);
+        for (const alert of alerts) await ingest(alert);
+        if (alerts.length > 0) log.info('eve.json : alertes collectées', { count: alerts.length, path });
+        return { read: alerts.length, ingested: alerts.length };
+      }
+      const events = parseEveRawLines(complete);
+      let ingested = 0;
+      for (const eve of events) {
+        const out = await ingestSuricataTelemetryEvent(eve, 'collector:suricata');
+        if (out.stored) ingested += 1;
+      }
+      if (ingested > 0) log.info('eve.json : télémétrie collectée', { count: ingested, path });
+      return { read: events.length, ingested };
     },
   };
 }

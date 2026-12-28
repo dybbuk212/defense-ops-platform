@@ -87,6 +87,16 @@ const Env = z.object({
   IRIS_API_KEY: z.string().default(''),
   SHUFFLE_WEBHOOK_URL: z.string().default(''),
 
+  // Velociraptor : déclenchement de collectes forensiques (MFA + dry-run,
+  // justification ≥ 15 caractères — voir telemetry-ingestion.service).
+  // VELOCIRAPTOR_API_URL doit pointer vers la passerelle API de l'enclave :
+  // le gRPC natif Velociraptor (port 8001) n'est pas du HTTP JSON — en
+  // l'absence de jeton, seules les simulations dry-run sont possibles et
+  // l'appel réel répond 503 (voir docs/TELEMETRY-INGESTION.md).
+  VELOCIRAPTOR_API_URL: z.string().default('http://127.0.0.1:8001'),
+  VELOCIRAPTOR_API_TOKEN: z.string().default(''),
+  VELOCIRAPTOR_VERIFY_TLS: bool(false),
+
   CF_AI_GATEWAY_URL: z.string().default('https://ai-gateway.example.workers.dev'),
   CF_WAZUH_PROXY_URL: z.string().default('https://wazuh-proxy.example.workers.dev'),
   CF_OTA_URL: z.string().default('https://ota-distributor.example.workers.dev'),
@@ -139,6 +149,31 @@ const PLACEHOLDERS = /change-me|^0{32}$|example\.workers\.dev/;
  * Retourne la liste des problèmes (vide = OK) pour permettre un mode
  * « préflight » sans lever d'exception.
  */
+
+/**
+ * Vrai si l'URL désigne un hôte interne à l'enclave (loopback, plages
+ * privées RFC 1918, noms de services Docker mono-label : `ollama`, `api`…).
+ * Utilisé en production pour interdire l'envoi du contexte au modèle IA —
+ * même redacté — vers un endpoint public (zéro fuite CUI vers Internet).
+ */
+export function isInternalServiceUrl(raw: string): boolean {
+  try {
+    const host = new URL(raw).hostname.toLowerCase();
+    return (
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === '::1' ||
+      host === 'host.docker.internal' ||
+      !host.includes('.') ||
+      /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host) ||
+      /^192\.168\.\d{1,3}\.\d{1,3}$/.test(host) ||
+      /^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(host)
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function productionSafetyIssues(cfg: AppConfig = loadConfig()): string[] {
   if (!cfg.isProd) return [];
   const issues: string[] = [];
@@ -152,6 +187,10 @@ export function productionSafetyIssues(cfg: AppConfig = loadConfig()): string[] 
   check('PFSENSE_API_KEY', cfg.PFSENSE_API_KEY);
   check('WAZUH_API_PASSWORD', cfg.WAZUH_API_PASSWORD);
   if (cfg.WEBHOOKS_ENABLED) check('WEBHOOK_SECRET', cfg.WEBHOOK_SECRET);
+  if (cfg.AI_PROVIDER === 'ollama' && !isInternalServiceUrl(cfg.OLLAMA_BASE_URL)) {
+    issues.push('OLLAMA_BASE_URL doit pointer vers un hôte interne à l\'enclave en production (aucun contexte IA vers un endpoint public)');
+  }
+  if (cfg.VELOCIRAPTOR_API_TOKEN) check('VELOCIRAPTOR_API_TOKEN', cfg.VELOCIRAPTOR_API_TOKEN);
   if (cfg.JWT_SECRET.length < 32) issues.push('JWT_SECRET doit faire au moins 32 caractères');
   return issues;
 }

@@ -6,7 +6,7 @@ isolation réseau réversible, distribution OTA signée, DNS interne, assistant 
 encadré et rapports auditables.
 
 ```
-Version 2.4.0 · 2026-12-28 · MIT (voir LICENSE pour les composants tiers)
+Version 2.5.0 · 2026-12-28 · MIT (voir LICENSE pour les composants tiers)
 ```
 
 ![Tableau de bord](docs/screenshots/dashboard.png)

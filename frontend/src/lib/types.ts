@@ -99,6 +99,38 @@ export interface TrafficSummary {
   isolations: Array<{ id: string; ip: string; expiresAt: string; dryRun: boolean; requestedBy: string }>;
 }
 
+export interface NetworkAlarm {
+  id: string;
+  source: string;
+  signatureId: string | null;
+  severity: number;
+  category: string;
+  srcIp: string | null;
+  srcPort: number | null;
+  destIp: string | null;
+  destPort: number | null;
+  proto: string | null;
+  tlsVersion: string | null;
+  tlsCipher: string | null;
+  fipsCompliant: boolean | null;
+  pcapSha256: string | null;
+  pcapPath: string | null;
+  incidentId: string | null;
+  observedAt: string;
+}
+
+export interface NetworkAlarmsResponse {
+  items: NetworkAlarm[];
+  caveats: string[];
+}
+
+export interface ForensicCollectResult {
+  status: 'dry_run' | 'dispatched';
+  flowId: string;
+  artifactName: string;
+  incidentId: string;
+}
+
 export interface AiAnswer {
   conversationId: string;
   message: { content: string; blocked: boolean; blockReason: string | null; model: string };

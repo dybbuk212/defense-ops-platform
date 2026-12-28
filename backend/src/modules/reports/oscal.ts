@@ -18,7 +18,7 @@ import type { AssessmentResult, Control, PoamItem } from '../audit/audit.types.j
 
 export const OSCAL_VERSION = '1.1.3';
 
-export type OscalKind = 'ssp' | 'poam' | 'assessment-results';
+export type OscalKind = 'ssp' | 'poam' | 'assessment-results' | 'bundle';
 
 /** UUID déterministe au format 8-4-4-4-12 (variante 5, pour stabilité). */
 export function deterministicUuid(name: string): string {
@@ -201,4 +201,23 @@ export const OSCAL_FILENAMES: Record<OscalKind, string> = {
   ssp: 'ssp.json',
   poam: 'poam.json',
   'assessment-results': 'assessment-results.json',
+  bundle: 'oscal-bundle.json',
 };
+
+/**
+ * Bundle SSP + POA&M en un seul document de téléchargement (les deux
+ * documents gardent leurs UUID déterministes d'origine et restent
+ * validables séparément par oscal-cli — voir docs/TELEMETRY-INGESTION.md).
+ */
+export function buildOscalBundle(input: {
+  generatedAt: string;
+  systemSecurityPlan: Record<string, unknown>;
+  poamDocument: Record<string, unknown>;
+}): Record<string, unknown> {
+  return {
+    format: `oscal-${OSCAL_VERSION}-json`,
+    generatedAt: input.generatedAt,
+    systemSecurityPlan: input.systemSecurityPlan,
+    poamDocument: input.poamDocument,
+  };
+}

@@ -1,0 +1,32 @@
+# Unité systemd du shipper Suricata EVE → DefenseCompliance.
+# Installation :
+#   install -m 644 infra/suricata/eve-hmac-shipper.service /etc/systemd/system/
+#   install -m 600 infra/suricata/eve-shipper.env.example /etc/defensecompliance/eve-shipper.env
+#   (éditer le .env : DEFENSE_WEBHOOK_SECRET = `openssl rand -hex 32`)
+#   useradd -r -s /usr/sbin/nologin suricata-shipper   # + accès lecture /var/log/suricata
+#   systemctl daemon-reload && systemctl enable --now eve-hmac-shipper
+[Unit]
+Description=DefenseCompliance eve.json shipper (HMAC) + capture tshark
+After=network-online.target suricata.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=suricata-shipper
+Group=suricata-shipper
+EnvironmentFile=/etc/defensecompliance/eve-shipper.env
+ExecStart=/usr/bin/python3 /opt/defensecompliance/eve-hmac-shipper.py
+Restart=on-failure
+RestartSec=5s
+# tshark a besoin de CAP_NET_RAW pour capturer ; rien d'autre n'est accordé.
+AmbientCapabilities=CAP_NET_RAW CAP_NET_ADMIN
+CapabilityBoundingSet=CAP_NET_RAW CAP_NET_ADMIN
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadOnlyPaths=/var/log/suricata
+ReadWritePaths=/var/lib/defensecompliance/pcap-vault
+
+[Install]
+WantedBy=multi-user.target

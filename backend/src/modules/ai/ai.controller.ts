@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import * as service from './ai.service.js';
+import { analyzeCompliance } from './ollama-adapter.js';
 
 export const schemas = {
   ask: z.object({
@@ -8,6 +9,11 @@ export const schemas = {
     conversationId: z.string().uuid().optional(),
   }),
   feedback: z.object({ rating: z.number().int().min(-1).max(1), comment: z.string().max(2000).default('') }),
+  analyze: z.object({
+    queryType: z.enum(['triage_alarm', 'explain_control', 'draft_poam']),
+    controlId: z.string().max(32).optional(),
+    contextAggregate: z.record(z.string(), z.unknown()),
+  }),
 };
 
 export async function postAsk(req: Request, res: Response): Promise<void> {
@@ -18,6 +24,19 @@ export async function postAsk(req: Request, res: Response): Promise<void> {
     actor: req.user?.email ?? 'system',
     userId: req.user?.id,
   });
+  res.json(answer);
+}
+
+export async function postAnalyze(req: Request, res: Response): Promise<void> {
+  const body = req.body as z.infer<typeof schemas.analyze>;
+  const answer = await analyzeCompliance(
+    {
+      queryType: body.queryType,
+      ...(body.controlId ? { controlId: body.controlId } : {}),
+      contextAggregate: body.contextAggregate,
+    },
+    req.user?.email ?? 'system',
+  );
   res.json(answer);
 }
 

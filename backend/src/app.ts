@@ -19,6 +19,7 @@ import { deployRouter } from './modules/deploy/deploy.routes.js';
 import { incidentsRouter } from './modules/incidents/incidents.routes.js';
 import { aiRouter } from './modules/ai/ai.routes.js';
 import { trafficRouter } from './modules/traffic/traffic.routes.js';
+import { telemetryRouter, telemetryWebhookRouter } from './modules/traffic/telemetry.routes.js';
 import { otaRouter } from './modules/ota/ota.routes.js';
 import { dnsRouter } from './modules/dns/dns.routes.js';
 import { reportsRouter } from './modules/reports/reports.routes.js';
@@ -82,7 +83,7 @@ export function createApp(): Express {
     const safety = productionSafetyIssues();
     res.status(db.ok && chain.valid && safety.length === 0 ? 200 : 503).json({
       status: db.ok && chain.valid && safety.length === 0 ? 'ok' : 'degraded',
-      version: '2.4.0',
+      version: '2.5.0',
       uptimeSeconds: Math.round(process.uptime()),
       database: db,
       auditChain: { valid: chain.valid, count: chain.count, mode: chain.mode },
@@ -99,6 +100,10 @@ export function createApp(): Express {
   // par secret partagé/HMAC dans leur routeur, montés AVANT le JWT analyste.
   app.use('/api/webhooks', webhooksRouter);
 
+  // Alias télémétrie sous /api/traffic/webhooks (shipper eve HMAC) : même
+  // garde HMAC que /api/webhooks, monté avant le JWT analyste lui aussi.
+  app.use('/api/traffic/webhooks', telemetryWebhookRouter);
+
   app.use('/api', authenticate);
 
   app.use('/api/audit', auditRouter);
@@ -108,6 +113,7 @@ export function createApp(): Express {
   app.use('/api/incidents', incidentsRouter);
   app.use('/api/ai', aiRouter);
   app.use('/api/traffic', trafficRouter);
+  app.use('/api/traffic', telemetryRouter);
   app.use('/api/ota', otaRouter);
   app.use('/api/dns', dnsRouter);
   app.use('/api/reports', reportsRouter);

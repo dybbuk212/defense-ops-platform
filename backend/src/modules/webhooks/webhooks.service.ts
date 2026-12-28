@@ -73,7 +73,16 @@ export interface SuricataEve {
   dest_ip?: string;
   dest_port?: number;
   proto?: string;
-  alert?: { signature?: string; severity?: number; category?: string; action?: string };
+  evidence_sha256?: string;
+  alert?: {
+    signature?: string;
+    signature_id?: number | string;
+    severity?: number;
+    category?: string;
+    action?: string;
+  };
+  tls?: { version?: string; cipher?: string; sni?: string };
+  pcap_metadata?: { sha256?: string; storage_ref?: string };
   flow?: Record<string, unknown>;
 }
 
@@ -82,8 +91,13 @@ export function normalizeSuricata(eve: SuricataEve): NormalizedAlert | null {
   if (!signature) return null;
   const src = eve.src_ip ?? null;
   const dst = eve.dest_ip ?? null;
+  // Preuve capteur : métadonnées tshark du shipper (infra/suricata/) ou
+  // champ explicite — validée hex64 avant d'être rattachée comme evidence.
+  const evidenceRaw = (eve.pcap_metadata?.sha256 ?? eve.evidence_sha256 ?? '').trim().toLowerCase();
+  const evidenceSha256 = /^[a-f0-9]{64}$/.test(evidenceRaw) ? evidenceRaw : undefined;
   return {
     source: 'suricata',
+    ...(evidenceSha256 ? { evidenceSha256 } : {}),
     title: `Suricata : ${signature}`.slice(0, 200),
     severity: suricataSeverity(eve.alert?.severity),
     host: dst ?? src,

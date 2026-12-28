@@ -55,7 +55,7 @@ export interface ReportContext {
   data: Record<string, unknown>;
 }
 
-import { buildOscalSsp, buildOscalPoam, buildOscalAssessmentResults, OSCAL_FILENAMES } from './oscal.js';
+import { buildOscalSsp, buildOscalPoam, buildOscalAssessmentResults, buildOscalBundle, OSCAL_FILENAMES } from './oscal.js';
 import type { OscalKind } from './oscal.js';
 import { listControls, resultsFor } from '../audit/audit.service.js';
 
@@ -63,6 +63,17 @@ export { OSCAL_FILENAMES };
 
 /** Export OSCAL (ssp / poam / assessment-results) depuis les données en base. */
 export async function buildOscalExport(kind: OscalKind): Promise<{ filename: string; document: Record<string, unknown> }> {
+  if (kind === 'bundle') {
+    const [ssp, poam] = await Promise.all([buildOscalExport('ssp'), buildOscalExport('poam')]);
+    return {
+      filename: OSCAL_FILENAMES.bundle,
+      document: buildOscalBundle({
+        generatedAt: new Date().toISOString(),
+        systemSecurityPlan: ssp.document,
+        poamDocument: poam.document,
+      }),
+    };
+  }
   const generatedAt = new Date().toISOString();
   const run = await latestRun();
   if (kind === 'poam') {

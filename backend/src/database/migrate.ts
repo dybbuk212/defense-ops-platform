@@ -55,8 +55,12 @@ export async function up(): Promise<string[]> {
   for (const file of migrationFiles()) {
     if (done.has(file)) continue;
     const sql = readFileSync(join(MIGRATIONS_DIR, file), 'utf8');
+    // `up` n'exécute que la partie avant le marqueur `-- DOWN` (le bloc
+    // d'annulation ne doit pas être appliqué immédiatement après la création).
+    const downIdx = sql.indexOf('-- DOWN');
+    const executable = downIdx === -1 ? sql : sql.slice(0, downIdx);
     process.stdout.write(`→ ${file} … `);
-    await query(sql);
+    await query(executable);
     await query('INSERT INTO schema_migrations (version, checksum) VALUES ($1,$2)', [file, checksum(sql)]);
     log.push(file);
     process.stdout.write('OK\n');

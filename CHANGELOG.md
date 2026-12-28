@@ -3,6 +3,53 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ·
 Versionnage sémantique.
 
+## [2.5.0] — 2026-12-28
+
+* **Tout le câblage télémétrie/IA/OSCAL en une passe** (runbook :
+  `docs/TELEMETRY-INGESTION.md`), invariants inchangés (API source de
+  vérité, MFA + justification ≥ 15 car., dry-run par défaut, chaîne
+  d'audit HMAC) :
+  - **Ingestion télémétrie réseau** (migration `005_telemetry_ingestion`) :
+    tables `network_alarms` (eve Suricata + métadonnées tshark, jamais de
+    .pcap en base — SHA-256 + référence vault uniquement) et
+    `forensic_artifacts`. Classification FIPS des suites TLS (liste
+    approuvée 140-2/140-3, alias OpenSSL normalisés) : sévérité 1 ou
+    non-FIPS ⇒ escalade (alertes via le pipeline dédupliqué historique ;
+    TLS non-FIPS seul ⇒ incident `SC.L2-3.13.11`). Convention corrigée
+    pendant l'intégration : `up` n'exécute plus le bloc `-- DOWN`.
+  - **Endpoints** : alias capteur `POST /api/traffic/webhooks/suricata`
+    (HMAC JSON canonique, avant JWT analyste — le webhook historique
+    `/api/webhooks/suricata` et le collecteur eve.json convergent sur le
+    même service), flux webShark/Alarmes `GET /api/traffic/alarms`
+    (+ `?nonFipsOnly=true`), et collecte Velociraptor
+    `POST /api/traffic/forensics/collect` (lecture seule, liste d'artefacts
+    fermée, MFA via `incidents:write`, dry-run tant que `DEPLOY_DRY_RUN`
+    est actif, `503` explicite sans passerelle configurée — le gRPC
+    Velociraptor n'étant pas du HTTP JSON, `VELOCIRAPTOR_API_URL` vise la
+    passerelle interne de l'enclave, documenté honnêtement).
+  - **Capteur livré** : `infra/suricata/eve-hmac-shipper.py` (tail eve avec
+    rotation, filtre alertes/TLS non-FIPS, capture tshark 15 s scopée avec
+    SHA-256, signature canonique) + unité systemd durcie + `Dockerfile` +
+    profil compose `sensor` (Suricata réseau hôte + shipper, 22 services) ;
+    workflow **Shuffle** Suricata → Ollama → API signé
+    (`infra/shuffle/…json` + README d'import/recréation).
+  - **Adaptateur Ollama unifié** `ollama-adapter.ts`
+    (`POST /api/ai/analyze`) : triage/explication/POA&M en JSON strict,
+    contexte redacté (chemins, e-mails, comptes, jetons — formes échappées
+    JSON incluses, plafond 6000), garde-fous + motifs d'exécution rejetés,
+    hachages SHA-256 audités, repli déterministe `local-rules` avec cause.
+    Garde production : `OLLAMA_BASE_URL` externe refusé au démarrage.
+  - **OSCAL bundle** : `GET /api/reports/oscal?kind=bundle` et
+    `POST /api/reports/generate` avec `format=oscal` (SSP+POA&M 1.1.3,
+    UUID déterministes conservés, validation oscal-cli documentée).
+  - **Frontend Trafic** : carte « Alarmes réseau — conformité TLS (FIPS) »
+    branchée sur `GET /api/traffic/alarms` en mode API (explication claire
+    en démo) et formulaire de collecte Velociraptor (incident, client,
+    artefact, justification, armement explicite — désactivé en démo).
+* Tests : +16 tests unitaires (classification FIPS/escalade, parsing eve
+  brut, payload Velociraptor, garde OLLAMA interne, bundle OSCAL,
+  redaction/garde-fous/repli Ollama contre stub HTTP) — **84/84** au total.
+
 ## [2.4.0] — 2026-12-28
 
 * **Câblage données réelles** (mode d'emploi : `docs/WIRING-REAL-DATA.md`) :

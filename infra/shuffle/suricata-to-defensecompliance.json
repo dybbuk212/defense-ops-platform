@@ -1,0 +1,57 @@
+{
+  "name": "DefenseCompliance - Suricata & Local AI Triage to Backend",
+  "description": "Reçoit les alertes Suricata/Wazuh, les fait trier par Ollama en local (mapping NIST SP 800-171A, JSON strict, aucune commande), puis signe HMAC-SHA256 (JSON canonique) et pousse vers /api/traffic/webhooks/suricata. Voir infra/shuffle/README.md : l'import direct dépend de la version Shuffle — les IDs/actions ci-dessous servent aussi de plan de recréation manuelle.",
+  "start": "webhook_suricata_in",
+  "triggers": [
+    {
+      "id": "webhook_suricata_in",
+      "name": "Suricata EVE Webhook",
+      "trigger_type": "WEBHOOK",
+      "status": "running",
+      "parameters": [
+        { "name": "url", "value": "/api/v1/hooks/webhook_suricata_in" }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "ollama_nist_enrichment",
+      "name": "Local Ollama 800-171A Triage",
+      "app_name": "http",
+      "app_version": "1.4.0",
+      "action": "post",
+      "parameters": [
+        { "name": "url", "value": "http://ollama:11434/v1/chat/completions" },
+        { "name": "headers", "value": "Content-Type: application/json" },
+        {
+          "name": "body",
+          "value": "{\"model\":\"qwen2.5:14b\",\"temperature\":0,\"response_format\":{\"type\":\"json_object\"},\"messages\":[{\"role\":\"system\",\"content\":\"Map network security telemetry to NIST SP 800-171A assessment objectives. Return JSON with keys: control_id, objective_id, risk_summary. Never emit shell commands.\"},{\"role\":\"user\",\"content\":\"$exec\"}]}"
+        }
+      ],
+      "next": "hmac_sign_and_forward"
+    },
+    {
+      "id": "hmac_sign_and_forward",
+      "name": "Sign & Push to DefenseCompliance API",
+      "app_name": "python_playground",
+      "app_version": "1.0.0",
+      "action": "execute_python",
+      "parameters": [
+        {
+          "name": "code",
+          "value": "import hashlib, hmac, json, os, urllib.request\nevt = json.loads(r'''$webhook_suricata_in''')\nai = json.loads(r'''$ollama_nist_enrichment.body''')\nevt['ai_triage'] = ai.get('choices', [{}])[0].get('message', {}).get('content', '{}')\ncanonical = json.dumps(evt, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode('utf-8')\nsecret = os.environ['DEFENSE_WEBHOOK_SECRET'].encode('utf-8')\nsig = hmac.new(secret, canonical, hashlib.sha256).hexdigest()\nreq = urllib.request.Request('http://api:4000/api/traffic/webhooks/suricata', data=canonical, method='POST', headers={'Content-Type': 'application/json', 'X-Defense-Signature': f'sha256={sig}'})\nwith urllib.request.urlopen(req, timeout=10) as r:\n    print(r.status)"
+        }
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "source_id": "webhook_suricata_in",
+      "destination_id": "ollama_nist_enrichment"
+    },
+    {
+      "source_id": "ollama_nist_enrichment",
+      "destination_id": "hmac_sign_and_forward"
+    }
+  ]
+}

@@ -7,6 +7,7 @@
 | [SSP.md](SSP.md) | vous préparez le plan de sécurité système |
 | [POAM.md](POAM.md) | vous pilotez les remédiations |
 | [C3PAO-AUDIT-GUIDE.md](C3PAO-AUDIT-GUIDE.md) | un auditeur arrive dans 30 jours |
+| [TELEMETRY-INGESTION.md](TELEMETRY-INGESTION.md) | télémétrie Suricata/FIPS, Velociraptor, IA locale, OSCAL bundle (v2.5.0) |
 | [VERIFICATION.md](VERIFICATION.md) | vous voulez voir ce qui a réellement été exécuté |
 | [SECURITE-DEPENDANCES.md](SECURITE-DEPENDANCES.md) | dépendances, avis npm et revue d'un patch externe |
 | [SECRETS.md](SECRETS.md) | où vivent les secrets, comment les tourner |

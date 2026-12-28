@@ -173,3 +173,11 @@ curl -s 'localhost:4000/api/reports/oscal?kind=ssp' | head -c 300
 | Polling Wazuh muet | indexeur injoignable ou `WAZUH_ALERTS_MIN_LEVEL` trop haut |
 | IA toujours `local-rules` | `AI_PROVIDER` ou `OLLAMA_BASE_URL` faux ; Ollama doit écouter (loopback = même hôte/conteneur réseau) |
 | IRIS jamais synchronisé | `IRIS_API_URL`/`IRIS_API_KEY` vides ; échecs tracés `iris.sync.failed` dans l'audit |
+
+## Addendum v2.5.0 — télémétrie détaillée
+
+Ingestion Suricata/tshark/FIPS (`network_alarms`), collecte Velociraptor à
+la demande (MFA + dry-run), shipper eve HMAC (systemd + profil Docker
+`sensor`), workflow Shuffle, adaptateur Ollama unifié `POST /api/ai/analyze`
+et bundle OSCAL : voir **`docs/TELEMETRY-INGESTION.md`** (+ fichiers sous
+`infra/suricata/` et `infra/shuffle/`).

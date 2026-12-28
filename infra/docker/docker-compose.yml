@@ -39,6 +39,11 @@ services:
     environment:
       NODE_ENV: production
       DATABASE_URL: postgres://${POSTGRES_USER:-defense}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-defense}
+      # Dans compose, l'IA et DFIR sont joints par nom de service (l'enclave
+      # les restreint ensuite par profil/réseau) ; hors compose, .env met
+      # OLLAMA_BASE_URL=http://127.0.0.1:11434 (loopback de la machine).
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      VELOCIRAPTOR_API_URL: ${VELOCIRAPTOR_API_URL:-http://velociraptor:8001}
     volumes:
       - reports:/app/var/reports
       - ../../keys:/app/keys:ro
@@ -240,6 +245,43 @@ services:
     environment:
       FEED: ${GREENBONE_FEED:-nvt} # nvt | cert-bund | gsf — licence feed requise pour certaines sources
 
+  # ── Capteur réseau (profil `sensor`) ─────────────────────────────────────
+  # docker compose --profile sensor up -d
+  # Suricata en réseau hôte (il doit voir le trafic) → eve.json sur volume
+  # partagé → eve-shipper signe HMAC (JSON canonique) vers
+  # http://api:4000/api/traffic/webhooks/suricata. Monter votre
+  # suricata.yaml sur /etc/suricata/suricata.yaml:ro avant le premier run.
+  suricata:
+    image: ghcr.io/jasonish/suricata:latest # épingler une version précise
+    profiles: ['sensor']
+    restart: unless-stopped
+    network_mode: host
+    cap_add: ['NET_RAW', 'NET_ADMIN']
+    command: ['-c', '/etc/suricata/suricata.yaml', '-i', '${SURICATA_INTERFACE:-eth0}']
+    volumes:
+      - suricata-logs:/var/log/suricata
+      # - /chemin/hote/suricata.yaml:/etc/suricata/suricata.yaml:ro
+
+  eve-shipper:
+    build:
+      context: ../suricata
+      dockerfile: Dockerfile
+    profiles: ['sensor']
+    restart: unless-stopped
+    depends_on: [api]
+    cap_add: ['NET_RAW', 'NET_ADMIN']
+    environment:
+      # WEBHOOKS_ENABLED=true + WEBHOOK_SECRET identique côté API requis.
+      DEFENSE_WEBHOOK_URL: http://api:4000/api/traffic/webhooks/suricata
+      DEFENSE_WEBHOOK_SECRET: ${WEBHOOK_SECRET:-change-me-webhook-secret-32-caracteres}
+      SURICATA_EVE_PATH: /var/log/suricata/eve.json
+      TSHARK_INTERFACE: ${SURICATA_INTERFACE:-eth0}
+      PCAP_VAULT_DIR: /var/lib/defensecompliance/pcap-vault
+    volumes:
+      - suricata-logs:/var/log/suricata:ro
+      - pcap-vault:/var/lib/defensecompliance/pcap-vault
+
+
 volumes:
   db-data:
   reports:
@@ -251,3 +293,5 @@ volumes:
   gvm-pg-data:
   gvm-data:
   gvm-redis-sock:
+  suricata-logs:
+  pcap-vault:
